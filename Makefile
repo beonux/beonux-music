@@ -4,10 +4,12 @@
 # make test      everything that must pass before a push; CI runs the same
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each public step takes
+# make fuzz      random contents for the reader of the index (nightly)
 # make lean      what is proved about the rules, checked by Lean
+# make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench lean licences clean
+.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
 
 test: check
 	@cargo test --locked
@@ -16,9 +18,11 @@ check: fmt lint doc deny complexity dependencies names pages
 
 fmt:
 	@cargo fmt -- --check
+	@cargo fmt --manifest-path fuzz/Cargo.toml -- --check
 
 lint:
 	@cargo clippy --all-targets --locked -- -D warnings
+	@cargo clippy --manifest-path fuzz/Cargo.toml --locked -- -D warnings
 
 doc:
 	@RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --locked
@@ -45,6 +49,12 @@ coverage:
 
 bench:
 	@cargo bench --locked
+
+fuzz:
+	@cargo +nightly fuzz run index -- -max_total_time=20 -max_len=4000
+
+anneal:
+	@cargo anneal verify --request proofs/anneal/holds.json
 
 lean:
 	@! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake

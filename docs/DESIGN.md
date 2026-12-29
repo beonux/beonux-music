@@ -4,7 +4,7 @@
 
 Audio Player plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
-This page says what will be built. Step 1 exists: the songs in memory and the queue. The measurements of playing are at the end.
+This page says what will be built. Steps 1 and 2 exist: the songs in memory, the queue and the index. The measurements of playing are at the end.
 
 ## What must hold
 
@@ -56,7 +56,7 @@ A song is a fingerprint, its place on the disk, its title, artist, artist of the
 
 ### The index
 
-The index is one file in the data folder of the person: a mark, a version, the songs, the playlists and a checksum. The app reads all of it at the start and searches in memory. It writes a new file, waits until the disk has it, and then gives it the name of the old one. A file with a wrong checksum or from a newer version is put aside under another name, never overwritten, and the songs are read again. Playlists cannot be read again from the music, so the last good copy of them is kept as well. A playlist can be saved as an `.m3u8` file, and opened from one.
+The index is one file in the data folder of the person: a mark, a version, the songs, the playlists, the queue and a checksum. The app reads all of it at the start and searches in memory. It writes a new file and waits until the disk has it. Then the old file becomes the one before, and the new one takes its name. A stop between these two steps leaves the old one, which is found under its other name. A file with a wrong checksum or from a newer version is put aside under another name, never overwritten, and the one before is used. That matters for the playlists, which cannot be read again from the music. A playlist can be saved as an `.m3u8` file, and opened from one.
 
 There is no database. The owner decided so on 29 December 2026.
 
@@ -91,14 +91,14 @@ The approved drawing holds: on the left search, recently added, albums, artists,
 
 ## Limits
 
-Each limit becomes a check. The first comes from a measurement, and the search is measured by `make bench`. The others are aims, and are measured with the first version of each part.
+Each limit becomes a check. The first comes from a measurement, and `make bench` measures the search and the index. The others are aims, and are measured with the first version of each part.
 
 | What | Limit |
 | :--- | :--- |
 | Decoder while it plays | 60 MB, 6 % of one core |
 | Window with 10,000 songs | 170 MB |
 | From the press to the window, with 10,000 songs | 1 second |
-| Reading the index of 10,000 songs | 50 ms |
+| Reading the index of 10,000 songs | 50 ms, measured: 32 ms |
 | Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
 | First reading of 1,000 songs | 30 seconds |
 | Silence between two songs of an album | None |
@@ -116,7 +116,7 @@ All songs for the tests are made for this repository from tones, so nobody else 
 Each step ends with tests of every line, benchmarks and the proofs that belong to it. The next one starts when it is green.
 
 1. Done: the songs in memory, with albums, artists, search and queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
-2. The index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
+2. Done: the index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
 3. Finding the files, and reading them again when they change.
 4. The reader, locked in.
 5. The decoder, locked in, without a gap between songs.

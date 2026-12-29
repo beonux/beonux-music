@@ -17,7 +17,7 @@ use shelf::Shelf;
 
 /// The number of a song. It stays the same as long as the [`Library`] lives.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct Id(u32);
+pub struct Id(pub(crate) u32);
 
 #[derive(Clone, Debug)]
 struct Entry {
@@ -50,6 +50,27 @@ impl Library {
         Self::default()
     }
 
+    /// The songs with the numbers they had, and whether their files were there. Nothing when
+    /// two of them are the same song, or two that are there have the same file.
+    pub(crate) fn restored(all: Vec<(Song, bool)>) -> Option<Self> {
+        let mut library = Self::new();
+        for (song, is_here) in all {
+            let print = song.print();
+            let is_twice = library.prints.contains_key(&print);
+            if is_twice || is_here && library.places.contains_key(&song.path) {
+                return None;
+            }
+            library.add(song, print, !is_here);
+        }
+        Some(library)
+    }
+
+    /// Every song in the order of the numbers, and whether its file is there.
+    pub(crate) fn all(&self) -> impl ExactSizeIterator<Item = (&Song, bool)> {
+        let entries = self.entries.iter();
+        entries.map(|entry| (&entry.song, !entry.missing))
+    }
+
     /// Take in a file that was found or has changed.
     ///
     /// The same song in a second file is one song: the first file is kept as long as it is
@@ -61,7 +82,7 @@ impl Library {
         match (self.prints.get(&print).copied(), here) {
             (Some(same), here) if here != Some(same) => self.meet(same, song, print),
             (_, Some(here)) => self.replace(here, song, print),
-            (_, None) => self.add(song, print),
+            (_, None) => self.add(song, print, false),
         }
     }
 
@@ -147,18 +168,20 @@ impl Library {
         self.shelf.get_or_init(|| Shelf::new(self))
     }
 
-    fn add(&mut self, song: Song, print: String) -> Id {
+    fn add(&mut self, song: Song, print: String, missing: bool) -> Id {
         // Four thousand million songs do not fit into the memory of a computer.
         let id = Id(self.entries.len() as u32);
         self.shelf.take();
-        self.places.insert(song.path.clone(), id);
+        if !missing {
+            self.places.insert(song.path.clone(), id);
+        }
         self.prints.insert(print.clone(), id);
         let words = search::words(&song);
         self.entries.push(Entry {
             song,
             print,
             words,
-            missing: false,
+            missing,
         });
         id
     }

@@ -6,7 +6,7 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 
 use beonux_music::chance::Chance;
-use beonux_music::{Library, Queue, Song, Tags};
+use beonux_music::{Index, Library, Queue, Song, Store, Tags};
 
 const SONGS: usize = 10_000;
 const WORDS: [&str; 16] = [
@@ -96,4 +96,25 @@ fn main() {
         queue.add_next(library.songs()[0]);
         queue
     });
+    keep(library, queue);
+}
+
+/// The index of the same songs, in memory and on the disk of this computer.
+fn keep(library: Library, queue: Queue) {
+    let ms = Duration::from_millis;
+    let index = Index {
+        library,
+        queue,
+        ..Index::default()
+    };
+    time("write the index into memory", ms(20), || index.to_bytes());
+    let bytes = index.to_bytes();
+    println!("{:<34} {:>10} KB", "size of the index", bytes.len() / 1000);
+    time("read the index of 10,000 songs", ms(50), || {
+        Index::from_bytes(&bytes).unwrap()
+    });
+    let folder = std::env::temp_dir().join(format!("beonux-music-bench-{}", std::process::id()));
+    let (store, ..) = Store::open(&folder).unwrap();
+    time("write it to the disk", ms(500), || store.write(&index));
+    std::fs::remove_dir_all(&folder).unwrap();
 }
