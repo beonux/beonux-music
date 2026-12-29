@@ -1,0 +1,6 @@
+name = "music_proofs"
+version = "0.0.1"
+defaultTargets = ["MusicProofs"]
+
+[[lean_lib]]
+name = "MusicProofs"
