@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # make test      everything that must pass before a push; CI runs the same
-# make coverage  every line, function and region is reached by a test; of the locked reader every line
+# make coverage  every line, function and region is reached by a test; of the locked programs every line
 # make bench     how long each public step takes
 # make fuzz      random contents for the index and for the tags (nightly)
 # make lean      what is proved about the rules, checked by Lean
 # make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-# The library builds without GStreamer. The locked reader needs it.
+# The library builds without GStreamer. The two locked programs need it.
 ALL := --workspace
 
 .PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
@@ -50,6 +50,7 @@ pages:
 coverage:
 	@cargo llvm-cov --locked --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100
 	@bash scripts/coverage.sh reader
+	@bash scripts/coverage.sh decoder
 
 bench:
 	@cargo bench --locked $(ALL)
