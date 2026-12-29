@@ -13,6 +13,7 @@ mod sum;
 pub use form::sealed;
 pub use store::{Origin, Store};
 
+use crate::finder::Seen;
 use crate::library::Library;
 use crate::queue::Queue;
 
@@ -23,6 +24,9 @@ pub struct Index {
     pub library: Library,
     /// The playlists, in the order of the person.
     pub playlists: Vec<Playlist>,
+    /// Files without a song of their own: another file has the same one, or nothing could read
+    /// them. They are not read again until they change.
+    pub passed: Vec<Seen>,
     /// What played last.
     pub queue: Queue,
     /// Where the song was that played, in thousandths of a second.

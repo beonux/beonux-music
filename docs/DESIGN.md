@@ -4,7 +4,7 @@
 
 Audio Player plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
-This page says what will be built. Steps 1 and 2 exist: the songs in memory, the queue and the index. The measurements of playing are at the end.
+This page says what will be built. Steps 1 to 3 exist: the songs in memory, the queue, the index and the search for files. The measurements of playing are at the end.
 
 ## What must hold
 
@@ -60,6 +60,21 @@ The index is one file in the data folder of the person: a mark, a version, the s
 
 There is no database. The owner decided so on 29 December 2026.
 
+### Finding the files
+
+The app looks into the music folders at the start and compares each file with the index: its place, its size and the time of its last change. When all three are the same, the file is not opened.
+
+| What happened | What the app does |
+| :--- | :--- |
+| A new or changed file | It is read |
+| A file moved | It is read, and the song keeps its playlists |
+| A file is gone, or its disk is away | The song is missing. When the file is back as it was, so is the song, without being read |
+| A folder cannot be opened | Its songs stay, as nobody knows what became of them |
+| The same song in two files | The first file is used. When it goes or changes, the other one is read again |
+| Nothing could read the file | It is passed over until it changes |
+
+Links are followed, and each folder is looked into once, so a circle of links ends. Names that begin with a dot are left out. After 200,000 files the search stops, and then no song counts as gone.
+
 ### Reader and decoder
 
 Both run apart from the window, start with nothing but an open file, and give up all other rights before the first byte is read.
@@ -99,6 +114,7 @@ Each limit becomes a check. The first comes from a measurement, and `make bench`
 | Window with 10,000 songs | 170 MB |
 | From the press to the window, with 10,000 songs | 1 second |
 | Reading the index of 10,000 songs | 50 ms, measured: 32 ms |
+| Looking for 10,000 files at the start, and comparing them | 250 ms, measured on a busy computer: 37 ms |
 | Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
 | First reading of 1,000 songs | 30 seconds |
 | Silence between two songs of an album | None |
@@ -117,7 +133,7 @@ Each step ends with tests of every line, benchmarks and the proofs that belong t
 
 1. Done: the songs in memory, with albums, artists, search and queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
 2. Done: the index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
-3. Finding the files, and reading them again when they change.
+3. Done: finding the files, and naming those that must be read again. Lean: a song goes only when its file was not found and every way to it was open.
 4. The reader, locked in.
 5. The decoder, locked in, without a gap between songs.
 6. The window, in light and dark, in English and French.

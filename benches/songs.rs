@@ -6,7 +6,8 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 
 use beonux_music::chance::Chance;
-use beonux_music::{Index, Library, Queue, Song, Store, Tags};
+use beonux_music::finder::MOST;
+use beonux_music::{Found, Index, Library, Queue, Song, Store, Tags};
 
 const SONGS: usize = 10_000;
 const WORDS: [&str; 16] = [
@@ -116,5 +117,28 @@ fn keep(library: Library, queue: Queue) {
     let folder = std::env::temp_dir().join(format!("beonux-music-bench-{}", std::process::id()));
     let (store, ..) = Store::open(&folder).unwrap();
     time("write it to the disk", ms(500), || store.write(&index));
+    find(&folder.join("music"));
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// As many files in 834 folders, on the disk of this computer.
+fn find(folder: &std::path::Path) {
+    let ms = Duration::from_millis;
+    for at in 0..SONGS {
+        let album = folder.join(format!("{}", at / 12));
+        std::fs::create_dir_all(&album).unwrap();
+        std::fs::write(album.join(format!("{at}.flac")), "x").unwrap();
+    }
+    let folders = [folder.to_owned()];
+    time("look for 10,000 files", ms(200), || {
+        Found::in_folders(&folders, MOST)
+    });
+    let found = Found::in_folders(&folders, MOST);
+    let mut index = Index::default();
+    for (file, song) in index.follow(&found).into_iter().zip(songs()) {
+        index.take_in(file, Some(song.tags), 0);
+    }
+    time("compare them with the index", ms(50), || {
+        index.follow(&found)
+    });
 }
