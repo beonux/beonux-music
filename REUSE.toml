@@ -9,7 +9,7 @@ SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
 
 [[annotations]]
-path = ["reader/tests/songs/**"]
+path = ["reader/tests/songs/**", "decoder/tests/songs/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Sebastien Rousseau and Beonux contributors"
 SPDX-License-Identifier = "CC0-1.0"

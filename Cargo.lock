@@ -27,6 +27,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "beonux-music-decoder"
+version = "0.0.1"
+dependencies = [
+ "beonux-common",
+ "beonux-video",
+ "beonux-video-decoder",
+]
+
+[[package]]
 name = "beonux-music-reader"
 version = "0.0.1"
 dependencies = [
@@ -40,7 +49,7 @@ dependencies = [
 [[package]]
 name = "beonux-video"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=2ac42a7#2ac42a72e96045d4a0474b048350568c2022b601"
+source = "git+https://github.com/beonux/beonux-video?rev=5894e3a#5894e3afc1e9f1b142399de2c3f04994d7f80769"
 dependencies = [
  "beonux-common",
 ]
@@ -48,7 +57,7 @@ dependencies = [
 [[package]]
 name = "beonux-video-decoder"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=2ac42a7#2ac42a72e96045d4a0474b048350568c2022b601"
+source = "git+https://github.com/beonux/beonux-video?rev=5894e3a#5894e3afc1e9f1b142399de2c3f04994d7f80769"
 dependencies = [
  "beonux-common",
  "beonux-video",
@@ -402,9 +411,9 @@ dependencies = [
 
 [[package]]
 name = "kstring"
-version = "2.0.5"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a09b82a7f771ed02dc0dd9b27130a0fa5499fa15ed3027116c1e5e4e591bd9e"
+checksum = "558bf9508a558512042d3095138b1f7b8fe90c5467d94f9f1da28b3731c5dbd1"
 dependencies = [
  "static_assertions",
 ]

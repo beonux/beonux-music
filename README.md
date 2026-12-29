@@ -59,7 +59,7 @@
 
 ## Install
 
-There is nothing to install yet. The songs, the search, the queue, the file that keeps them and the reader of tags work and have no window. [The design](docs/DESIGN.md) says what follows.
+There is nothing to install yet. The songs, the search, the queue, the file that keeps them, the reader of tags and the decoder work and have no window. [The design](docs/DESIGN.md) says what follows.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
@@ -71,7 +71,7 @@ cargo build --release
 
 ## Requirements
 
-Rust 1.89 or later, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The reader in `reader/` needs Linux, Rust 1.92 and GStreamer 1.24 or later.
+Rust 1.89 or later, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux, Rust 1.92 and GStreamer 1.24 or later.
 
 ---
 
@@ -132,7 +132,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Tags | Title, artist, album, number, year, length and cover of MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tested with songs made for it |
 | Index | Songs, playlists and the queue in one file, whole also after a power cut | Tested without a window |
 | Playlists | Make and change them, `.m3u8` files | Not built yet |
-| Playing | MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tried with GStreamer alone, not built yet |
+| Playing | Sound of MP3, FLAC, Ogg, Opus, AAC and ALAC, without a gap between the songs of an album | Tested in a locked process, nothing is heard yet |
 | Window | The app itself | Not built yet |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
@@ -234,7 +234,7 @@ make coverage
 
 ## Security
 
-The library refuses `unsafe` and uses no network. It reads no file but its own index. Tags and covers are read by a locked process, and a test tries what that process must not reach. Random contents are thrown at the index and at the tags (`make fuzz`). Report a weakness [privately](SECURITY.md).
+The library refuses `unsafe` and uses no network. It reads no file but its own index. Tags, covers and sound are read by locked processes, and a test tries what they must not reach. Random contents are thrown at the index and at the tags (`make fuzz`). Report a weakness [privately](SECURITY.md).
 
 ---
 

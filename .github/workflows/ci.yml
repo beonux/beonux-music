@@ -40,7 +40,7 @@ jobs:
       - run: cargo install --locked cargo-deny --version =0.22.3
       - run: make test
 
-  # Every line, function and region is reached by a test, and of the reader every line.
+  # Every line, function and region is reached by a test, and of the locked programs every line.
   coverage:
     name: make coverage
     runs-on: ubuntu-latest
@@ -97,9 +97,9 @@ jobs:
       - run: rustc --version | grep -F 'rustc 1.89.0 '
       - run: cargo build --locked
 
-  # The oldest Rust that the reader promises: its GStreamer crates need it.
-  oldest-reader:
-    name: Rust 1.92.0 (reader)
+  # The oldest Rust that the locked programs promise: their GStreamer crates need it.
+  oldest-locked:
+    name: Rust 1.92.0 (locked programs)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -118,7 +118,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
             gstreamer1.0-plugins-good gstreamer1.0-libav
-      - run: cargo build --locked -p beonux-music-reader
+      - run: cargo build --locked -p beonux-music-reader -p beonux-music-decoder
 
   # What is proved about the compiled Rust, checked by Anneal. The first
   # command brings its own compiler and Lean, both of a fixed version.
