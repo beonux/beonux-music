@@ -1,0 +1,142 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+# Design of beonux-music
+
+Beonux Music plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
+
+This page says what will be built. Nothing here exists yet, except the measurements at the end.
+
+## What must hold
+
+1. The app never changes, moves or deletes a music file.
+2. The window never reads a music file. A separate process does, and it can reach nothing but the file it was given and the sound.
+3. The index is either the old one or the new one, never half of one, also when the power goes.
+4. Shuffle plays each song once before one comes again.
+5. Everything works by mouse, by touch and by keyboard. Each control is at least 44 by 44 pixels.
+6. The app sends nothing to the internet: no covers, no words of songs, no count of what was heard.
+
+## How it is built
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 48, "rankSpacing": 76}}}%%
+flowchart TB
+    FOLDERS["<b>Music folders</b><br/>only read"]:::storage
+    WINDOW["<b>Window</b><br/>GTK 4, lists, search"]:::ingress
+    INDEX["<b>Index</b><br/>one file of our own"]:::storage
+    READER["<b>Reader</b><br/>tags and covers, locked in"]:::security
+    PLAYER["<b>Player</b><br/>GStreamer, locked in"]:::security
+    SOUND["<b>Sound server</b>"]:::control
+    FOLDERS --> WINDOW
+    WINDOW <--> INDEX
+    WINDOW -->|"open file"| READER
+    READER -->|"title, artist, cover"| WINDOW
+    WINDOW -->|"open file, commands"| PLAYER
+    PLAYER --> SOUND
+    classDef ingress fill:#E8F0FE,stroke:#1D4ED8,stroke-width:2px,color:#0F172A
+    classDef control fill:#FEF3E2,stroke:#9A4A00,stroke-width:2px,color:#0F172A
+    classDef security fill:#E7F6EC,stroke:#166534,stroke-width:2px,color:#0F172A
+    classDef storage fill:#EEF2F6,stroke:#334155,stroke-width:2px,color:#0F172A
+```
+
+Figure 1. How a song is found and played - the window finds the files and
+opens them, one process reads what they say about themselves, and another one
+plays them.
+
+### The data
+
+A song is a fingerprint, its place on the disk, its title, artist, artist of the album, album, genre, number, disc, year, length, size and time of the last change. The fingerprint is made from the tags and the length, so a song keeps its playlists when its file moves; a file without tags is known by its name and size. Albums and artists are not stored: they come from the songs. A playlist is a name and a list of fingerprints, so a song that is missing for a while comes back by itself. The app also remembers the last queue and the place in it. It does not count what a person hears.
+
+### The index
+
+The index is one file in the data folder of the person: a mark, a version, the songs, the playlists and a checksum. The app reads all of it at the start and searches in memory. It writes a new file, waits until the disk has it, and then gives it the name of the old one. A file with a wrong checksum or from a newer version is put aside under another name, never overwritten, and the songs are read again. Playlists cannot be read again from the music, so the last good copy of them is kept as well. A playlist can be saved as an `.m3u8` file, and opened from one.
+
+There is no database. The owner decided so on 29 December 2026.
+
+### Reader and player
+
+Both run apart from the window, start with nothing but an open file, and give up all other rights before the first byte is read.
+
+| They may | They may not |
+| :--- | :--- |
+| Read the open song | Open any file of the person, or write one |
+| Read the GStreamer plugins and the libraries of the system | Start a program |
+| Play sound, only the player | Use the network, the graphics chip, the camera or the microphone |
+| Talk to the window through one socket | Talk to other programs |
+
+A song that stops the reader is listed by its file name, and is not read again until it changes. A song that stops the player is skipped, and the window says which one it was. The player gets the next song before the present one ends, so an album plays without a gap.
+
+The locks are the same as in [beonux-video](https://github.com/beonux/beonux-video), and are written once, in [beonux-common](https://github.com/beonux/beonux-common). So is the open question there: sound without the microphone.
+
+### What comes from Reamp
+
+Reamp is the owner's own player. Its rules for finding music files, for fingerprints and for search are used here. Its sound engine, its look and its database are not. The code comes in once Reamp is public.
+
+### The window
+
+The approved drawing holds: on the left search, recently added, albums, artists, songs and playlists; on the right the chosen album or list; below the song that plays, with its place and the volume. Closing the window stops the music. The media keys, the lock screen and the control centre reach the app through MPRIS.
+
+## What it does not do
+
+- Windows Media files (`.wma`), songs with copy protection, and music services.
+- Changing tags or covers.
+- Copying discs or phones.
+
+## Limits
+
+Each limit becomes a check. Only the first comes from a measurement. The others are aims, and are measured with the first version of each part.
+
+| What | Limit |
+| :--- | :--- |
+| Player while it plays | 60 MB, 6 % of one core |
+| Window with 10,000 songs | 170 MB |
+| From the press to the window, with 10,000 songs | 1 second |
+| Reading the index of 10,000 songs | 50 ms |
+| Search in 10,000 songs, for each letter | 10 ms |
+| First reading of 1,000 songs | 30 seconds |
+| Silence between two songs of an album | None |
+
+## Dependencies
+
+Approved by name on 29 December 2026: the crates `gtk4`, `gstreamer` and `gstreamer-play`, and in the image `gstreamer`, `gst-plugins-base`, `gst-plugins-good` and `gst-libav`. The owner decided against `rusqlite`.
+
+## Test files
+
+All songs for the tests are made for this repository from tones, so nobody else holds a right in them. They are under `CC0-1.0`, at most two seconds long and under 50 KB each, and the commands that make them are kept beside them. The list has one file for each kind in the table below, one without tags, one with a cover, one with tags in Japanese, Arabic and emoji, one with two artists, and an album of three songs that must play without a gap. An index with 10,000 songs is made by the benchmark. Damaged songs and damaged indexes are made by the tests themselves, by cutting a good one at each byte or kilobyte and by changing bytes.
+
+## Steps
+
+Each step ends with tests of every line, benchmarks and the proofs that belong to it. The next one starts when it is green.
+
+1. The songs in memory: albums, artists, search, queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
+2. The index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
+3. Finding the files, and reading them again when they change.
+4. The reader, locked in.
+5. The player, locked in, without a gap between songs.
+6. The window, in light and dark, in English and French.
+7. Playlists, `.m3u8` files and MPRIS.
+8. The image, then real computers.
+
+## Measurements
+
+Made on 29 December 2026 on one computer: AMD Ryzen AI 9 HX 370, Linux 7.4, GStreamer 1.28.10. Other computers will differ.
+
+### What plays
+
+`scripts/measure.py --fast` of [beonux-video](https://github.com/beonux/beonux-video) played six seconds of each kind. With `gst-plugins-base`, `gst-plugins-good` and `gst-libav` alone these play: MP3, FLAC, Ogg Vorbis, Opus, AAC, M4A with AAC, M4A with ALAC, WAV and AIFF. WMA does not.
+
+### What it costs
+
+`gst-launch-1.0` played each song into nothing, in the time of the song. After four seconds, `Pss` of `/proc/PID/smaps_rollup` and the time in `/proc/PID/stat` said:
+
+| Song | Memory | One core |
+| :--- | ---: | ---: |
+| FLAC | 7 MB | 2.0 % |
+| Opus | 7 MB | 2.0 % |
+| MP3 | 8 MB | 1.8 % |
+| M4A with AAC | 43 MB | 5.2 % |
+
+AAC probably costs more because its decoder comes from FFmpeg, which is large.
+
+```sh
+gst-launch-1.0 -q playbin3 uri=file:///path/song.flac audio-sink="fakesink sync=true"
+```
