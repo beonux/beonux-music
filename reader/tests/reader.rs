@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The reader as the window uses it: a process of its own, with the songs of `songs/`.
+//!
+//! This program has no test harness: it starts itself again for what a locked process may.
+#![cfg_attr(not(target_os = "linux"), allow(missing_docs))]
+
+#[cfg(not(target_os = "linux"))]
+fn main() {}
+
+#[cfg(target_os = "linux")]
+fn main() {
+    linux::main();
+}
+
+#[cfg(target_os = "linux")]
+mod linux {
+    mod covers;
+    mod locked;
+    mod refuses;
+    mod says;
+    mod songs;
+
+    pub fn main() {
+        if let Some(number) = std::env::args().nth(1) {
+            locked::attempt(&number);
+        }
+        for (name, attempt) in tries() {
+            attempt();
+            println!("ok    {name}");
+        }
+    }
+
+    fn tries() -> [(&'static str, fn()); 13] {
+        [
+            ("every kind of song says what it is", says::every_kind),
+            ("a song without tags has a length", says::untagged),
+            ("two artists are both named", says::two_artists),
+            ("the front of the album is drawn", covers::front),
+            ("a cover is never made larger", covers::small),
+            ("a cover that lets light through keeps it", covers::half),
+            ("a song without a cover has none", covers::none),
+            ("a file that is no song is refused", refuses::no_song),
+            ("a film without sound is refused", refuses::silent),
+            ("a cut or changed song never stops us", refuses::damaged),
+            ("a reader with too few files says why", refuses::too_few),
+            ("a reader without a window says why", refuses::alone),
+            ("a locked reader reaches nothing else", locked::every_row),
+        ]
+    }
+}

@@ -11,6 +11,7 @@ pub mod finder;
 pub mod index;
 pub mod library;
 pub mod queue;
+pub mod reader;
 pub mod song;
 pub mod words;
 
@@ -18,4 +19,5 @@ pub use finder::{Found, Seen};
 pub use index::{Index, Playlist, Store};
 pub use library::{Album, Artist, Id, Library};
 pub use queue::{Queue, Repeat};
+pub use reader::{Cover, Reader};
 pub use song::{Song, Tags};
