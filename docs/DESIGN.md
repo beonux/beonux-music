@@ -9,7 +9,7 @@ This page says what will be built. Nothing here exists yet, except the measureme
 ## What must hold
 
 1. The app never changes, moves or deletes a music file.
-2. The window never reads a music file. A separate process does, and it can reach nothing but the file it was given and the sound.
+2. The window never reads a music file. A separate process does, and it can reach nothing but the file it was given.
 3. The index is either the old one or the new one, never half of one, also when the power goes.
 4. Shuffle plays each song once before one comes again.
 5. Everything works by mouse, by touch and by keyboard. Each control is at least 44 by 44 pixels.
@@ -21,17 +21,18 @@ This page says what will be built. Nothing here exists yet, except the measureme
 %%{init: {"flowchart": {"nodeSpacing": 48, "rankSpacing": 76}}}%%
 flowchart TB
     FOLDERS["<b>Music folders</b><br/>only read"]:::storage
-    WINDOW["<b>Window</b><br/>GTK 4, lists, search"]:::ingress
+    WINDOW["<b>Window</b><br/>GTK 4, lists, search, sound"]:::ingress
     INDEX["<b>Index</b><br/>one file of our own"]:::storage
     READER["<b>Reader</b><br/>tags and covers, locked in"]:::security
-    PLAYER["<b>Player</b><br/>GStreamer, locked in"]:::security
+    PLAYER["<b>Decoder</b><br/>GStreamer, locked in"]:::security
     SOUND["<b>Sound server</b>"]:::control
     FOLDERS --> WINDOW
     WINDOW <--> INDEX
     WINDOW -->|"open file"| READER
     READER -->|"title, artist, cover"| WINDOW
     WINDOW -->|"open file, commands"| PLAYER
-    PLAYER --> SOUND
+    PLAYER -->|"finished sound"| WINDOW
+    WINDOW --> SOUND
     classDef ingress fill:#E8F0FE,stroke:#1D4ED8,stroke-width:2px,color:#0F172A
     classDef control fill:#FEF3E2,stroke:#9A4A00,stroke-width:2px,color:#0F172A
     classDef security fill:#E7F6EC,stroke:#166534,stroke-width:2px,color:#0F172A
@@ -40,7 +41,7 @@ flowchart TB
 
 Figure 1. How a song is found and played - the window finds the files and
 opens them, one process reads what they say about themselves, and another one
-plays them.
+turns them into sound, which the window plays.
 
 ### The data
 
@@ -52,7 +53,7 @@ The index is one file in the data folder of the person: a mark, a version, the s
 
 There is no database. The owner decided so on 29 December 2026.
 
-### Reader and player
+### Reader and decoder
 
 Both run apart from the window, start with nothing but an open file, and give up all other rights before the first byte is read.
 
@@ -60,12 +61,12 @@ Both run apart from the window, start with nothing but an open file, and give up
 | :--- | :--- |
 | Read the open song | Open any file of the person, or write one |
 | Read the GStreamer plugins and the libraries of the system | Start a program |
-| Play sound, only the player | Use the network, the graphics chip, the camera or the microphone |
-| Talk to the window through one socket | Talk to other programs |
+| Talk to the window through their own sockets | Talk to other programs, the sound server included |
+| | Use the network, the graphics chip, the camera or the microphone |
 
-A song that stops the reader is listed by its file name, and is not read again until it changes. A song that stops the player is skipped, and the window says which one it was. The player gets the next song before the present one ends, so an album plays without a gap.
+A song that stops the reader is listed by its file name, and is not read again until it changes. The decoder sends finished sound, and the window plays it, because the sound server can also record. A song that stops the decoder is skipped, and the window says which one it was. The decoder gets the next song before the present one ends, so an album plays without a gap.
 
-The locks are the same as in [beonux-video](https://github.com/beonux/beonux-video), and are written once, in [beonux-common](https://github.com/beonux/beonux-common). So is the open question there: sound without the microphone.
+The locks are the same as in [beonux-video](https://github.com/beonux/beonux-video), and are written once, in [beonux-common](https://github.com/beonux/beonux-common).
 
 ### What comes from Reamp
 
@@ -87,7 +88,7 @@ Each limit becomes a check. Only the first comes from a measurement. The others 
 
 | What | Limit |
 | :--- | :--- |
-| Player while it plays | 60 MB, 6 % of one core |
+| Decoder while it plays | 60 MB, 6 % of one core |
 | Window with 10,000 songs | 170 MB |
 | From the press to the window, with 10,000 songs | 1 second |
 | Reading the index of 10,000 songs | 50 ms |
@@ -111,7 +112,7 @@ Each step ends with tests of every line, benchmarks and the proofs that belong t
 2. The index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
 3. Finding the files, and reading them again when they change.
 4. The reader, locked in.
-5. The player, locked in, without a gap between songs.
+5. The decoder, locked in, without a gap between songs.
 6. The window, in light and dark, in English and French.
 7. Playlists, `.m3u8` files and MPRIS.
 8. The image, then real computers.
