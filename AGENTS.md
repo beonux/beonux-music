@@ -1,6 +1,6 @@
 # Beonux Music Agent Instructions
 
-beonux-music is one of the three media apps of Beonux 0.0.1. What it shares with the others is in beonux-common.
+beonux-music is Audio Player, one of the three media apps of Beonux 0.0.1. What it shares with the others is in beonux-common.
 
 - **Versioning:** Starts at `0.0.1` and increments by `0.0.1`.
 - **Branching:** Work on `feat/v<next-version>`; `main` stays empty until PR merge.
