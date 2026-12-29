@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The index as bytes: a mark, the version, the songs, the playlists, the queue, and a
-//! checksum of all before it. There is one way to write an index, and no other is read.
+//! The index as bytes: a mark, the version, the songs, the playlists, the files
+//! that were passed over, the queue, and a checksum of all before it. There is one way to write an index, and no other is read.
 
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
+use std::path::Path;
 
 use super::bytes::{write_len, write_row, Reader};
 use super::sum::sum;
 use super::{Index, Playlist, Trouble};
+use crate::finder::Seen;
 use crate::library::{Id, Library};
 use crate::queue::{Queue, Repeat};
 use crate::song::{Song, Tags};
@@ -32,6 +34,10 @@ impl Index {
             for print in &list.prints {
                 write_row(&mut out, print.as_bytes());
             }
+        }
+        write_len(&mut out, self.passed.len());
+        for file in &self.passed {
+            write_file(&mut out, &file.path, file.size, file.changed);
         }
         write_queue(&mut out, &self.queue);
         out.extend(self.place.to_le_bytes());
@@ -88,11 +94,15 @@ fn write_song(out: &mut Vec<u8>, song: &Song, is_here: bool) {
         out.extend(number.to_le_bytes());
     }
     out.extend(tags.length.to_le_bytes());
-    write_row(out, song.path.as_os_str().as_bytes());
-    out.extend(song.size.to_le_bytes());
-    out.extend(song.changed.to_le_bytes());
+    write_file(out, &song.path, song.size, song.changed);
     out.extend(song.added.to_le_bytes());
     out.push(is_here.into());
+}
+
+fn write_file(out: &mut Vec<u8>, path: &Path, size: u64, changed: i64) {
+    write_row(out, path.as_os_str().as_bytes());
+    out.extend(size.to_le_bytes());
+    out.extend(changed.to_le_bytes());
 }
 
 fn write_queue(out: &mut Vec<u8>, queue: &Queue) {
@@ -110,11 +120,13 @@ fn write_queue(out: &mut Vec<u8>, queue: &Queue) {
 fn index(reader: &mut Reader) -> Option<Index> {
     let library = Library::restored(reader.list(song)?)?;
     let playlists = reader.list(playlist)?;
+    let passed = reader.list(file)?;
     let queue = queue(reader, library.all().len())?;
     let place = reader.u32()?;
     reader.is_done().then_some(Index {
         library,
         playlists,
+        passed,
         queue,
         place,
     })
@@ -122,14 +134,23 @@ fn index(reader: &mut Reader) -> Option<Index> {
 
 fn song(reader: &mut Reader) -> Option<(Song, bool)> {
     let tags = tags(reader)?;
+    let file = file(reader)?;
     let song = Song {
-        path: OsStr::from_bytes(reader.row()?).into(),
+        path: file.path,
         tags,
-        size: reader.u64()?,
-        changed: reader.i64()?,
+        size: file.size,
+        changed: file.changed,
         added: reader.i64()?,
     };
     Some((song, reader.bool()?))
+}
+
+fn file(reader: &mut Reader) -> Option<Seen> {
+    Some(Seen {
+        path: OsStr::from_bytes(reader.row()?).into(),
+        size: reader.u64()?,
+        changed: reader.i64()?,
+    })
 }
 
 fn tags(reader: &mut Reader) -> Option<Tags> {

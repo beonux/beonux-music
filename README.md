@@ -128,6 +128,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Songs | Find songs, albums and artists by a few letters | Tested without a window |
 | Songs | Know a song again after its file moved | Tested without a window |
 | Queue | Next, previous, repeat and shuffle | Tested without a window |
+| Files | Find the music in the folders, and name only new and changed files for reading | Tested with real folders |
 | Index | Songs, playlists and the queue in one file, whole also after a power cut | Tested without a window |
 | Playlists | Make and change them, `.m3u8` files | Not built yet |
 | Playing | MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tried with GStreamer alone, not built yet |
@@ -231,7 +232,7 @@ make coverage
 
 ## Security
 
-The library refuses `unsafe` and uses no network. It opens no file but its own index, and random contents are thrown at the reader of that index (`make fuzz`). Report a weakness [privately](SECURITY.md).
+The library refuses `unsafe` and uses no network. It opens no file but its own index, and of a music file it asks only the size and the time, and random contents are thrown at the reader of that index (`make fuzz`). Report a weakness [privately](SECURITY.md).
 
 ---
 

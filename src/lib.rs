@@ -3,15 +3,18 @@
 //!
 //! [`Library`] knows the songs, their albums and artists, and finds them by a few letters.
 //! [`Queue`] knows what plays now and what plays next. Neither reads a music file: another
-//! process does that, and hands over [`Tags`]. [`Store`] keeps both on the disk.
+//! process does that, and hands over [`Tags`]. [`Found`] is what lies in the folders of the
+//! person. [`Store`] keeps what the app knows on the disk.
 
 pub mod chance;
+pub mod finder;
 pub mod index;
 pub mod library;
 pub mod queue;
 pub mod song;
 pub mod words;
 
+pub use finder::{Found, Seen};
 pub use index::{Index, Playlist, Store};
 pub use library::{Album, Artist, Id, Library};
 pub use queue::{Queue, Repeat};

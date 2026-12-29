@@ -9,7 +9,7 @@ use std::path::Path;
 
 use beonux_music::chance::Chance;
 use beonux_music::index::{sealed, Trouble};
-use beonux_music::{Index, Library, Playlist, Queue, Repeat, Song, Tags};
+use beonux_music::{Index, Library, Playlist, Queue, Repeat, Seen, Song, Tags};
 use common::song;
 
 /// Songs with every tag and with none, one that is missing and one that took its place.
@@ -57,6 +57,11 @@ fn full() -> Index {
                 prints,
             })
             .into(),
+        passed: vec![Seen {
+            path: OsStr::from_bytes(b"/music/\xfe.ogg").into(),
+            size: 7,
+            changed: -7,
+        }],
         queue,
         place: 61_500,
     }
@@ -78,6 +83,7 @@ fn everything_comes_back_as_it_was() {
     let back = Index::from_bytes(&index.to_bytes()).unwrap();
     assert_eq!(back.to_bytes(), index.to_bytes());
     assert_eq!(back.playlists, index.playlists);
+    assert_eq!(back.passed, index.passed);
     assert_eq!((&back.queue, back.place), (&index.queue, 61_500));
     for id in index.queue.songs() {
         assert_eq!(back.library.song(id), index.library.song(id));
@@ -180,10 +186,10 @@ fn the_same_song_or_file_twice_is_refused() {
             ..Index::default()
         });
         // Without the number of songs, and without the empty lists and the queue behind.
-        all[4..all.len() - 18].to_vec()
+        all[4..all.len() - 22].to_vec()
     };
     let read_both = |first: &[u8], second: &[u8]| {
-        read(&[&[2, 0, 0, 0], first, second, &[0; 18]].concat())
+        read(&[&[2, 0, 0, 0], first, second, &[0; 22]].concat())
             .map(|index| index.library.songs().len())
     };
     let first = song("a", "b", "c", 1);

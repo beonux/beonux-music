@@ -103,6 +103,14 @@ impl Library {
         }
     }
 
+    /// The file of a missing song is back as it was, and no other song has its place.
+    pub(crate) fn restore(&mut self, id: Id) {
+        let entry = &mut self.entries[id.0 as usize];
+        entry.missing = false;
+        self.places.insert(entry.song.path.clone(), id);
+        self.shelf.take();
+    }
+
     /// The song with this number.
     ///
     /// # Panics
