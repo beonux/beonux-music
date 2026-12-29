@@ -7,12 +7,12 @@
 # make lean      what is proved about the rules, checked by Lean
 # make licences  every file names its licence (reuse)
 
-.PHONY: check test fmt lint doc deny complexity dependencies pages coverage bench lean licences clean
+.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench lean licences clean
 
 test: check
 	@cargo test --locked
 
-check: fmt lint doc deny complexity dependencies pages
+check: fmt lint doc deny complexity dependencies names pages
 
 fmt:
 	@cargo fmt -- --check
@@ -31,6 +31,9 @@ complexity:
 
 dependencies:
 	@python3 -I scripts/dependency_check.py
+
+names:
+	@python3 -I scripts/check_names.py
 
 pages:
 	@python3 scripts/check-readme.py
