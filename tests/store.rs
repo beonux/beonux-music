@@ -22,16 +22,16 @@ impl Folder {
         Self(path)
     }
 
-    fn data(&self) -> PathBuf {
+    fn data_folder(&self) -> PathBuf {
         self.0.join("data/music")
     }
 
     fn path(&self, name: &str) -> PathBuf {
-        self.data().join(name)
+        self.data_folder().join(name)
     }
 
     fn names(&self) -> Vec<String> {
-        let entries = fs::read_dir(self.data()).unwrap();
+        let entries = fs::read_dir(self.data_folder()).unwrap();
         let names = entries.map(|entry| entry.unwrap().file_name());
         let mut names: Vec<String> = names.map(|name| name.into_string().unwrap()).collect();
         names.sort();
@@ -40,7 +40,7 @@ impl Folder {
 
     /// What the app finds when it starts.
     fn opened(&self) -> (Store, usize, Origin) {
-        let (store, index, origin) = Store::open(&self.data()).unwrap();
+        let (store, index, origin) = Store::open(&self.data_folder()).unwrap();
         (store, index.library.songs().len(), origin)
     }
 }
@@ -86,7 +86,7 @@ fn the_last_index_is_read_and_the_one_before_is_kept() {
 fn nobody_else_can_read_what_a_person_hears() {
     let folder = written("private");
     let rights = |path: PathBuf| fs::metadata(path).unwrap().permissions().mode() & 0o777;
-    assert_eq!(rights(folder.data()), 0o700);
+    assert_eq!(rights(folder.data_folder()), 0o700);
     assert_eq!(rights(folder.path("index")), 0o600);
     assert_eq!(rights(folder.path("index.old")), 0o600);
 }
@@ -183,10 +183,10 @@ fn a_folder_without_rights_is_left_as_it_is() {
     fs::write(folder.path("index"), "damaged").unwrap();
     // It can be read and not changed, and then not even be read.
     for rights in [0o500, 0o300] {
-        fs::set_permissions(folder.data(), fs::Permissions::from_mode(rights)).unwrap();
-        assert!(Store::open(&folder.data()).is_err());
+        fs::set_permissions(folder.data_folder(), fs::Permissions::from_mode(rights)).unwrap();
+        assert!(Store::open(&folder.data_folder()).is_err());
     }
-    fs::set_permissions(folder.data(), fs::Permissions::from_mode(0o700)).unwrap();
+    fs::set_permissions(folder.data_folder(), fs::Permissions::from_mode(0o700)).unwrap();
     assert_eq!(folder.names(), ["index", "index.old"]);
     assert_eq!(folder.opened().2, Origin::Before);
 }
@@ -196,7 +196,7 @@ fn an_index_that_cannot_be_opened_is_not_taken_for_damage() {
     let folder = written("unreadable");
     fs::remove_file(folder.path("index")).unwrap();
     fs::create_dir(folder.path("index")).unwrap();
-    assert!(Store::open(&folder.data()).is_err());
+    assert!(Store::open(&folder.data_folder()).is_err());
     assert_eq!(folder.names(), ["index", "index.old"]);
     assert!(Store::open(&folder.path("index.old")).is_err());
 }
