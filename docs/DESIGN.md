@@ -4,7 +4,7 @@
 
 Audio Player plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
-This page says what will be built. Steps 1 to 3 exist: the songs in memory, the queue, the index and the search for files. The measurements of playing are at the end.
+This page says what will be built. Steps 1 to 4 exist: the songs in memory, the queue, the index, the search for files and the reader. The measurements of playing are at the end.
 
 ## What must hold
 
@@ -71,7 +71,8 @@ The app looks into the music folders at the start and compares each file with th
 | A file is gone, or its disk is away | The song is missing. When the file is back as it was, so is the song, without being read |
 | A folder cannot be opened | Its songs stay, as nobody knows what became of them |
 | The same song in two files | The first file is used. When it goes or changes, the other one is read again |
-| Nothing could read the file | It is passed over until it changes |
+| Nothing could read the file, or it stopped its reader | It is passed over until it changes |
+| The reader itself could not start | The file is asked again later, as it is not to blame |
 
 Links are followed, and each folder is looked into once, so a circle of links ends. Names that begin with a dot are left out. After 200,000 files the search stops, and then no song counts as gone.
 
@@ -82,11 +83,13 @@ Both run apart from the window, start with nothing but an open file, and give up
 | They may | They may not |
 | :--- | :--- |
 | Read the open song | Open any file of the person, or write one |
-| Read the GStreamer plugins and the libraries of the system | Start a program |
+| Read what is in `/usr/lib`: the parts of GStreamer and the libraries | Start a program |
 | Talk to the window through their own sockets | Talk to other programs, the sound server included |
 | | Use the network, the graphics chip, the camera or the microphone |
 
-A song that stops the reader is listed by its file name, and is not read again until it changes. The decoder sends finished sound, and the window plays it, because the sound server can also record. A song that stops the decoder is skipped, and the window says which one it was. The decoder gets the next song before the present one ends, so an album plays without a gap.
+Each song has a reader of its own, so a damaged one takes no other along. After 20 seconds the window ends it. The reader sends the tags and, when it is asked, the cover as finished points: the window never opens a picture from a song. It takes the front of the album first, and draws JPEG and PNG with up to 40 million points. The window believes nothing it hears: texts are cut and cleaned, and a cover of another size than asked for is refused.
+
+The decoder sends finished sound, and the window plays it, because the sound server can also record. A song that stops the decoder is skipped, and the window says which one it was. The decoder gets the next song before the present one ends, so an album plays without a gap.
 
 The locks are the same as in [beonux-video](https://github.com/beonux/beonux-video), and are written once, in [beonux-common](https://github.com/beonux/beonux-common).
 
@@ -116,16 +119,16 @@ Each limit becomes a check. The first comes from a measurement, and `make bench`
 | Reading the index of 10,000 songs | 50 ms, measured: 32 ms |
 | Looking for 10,000 files at the start, and comparing them | 250 ms, measured on a busy computer: 37 ms |
 | Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
-| First reading of 1,000 songs | 30 seconds |
+| First reading of 1,000 songs | 30 seconds, measured with 4 readers on a busy computer: 4.4 seconds |
 | Silence between two songs of an album | None |
 
 ## Dependencies
 
-Approved by name on 29 December 2026: the crates `gtk4`, `gstreamer` and `gstreamer-play`, and in the image `gstreamer`, `gst-plugins-base`, `gst-plugins-good` and `gst-libav`. The owner decided against `rusqlite`.
+Approved by name on 29 December 2026: the crates `gtk4`, `gstreamer`, `gstreamer-play` and `gstreamer-app`, and in the image `gstreamer`, `gst-plugins-base`, `gst-plugins-good` and `gst-libav`. The owner decided against `rusqlite`. The reader takes its source for open files from the decoder of [beonux-video](https://github.com/beonux/beonux-video), so it is written once.
 
 ## Test files
 
-All songs for the tests are made for this repository from tones, so nobody else holds a right in them. They are under `CC0-1.0`, at most two seconds long and under 50 KB each, and the commands that make them are kept beside them. The list has one file for each kind in the table below, one without tags, one with a cover, one with tags in Japanese, Arabic and emoji, one with two artists, and an album of three songs that must play without a gap. An index with 10,000 songs is made by the benchmark. Damaged songs and damaged indexes are made by the tests themselves, by cutting a good one at each byte or kilobyte and by changing bytes.
+All songs for the tests are made for this repository from tones, so nobody else holds a right in them. They are under `CC0-1.0`, one second long and under 50 KB each, and `reader/tests/songs/make.sh` makes them. There is one file for each kind in the table below, with tags in Japanese, Arabic and emoji, one without tags, two with covers and one with two artists. An album of three songs that must play without a gap comes with the decoder. An index with 10,000 songs is made by the benchmark. Damaged songs and damaged indexes are made by the tests themselves, by cutting a good one at each byte or kilobyte and by changing bytes.
 
 ## Steps
 
@@ -134,7 +137,7 @@ Each step ends with tests of every line, benchmarks and the proofs that belong t
 1. Done: the songs in memory, with albums, artists, search and queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
 2. Done: the index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
 3. Done: finding the files, and naming those that must be read again. Lean: a song goes only when its file was not found and every way to it was open.
-4. The reader, locked in.
+4. Done: the reader, locked in. Lean: a cover fits its place and keeps its shape. Fuzzing: the tags.
 5. The decoder, locked in, without a gap between songs.
 6. The window, in light and dark, in English and French.
 7. Playlists, `.m3u8` files and MPRIS.

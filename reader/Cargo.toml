@@ -1,0 +1,29 @@
+[package]
+name = "beonux-music-reader"
+version = "0.0.1"
+edition = "2021"
+# As the crates of GStreamer ask for it.
+rust-version = "1.92"
+description = "The locked process of Audio Player that reads the tags and the cover of a song"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/beonux/beonux-music"
+publish = false
+
+[dependencies]
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "0709dad" }
+beonux-music = { path = ".." }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "2ac42a7" }
+gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
+gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+
+[[test]]
+name = "reader"
+harness = false
+
+[[bench]]
+name = "reading"
+harness = false

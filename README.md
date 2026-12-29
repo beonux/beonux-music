@@ -59,7 +59,7 @@
 
 ## Install
 
-There is nothing to install yet. The songs, the search, the queue and the file that keeps them work and have no window. [The design](docs/DESIGN.md) says what follows.
+There is nothing to install yet. The songs, the search, the queue, the file that keeps them and the reader of tags work and have no window. [The design](docs/DESIGN.md) says what follows.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
@@ -71,7 +71,7 @@ cargo build --release
 
 ## Requirements
 
-Rust 1.89 or later, Git and Make. The library uses no other crates.
+Rust 1.89 or later, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The reader in `reader/` needs Linux, Rust 1.92 and GStreamer 1.24 or later.
 
 ---
 
@@ -129,6 +129,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Songs | Know a song again after its file moved | Tested without a window |
 | Queue | Next, previous, repeat and shuffle | Tested without a window |
 | Files | Find the music in the folders, and name only new and changed files for reading | Tested with real folders |
+| Tags | Title, artist, album, number, year, length and cover of MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tested with songs made for it |
 | Index | Songs, playlists and the queue in one file, whole also after a power cut | Tested without a window |
 | Playlists | Make and change them, `.m3u8` files | Not built yet |
 | Playing | MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tried with GStreamer alone, not built yet |
@@ -156,6 +157,7 @@ See [the comparison](docs/COMPARISON.md) for more projects.
 | :--- | ---: | :--- |
 | Search 10,000 songs, for each letter | 4 ms | Ryzen AI 9 HX 370, 29 December 2026 |
 | Read the index of 10,000 songs | 32 ms | Ryzen AI 9 HX 370, 29 December 2026 |
+| Read the tags of 1,000 songs, 4 together | 4.4 s | Ryzen AI 9 HX 370, 29 December 2026 |
 
 See [every step](docs/BENCHMARKS.md).
 
@@ -177,7 +179,7 @@ Shuffle plays each song once before one comes again, and the present song goes o
 
 ### Never changes your music
 
-This library does not open a music file at all. The app will only read them, in a process that can reach nothing else.
+The window opens a music file only to hand it to the reader. That process can reach nothing else: no other file, no network and no other program. Each song has one of its own, so a damaged song takes no other along.
 
 ### Remembers through a power cut
 
@@ -185,7 +187,7 @@ Songs, playlists and the queue are in one file of the person, and nobody else ca
 
 ### Rules with a proof
 
-[Lean](proofs/MusicProofs/) shows on a model that the queue holds every song once, also after songs were put in, taken out or shuffled, that a place never names another song than before, and that the songs play one after the other to the end. The tests compare the real queue with a simple list for 100,000 steps. For the index it shows, on a model, that after a stop at any moment the old one or the new one is found. The model trusts the disk to keep what it said it has.
+[Lean](proofs/MusicProofs/) shows on a model that the queue holds every song once, also after songs were put in, taken out or shuffled, that a place never names another song than before, and that the songs play one after the other to the end. The tests compare the real queue with a simple list for 100,000 steps. For the index it shows, on a model, that after a stop at any moment the old one or the new one is found. The model trusts the disk to keep what it said it has. For covers it shows that a drawn one is never larger than asked for and keeps its shape.
 
 [Anneal](proofs/anneal/) checks the compiled Rust of one question: bytes are read only when that many are left.
 
@@ -232,7 +234,7 @@ make coverage
 
 ## Security
 
-The library refuses `unsafe` and uses no network. It opens no file but its own index, and of a music file it asks only the size and the time, and random contents are thrown at the reader of that index (`make fuzz`). Report a weakness [privately](SECURITY.md).
+The library refuses `unsafe` and uses no network. It reads no file but its own index. Tags and covers are read by a locked process, and a test tries what that process must not reach. Random contents are thrown at the index and at the tags (`make fuzz`). Report a weakness [privately](SECURITY.md).
 
 ---
 

@@ -1,3 +1,8 @@
+[workspace]
+members = ["reader"]
+# The reader needs GStreamer. The library runs without it.
+default-members = ["."]
+
 [package]
 name = "beonux-music"
 version = "0.0.1"
@@ -11,6 +16,9 @@ publish = false
 [lib]
 name = "beonux_music"
 
+[dependencies]
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "0709dad" }
+
 [lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
@@ -20,6 +28,10 @@ lto = "thin"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[[test]]
+name = "reader"
+harness = false
 
 [[bench]]
 name = "songs"
