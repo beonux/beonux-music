@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! How long each public step takes with 10,000 songs.
+#![allow(missing_docs)]
+
+use std::hint::black_box;
+use std::time::{Duration, Instant};
+
+use beonux_music::chance::Chance;
+use beonux_music::{Library, Queue, Song, Tags};
+
+const SONGS: usize = 10_000;
+const WORDS: [&str; 16] = [
+    "Long", "Night", "Été", "River", "Björk", "Stone", "Little", "東京", "Heart", "Blue", "Ghost",
+    "Señor", "Winter", "Machine", "Glass", "Łódź",
+];
+
+/// The middle of 31 runs, after one that does not count. The computers of the CI are slow and
+/// shared, so the limit is five times as high there.
+fn time<T>(name: &str, limit: Duration, mut step: impl FnMut() -> T) {
+    black_box(step());
+    let mut runs: Vec<Duration> = (0..31)
+        .map(|_| {
+            let start = Instant::now();
+            black_box(step());
+            start.elapsed()
+        })
+        .collect();
+    runs.sort();
+    let limit = if std::env::var_os("CI").is_some() {
+        limit * 5
+    } else {
+        limit
+    };
+    println!("{name:<34} {:>10.1?}   limit {limit:?}", runs[15]);
+    assert!(runs[15] < limit, "{name} is too slow");
+}
+
+fn songs() -> Vec<Song> {
+    let mut chance = Chance::new(1);
+    let mut word = || WORDS[chance.below(WORDS.len())];
+    (0..SONGS)
+        .map(|at| {
+            let album = format!("{} {} {}", word(), word(), at / 12);
+            let tags = Tags {
+                title: Some(format!("{} {} {}", word(), word(), word())),
+                artist: Some(format!("{} {}", word(), at / 60)),
+                album: Some(album),
+                number: Some((at % 12) as u16 + 1),
+                year: Some(1960 + (at % 60) as u16),
+                length: 180_000 + at as u32,
+                ..Tags::default()
+            };
+            Song {
+                path: format!("/music/{}/{at}.flac", at / 12).into(),
+                tags,
+                size: 1,
+                changed: 0,
+                added: at as i64,
+            }
+        })
+        .collect()
+}
+
+fn main() {
+    let all = songs();
+    let ms = Duration::from_millis;
+    let fill = || {
+        let mut library = Library::new();
+        for song in &all {
+            library.put(song.clone());
+        }
+        library
+    };
+    let library = fill();
+    time("take in 10,000 songs", ms(200), fill);
+    let one = all[0].clone();
+    let mut changing = library.clone();
+    time("sort everything after a change", ms(100), || {
+        changing.put(one.clone());
+        changing.albums().len()
+    });
+    time("list the newest albums", ms(1), || library.recent().len());
+    for typed in ["b", "bj", "bjork", "bjork night 7", "nothing like it"] {
+        time(&format!("search \"{typed}\""), ms(10), || {
+            library.search(typed)
+        });
+    }
+    let queue = Queue::new(library.songs().to_vec(), 5000);
+    time("shuffle 10,000 songs", ms(5), || {
+        let mut queue = queue.clone();
+        queue.shuffle(&mut Chance::new(1));
+        queue
+    });
+    time("put a song next, 10,000 follow", ms(1), || {
+        let mut queue = queue.clone();
+        queue.add_next(library.songs()[0]);
+        queue
+    });
+}
