@@ -4,7 +4,7 @@
 
 Beonux Music plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
-This page says what will be built. Nothing here exists yet, except the measurements at the end.
+This page says what will be built. Step 1 exists: the songs in memory and the queue. The measurements of playing are at the end.
 
 ## What must hold
 
@@ -43,9 +43,16 @@ Figure 1. How a song is found and played - the window finds the files and
 opens them, one process reads what they say about themselves, and another one
 turns them into sound, which the window plays.
 
+**Legend:** blue runs as the person, green is locked in, amber belongs to the
+system, grey is what is on the disk. A solid line shows who hands what to whom.
+
+**Terms & units:** GStreamer: the parts of Linux that turn a file into pictures and
+sound. GTK 4: the parts that draw a window. Tags: what a music file says
+about itself, such as its title.
+
 ### The data
 
-A song is a fingerprint, its place on the disk, its title, artist, artist of the album, album, genre, number, disc, year, length, size and time of the last change. The fingerprint is made from the tags and the length, so a song keeps its playlists when its file moves; a file without tags is known by its name and size. Albums and artists are not stored: they come from the songs. A playlist is a name and a list of fingerprints, so a song that is missing for a while comes back by itself. The app also remembers the last queue and the place in it. It does not count what a person hears.
+A song is a fingerprint, its place on the disk, its title, artist, artist of the album, album, genre, number, disc, year, length, size and time of the last change. The fingerprint is made from the artist, the album, the title, the disc, the number and the length in whole seconds, so a song keeps its playlists when its file moves; a file without tags is known by its name and size. The same song in two files is one song. Albums and artists are not stored: they come from the songs. A playlist is a name and a list of fingerprints, so a song that is missing for a while comes back by itself. The app also remembers the last queue and the place in it. It does not count what a person hears.
 
 ### The index
 
@@ -84,7 +91,7 @@ The approved drawing holds: on the left search, recently added, albums, artists,
 
 ## Limits
 
-Each limit becomes a check. Only the first comes from a measurement. The others are aims, and are measured with the first version of each part.
+Each limit becomes a check. The first comes from a measurement, and the search is measured by `make bench`. The others are aims, and are measured with the first version of each part.
 
 | What | Limit |
 | :--- | :--- |
@@ -92,7 +99,7 @@ Each limit becomes a check. Only the first comes from a measurement. The others 
 | Window with 10,000 songs | 170 MB |
 | From the press to the window, with 10,000 songs | 1 second |
 | Reading the index of 10,000 songs | 50 ms |
-| Search in 10,000 songs, for each letter | 10 ms |
+| Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
 | First reading of 1,000 songs | 30 seconds |
 | Silence between two songs of an album | None |
 
@@ -108,7 +115,7 @@ All songs for the tests are made for this repository from tones, so nobody else 
 
 Each step ends with tests of every line, benchmarks and the proofs that belong to it. The next one starts when it is green.
 
-1. The songs in memory: albums, artists, search, queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
+1. Done: the songs in memory, with albums, artists, search and queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
 2. The index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
 3. Finding the files, and reading them again when they change.
 4. The reader, locked in.

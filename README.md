@@ -1,14 +1,89 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# beonux-music
+<p align="center">
+  <img src="https://cloudcdn.pro/beonux-icons/v1/logos/beonux-icons.svg" alt="Beonux b logo" width="128" />
+</p>
 
-Listen to your music, in Beonux and on other Linux desktops.
+<h1 align="center">beonux-music</h1>
 
-**In preparation.** There is no program here yet, only [the design](docs/DESIGN.md).
+<p align="center">
+  Listen to your music, in Beonux and on other Linux desktops. In preparation.
+</p>
 
-It will play the music files in your folders: MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF.
+<p align="center">
+  <a href="https://github.com/beonux/beonux-music/actions"><img src="https://img.shields.io/github/actions/workflow/status/beonux/beonux-music/ci.yml?style=for-the-badge&amp;logo=github" alt="Build" height="28" /></a>
+  <a href="https://github.com/beonux/beonux-music/tree/main"><img src="https://img.shields.io/badge/source-v0.0.1-fc8d62?style=for-the-badge&amp;logo=github" alt="Source v0.0.1" height="28" /></a>
+  <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/docs-guide-4349C8?style=for-the-badge&amp;labelColor=555555&amp;logo=readthedocs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-music"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-music?style=for-the-badge&amp;label=OpenSSF%20Scorecard&amp;logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=for-the-badge" alt="License: MIT OR Apache-2.0" height="28" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Rust-1.89-93450a.svg?style=for-the-badge&amp;logo=rust" alt="Rust 1.89 or later" height="28" /></a>
+</p>
 
-It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
+<p align="center">
+  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="The Beonux desktop: the launcher and the control centre open, then the colours change from dark to light." width="100%" />
+</p>
+
+---
+
+## Contents
+
+**Getting started**
+
+- [Install](#install)
+- [Requirements](#requirements)
+- [Quick Start](#quick-start)
+
+**The beonux-music ecosystem**
+
+- [The beonux-music ecosystem](#the-beonux-music-ecosystem)
+
+**Reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance)
+- [Ecosystem comparison](#ecosystem-comparison)
+- [Benchmarks](#benchmarks)
+- [Features](#features)
+- [Configuration](#configuration)
+- [Examples](#examples)
+
+**Operational**
+
+- [When not to use beonux-music](#when-not-to-use-beonux-music)
+- [Development](#development)
+- [Security](#security)
+- [Documentation](#documentation)
+- [Stability guarantees](#stability-guarantees)
+- [License](#license)
+
+---
+
+## Install
+
+There is nothing to install yet. The songs, the search and the queue work and have no window. [The design](docs/DESIGN.md) says what follows.
+
+```sh
+git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
+cd beonux-music
+cargo build --release
+```
+
+---
+
+## Requirements
+
+Rust 1.89 or later, Git and Make. The library uses no other crates.
+
+---
+
+## Quick Start
+
+```sh
+cargo run --example play
+```
+
+The example makes an album of four songs, finds it by three letters and shuffles it. It prints the titles and plays no sound.
+
+---
 
 ## The beonux-music ecosystem
 
@@ -42,6 +117,130 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-press](https://github.com/beonux/beonux-press) | Pictures, artwork and facts for reviewers. | Project |
 | [beonux-i18n](https://github.com/beonux/beonux-i18n) | The words of every translation, their style rules and one check. | Project |
 | [.github](https://github.com/beonux/.github) | The page of the organisation and the rules of the community. | Project |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| Songs | Albums, artists and the newest albums | Tested without a window |
+| Songs | Find songs, albums and artists by a few letters | Tested without a window |
+| Songs | Know a song again after its file moved | Tested without a window |
+| Queue | Next, previous, repeat and shuffle | Tested without a window |
+| Playlists | Keep them on the disk | Not built yet |
+| Playing | MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tried with GStreamer alone, not built yet |
+| Window | The app itself | Not built yet |
+
+It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
+
+---
+
+## Ecosystem comparison
+
+| Project | Start here for | What you get | What you need |
+| :--- | :---: | :---: | :---: |
+| beonux-music | Reading how it is built | A library for songs and a queue | Rust |
+| Amberol | Playing a few songs today | A small player | GNOME parts |
+| Rhythmbox | Music, radio and podcasts today | A complete player | GNOME parts |
+
+See [the comparison](docs/COMPARISON.md) for more projects.
+
+---
+
+## Benchmarks
+
+| Scenario | Result | Environment |
+| :--- | ---: | :--- |
+| Search 10,000 songs, for each letter | 4 ms | Ryzen AI 9 HX 370, 29 December 2026 |
+
+See [every step](docs/BENCHMARKS.md).
+
+---
+
+## Features
+
+### Finds what you mean
+
+Capitals and accents do not count, so "bjork" finds Björk. Each word may be unfinished, and the words may come in any order. In Chinese and Japanese, where words have no spaces between them, a word is found anywhere.
+
+### Keeps your playlists when files move
+
+A song is known by its tags and its length, not by its place. When its file moves, or a tag is corrected, it keeps its number. The same song in two files appears once.
+
+### Shuffle that is fair
+
+Shuffle plays each song once before one comes again, and the present song goes on. Turning it off brings back the order of the album.
+
+### Never changes your music
+
+This library does not open a file at all. The app will only read them, in a process that can reach nothing else.
+
+### Rules with a proof
+
+[Lean](proofs/MusicProofs/) shows on a model that the queue holds every song once, also after songs were put in, taken out or shuffled, that a place never names another song than before, and that the songs play one after the other to the end. The tests compare the real queue with a simple list for 100,000 steps.
+
+---
+
+## Configuration
+
+There is nothing to configure.
+
+---
+
+## Examples
+
+```rust
+use beonux_music::{Library, Queue};
+
+fn first_album(library: &Library, typed: &str) -> Option<Queue> {
+    let found = library.search(typed);
+    let album = found.albums.first()?;
+    Some(Queue::new(album.songs.clone(), 0))
+}
+```
+
+[A complete example](examples/play.rs) runs without music.
+
+---
+
+## When not to use beonux-music
+
+Do not use it to listen to music yet: it has no window and makes no sound.
+
+---
+
+## Development
+
+```sh
+make test
+make coverage
+```
+
+[The guide](DEVELOPMENT.md) lists every command and what it needs.
+
+---
+
+## Security
+
+The library refuses `unsafe`, opens no file and uses no network. Report a weakness [privately](SECURITY.md).
+
+---
+
+## Documentation
+
+- [The design](docs/DESIGN.md)
+- [Benchmarks](docs/BENCHMARKS.md)
+- [How to contribute](CONTRIBUTING.md)
+- [Beonux organisation](https://github.com/beonux)
+
+---
+
+## Stability guarantees
+
+None before the first release: everything can change.
+
+---
 
 ## License
 
