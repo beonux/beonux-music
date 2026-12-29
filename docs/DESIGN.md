@@ -2,7 +2,7 @@
 
 # Design of beonux-music
 
-Beonux Music plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
+Audio Player plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
 This page says what will be built. Step 1 exists: the songs in memory and the queue. The measurements of playing are at the end.
 
