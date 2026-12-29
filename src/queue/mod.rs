@@ -48,6 +48,31 @@ impl Queue {
         }
     }
 
+    /// The queue that had these [`Queue::parts`]. Nothing when a place is not there once in
+    /// the order, or when nothing is at `at`.
+    pub(crate) fn restored(
+        (songs, order): (Vec<Id>, Vec<usize>),
+        at: usize,
+        shuffled: bool,
+        repeat: Repeat,
+    ) -> Option<Self> {
+        let mut places = order.clone();
+        places.sort_unstable();
+        let is_whole = places.into_iter().eq(0..songs.len());
+        (is_whole && at < songs.len().max(1)).then_some(Self {
+            songs,
+            order,
+            at,
+            shuffled,
+            repeat,
+        })
+    }
+
+    /// The songs in the order of their list, and the order in which their places play.
+    pub(crate) fn parts(&self) -> (&[Id], &[usize]) {
+        (&self.songs, &self.order)
+    }
+
     /// The song that plays now.
     #[must_use]
     pub fn now(&self) -> Option<Id> {

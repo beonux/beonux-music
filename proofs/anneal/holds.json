@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/index", "crate_root": "holds.rs", "crate_name": "holds", "edition": "2021", "source_files": ["holds.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["holds"]},
+  "proof": {"source_root": "holds", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

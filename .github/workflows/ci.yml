@@ -79,6 +79,20 @@ jobs:
       - run: rustc --version | grep -F 'rustc 1.89.0 '
       - run: cargo build --locked
 
+  # What is proved about the compiled Rust, checked by Anneal. The first
+  # command brings its own compiler and Lean, both of a fixed version.
+  anneal:
+    name: make anneal
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo install --locked cargo-anneal --version =0.2.0-alpha.19
+      - run: cargo anneal setup
+      - run: make anneal
+
   licences:
     name: make licences
     runs-on: ubuntu-latest
