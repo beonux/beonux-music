@@ -19,6 +19,14 @@ use shelf::Shelf;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Id(pub(crate) u32);
 
+impl Id {
+    /// The number itself, for a program outside that tells songs apart by it.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        self.0
+    }
+}
+
 #[derive(Clone, Debug)]
 struct Entry {
     song: Song,

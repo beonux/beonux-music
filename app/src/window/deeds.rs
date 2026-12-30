@@ -168,6 +168,8 @@ impl Window {
 
     /// Write down what the app must know next time, and end the decoders.
     pub(super) fn put_away(&self) {
+        drop(self.imp().hold.take());
+        self.imp().sleeve.clear();
         let session = self.imp().session.take();
         session.into_iter().for_each(Session::close);
     }

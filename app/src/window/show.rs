@@ -93,6 +93,7 @@ impl Window {
         }
         self.show_order();
         self.show_notice();
+        self.tell_the_desktop();
     }
 
     fn show_names(&self, song: &Song) {
@@ -152,7 +153,7 @@ impl Window {
     }
 }
 
-fn state(session: &Session) -> State {
+pub(super) fn state(session: &Session) -> State {
     let player = session.player();
     let (volume, is_muted) = player.volume();
     let tagged = session

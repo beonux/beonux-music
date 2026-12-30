@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file.
 - Add the window: albums, artists, songs, search, the bar that plays them and the menu for the order, in light and dark, in English and French.
 - Add `make install`, the menu entry and the types of files that the player opens.
 - Add the queue: next, previous, repeat, shuffle, and songs put in or taken out.
+- Let the media keys and the lock screen reach the music, with the cover of the song.

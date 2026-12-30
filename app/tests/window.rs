@@ -5,6 +5,8 @@
 //! that music.
 #![allow(missing_docs)]
 
+#[path = "support/desk.rs"]
+mod desk;
 #[path = "support/looks.rs"]
 mod looks;
 #[path = "support/person.rs"]
@@ -19,7 +21,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 30] = [
+const TRIES: [(&str, fn()); 33] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -61,6 +63,9 @@ const TRIES: [(&str, fn()); 30] = [
     ),
     ("a person without music reads what to do", trouble::empty),
     ("the program plays what it is started with", program::run),
+    ("the media keys reach the music", desk::keys),
+    ("the desktop changes the order of the songs", desk::order),
+    ("the desktop gets the cover of the song", desk::cover),
     ("every page has its look", looks::tour),
     ("a narrow window has room for everything", looks::narrow),
     ("a common window has room for everything", looks::middle),

@@ -10,6 +10,7 @@ use beonux_look::button;
 use beonux_music::Reader;
 use beonux_texts::Language;
 use beonux_video_app::message::Message;
+use beonux_video_app::remote::Hold;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib, Align, Orientation};
@@ -23,8 +24,11 @@ use crate::side::Side;
 use crate::texts;
 
 mod deeds;
+mod desktop;
 mod listen;
 mod show;
+
+use desktop::Sleeve;
 
 /// So often the window looks where the song is, while one plays.
 const OFTEN: Duration = Duration::from_millis(200);
@@ -96,6 +100,9 @@ mod imp {
         /// The window looks at the songs a few times a second.
         pub(super) is_awake: Cell<bool>,
         pub(super) room: Cell<Room>,
+        /// The end that the media keys and the lock screen reach.
+        pub(super) hold: RefCell<Option<Hold>>,
+        pub(super) sleeve: Sleeve,
     }
 
     #[glib::object_subclass]

@@ -142,7 +142,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Playing | Sound of MP3, FLAC, Ogg, Opus, AAC and ALAC, without a gap between the songs of an album | Tested up to the sound server |
 | Window | Albums, artists, songs and search, with the bar that plays them, by mouse, touch and keyboard | Tested with real songs |
 | Window | Light and dark, English and French, wide and narrow | Tested with real songs |
-| Window | Playlists, the media keys and the lock screen | Not built yet |
+| Window | The media keys and the lock screen reach the music (MPRIS), with the cover | Seen in a test machine |
+| Window | Playlists | Not built yet |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
 
@@ -232,7 +233,7 @@ fn first_album(library: &Library, typed: &str) -> Option<Queue> {
 
 ## When not to use beonux-music
 
-Do not use it as your only player yet: it has no playlists, does not hear the media keys, and has run on one computer only.
+Do not use it as your only player yet: it has no playlists, and has run on one computer only.
 
 ---
 

@@ -95,7 +95,8 @@ impl Covers {
     }
 }
 
-fn texture(cover: Cover) -> gdk::Texture {
+/// The same for GTK.
+pub fn texture(cover: Cover) -> gdk::Texture {
     let bytes = glib::Bytes::from_owned(cover.bytes);
     let format = gdk::MemoryFormat::B8g8r8a8Premultiplied;
     let size = [cover.width, cover.height].map(|side| side as i32);
