@@ -86,7 +86,7 @@ bench:
 	@cargo bench --locked $(CORE)
 
 fuzz:
-	@for target in index tags; do \
+	@for target in index m3u tags; do \
 		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
 	done
 

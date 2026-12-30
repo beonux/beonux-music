@@ -276,10 +276,7 @@ pub fn wide() {
         window.bar().all.is_mapped()
     });
     let [_, button] = window.edge_buttons();
-    assert_eq!(
-        button.tooltip_text().as_deref(),
-        Some("Leave the full screen")
-    );
+    assert_eq!(button.tooltip_text().as_deref(), Some("Leave full screen"));
     window.act(Deed::Back);
     wait_for_full(&window, false);
 }

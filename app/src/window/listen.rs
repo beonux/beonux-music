@@ -172,9 +172,19 @@ impl Window {
 
     /// A key was pressed.
     pub fn press(&self, key: gdk::Key, held: gdk::ModifierType) -> glib::Propagation {
+        // Who uses the keys sees what they reach.
+        self.show_controls();
+        if self.is_open() {
+            return glib::Propagation::Proceed;
+        }
         let deed = deed(key, held, self.focus_kind());
         deed.inspect(|&deed| self.act(deed));
         deed.map_or(glib::Propagation::Proceed, |_| glib::Propagation::Stop)
+    }
+
+    /// Whether the menu or a list is open. It has the keys then.
+    fn is_open(&self) -> bool {
+        self.parts().menu.is_open() || !self.open_lines().is_empty()
     }
 
     fn listen_to_files(&self) {

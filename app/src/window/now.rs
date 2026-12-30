@@ -192,7 +192,7 @@ impl Window {
         self.imp().controls.is_full.set(is_full);
         let parts = self.parts();
         let (symbol, name) = if is_full {
-            ("view-restore-symbolic", "Leave the full screen")
+            ("view-restore-symbolic", "Leave full screen")
         } else {
             ("view-fullscreen-symbolic", "Full screen")
         };

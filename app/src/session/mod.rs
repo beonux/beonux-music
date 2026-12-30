@@ -174,7 +174,7 @@ impl Session {
         let repeat = self.index.queue.repeat();
         self.index.queue = Queue::new(songs, start);
         self.index.queue.set_repeat(repeat);
-        self.broken = 0;
+        (self.broken, self.index.place) = (0, 0);
         self.begin();
     }
 
@@ -211,6 +211,7 @@ impl Session {
     fn pass(&mut self, said: Said) -> bool {
         self.said = Some(said);
         self.broken += 1;
+        self.index.place = 0;
         let is_any_left = self.broken < self.index.queue.len();
         let is_next = is_any_left && self.index.queue.next().is_some();
         if !is_next {
@@ -233,9 +234,10 @@ impl Session {
         if self.player.is_playing() {
             self.player.pause();
         } else if self.player.decoders().is_empty() {
-            let place = Time::from(self.index.place) * 1_000_000;
             self.broken = 0;
             self.begin();
+            // That place was in this song, and another one has it no more.
+            let place = Time::from(self.index.place) * 1_000_000;
             if place > 0 {
                 self.player.jump(place);
             }

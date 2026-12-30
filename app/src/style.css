@@ -63,12 +63,15 @@ popover.choices separator { min-height: 1px; margin: 5px 8px; background: var(--
 .plate button.round:focus-visible { outline-offset: -7px; }
 row:hover > box > .plate button.round:hover { background: none; box-shadow: inset 0 0 0 5px transparent; }
 .plate.gone, row:hover > box > .plate.gone { background: none; color: var(--bx-quiet); }
-.plate.lift { background: var(--bx-raised); box-shadow: 0 0 0 1px var(--bx-edge), 0 8px 21px rgba(4,4,12,.3); }
+.plate.lift, row:hover > box > .plate.lift { background: var(--bx-raised); color: var(--bx-text); box-shadow: 0 0 0 1px var(--bx-edge), 0 8px 21px rgba(4,4,12,.3); }
 entry.wording { min-height: 55px; padding: 0 13px; border: none; border-radius: 8px; background: var(--bx-raised); color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
 entry.wording:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
 entry.wording selection { background: var(--bx-accent); color: var(--bx-ink); }
 .plate.now button.round, row:hover > box > .plate.now button.round:hover { color: var(--bx-ink); }
 .plate.now button.round:focus-visible { outline-color: var(--bx-ink); }
+.plate.now button.round:active { background: none; }
+.plate.lift button.round, row:hover > box > .plate.lift button.round:hover { color: var(--bx-text); }
+row:focus-visible > box > .plate.now, button.way:checked:focus-visible { outline-color: var(--bx-ink); }
 entry image { opacity: 1; color: var(--bx-quiet); }
 
 /* The Listen page. Its picture goes from edge to edge, and the rest is as in the sidebar. */
@@ -103,7 +106,7 @@ wave { color: var(--bx-accent); }
 .sliders label.quiet { min-height: 34px; min-width: 34px; }
 .sliders scale { min-width: 44px; padding: 0; }
 .sliders scale.vertical { min-height: 144px; }
-.sliders scale.vertical trough { min-width: 1px; background: var(--bx-edge); }
+.sliders scale.vertical trough { min-width: 1px; background: var(--bx-quiet); }
 .sliders scale highlight { background: none; }
 .sliders scale.vertical slider { min-width: 15px; min-height: 15px; margin: 0 -10px; background: var(--bx-page); }
 .sliders scale.horizontal { margin: 0 21px 0 5px; }

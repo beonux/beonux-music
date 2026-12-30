@@ -115,6 +115,8 @@ mod imp {
         /// The window looks at the songs a few times a second.
         pub(super) is_awake: Cell<bool>,
         pub(super) room: Cell<Room>,
+        /// The window is higher than wide.
+        pub(super) is_high: Cell<bool>,
         /// The end that the media keys and the lock screen reach.
         pub(super) hold: RefCell<Option<Hold>>,
         pub(super) sleeve: Sleeve,
@@ -141,8 +143,9 @@ mod imp {
 
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
-            let room = Room::in_width(width);
-            if self.room.replace(room) != room {
+            let (room, is_high) = (Room::in_width(width), height > width);
+            let is_turned = self.is_high.replace(is_high) != is_high;
+            if self.room.replace(room) != room || is_turned {
                 // Not while GTK gives everything its size.
                 let window = self.obj().downgrade();
                 glib::idle_add_local_once(move || {
