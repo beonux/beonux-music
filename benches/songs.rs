@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! How long each public step takes with 10,000 songs.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use std::hint::black_box;
 use std::path::Path;

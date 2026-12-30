@@ -70,6 +70,7 @@ dependencies:
 
 names:
 	@python3 -I scripts/check_names.py
+	@python3 -I scripts/check_unsafe.py
 
 pages:
 	@python3 scripts/check-readme.py

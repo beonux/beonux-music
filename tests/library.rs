@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Songs come, move, change and go, and are found again.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod common;
 
 use std::path::Path;

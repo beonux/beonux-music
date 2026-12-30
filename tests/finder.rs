@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Files come, change, go and come back, in real folders.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::fs::{self, File, Permissions};
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};

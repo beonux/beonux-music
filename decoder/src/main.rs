@@ -4,6 +4,9 @@
 //! It is the decoder of Video Player without pictures, and speaks with the window in the same
 //! way.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::process::ExitCode;
 
 use beonux_video_decoder::serve::{self, Kind};

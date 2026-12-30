@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The window's end of the reader. This program is its own reader: a false one, which does what
 //! the text in its file says. The real one is tested in `reader/`.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use std::fs::File;
 use std::io::{read_to_string, Seek, Write};

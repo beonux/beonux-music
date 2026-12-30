@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! How long a person with 10,000 songs waits, and how much memory the window takes. It needs a
 //! screen, such as that of xvfb-run.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[allow(dead_code)]
 #[path = "../tests/support/stage.rs"]
