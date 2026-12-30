@@ -122,7 +122,7 @@ impl Session {
     /// The playlist as a file for other players, in this folder.
     #[must_use]
     pub fn written_playlist(&self, at: usize, folder: &Path) -> Option<String> {
-        let list = self.index.playlists.get(at)?;
-        Some(playlist::write(list, folder, &self.index.library))
+        let list = self.index.playlists.get(at);
+        list.map(|list| playlist::write(list, folder, &self.index.library))
     }
 }

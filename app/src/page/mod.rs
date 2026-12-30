@@ -207,7 +207,7 @@ impl Page {
         factory.connect_bind(move |_, item| {
             let page = page.upgrade();
             page.zip(item.downcast_ref())
-                .and_then(|(page, item)| page.bind(item));
+                .inspect(|(page, item)| page.bind(item));
         });
         let page = Rc::downgrade(self);
         factory.connect_unbind(move |_, item| {
@@ -245,7 +245,7 @@ impl Page {
             button.connect_clicked(move |button| {
                 let at = item.upgrade().map(|item| item.position());
                 let entry = page.upgrade().zip(at);
-                let entry = entry.and_then(|(page, at)| Some((page.entry(at)?, at as usize)));
+                let entry = entry.and_then(|(page, at)| page.entry(at).zip(Some(at as usize)));
                 // The first entry of a playlist is the top of its page.
                 let chosen = entry.and_then(|(entry, at)| deed(&entry, at.max(1) - 1, button));
                 chosen.into_iter().for_each(|chosen| choose(chosen));
@@ -280,30 +280,37 @@ impl Page {
     }
 
     fn entry(&self, at: u32) -> Option<Entry> {
-        let object = self.entries.item(at).and_downcast::<BoxedAnyObject>()?;
-        let entry = Ref::clone(&object.borrow::<Entry>()).to_owned();
-        Some(entry)
+        let object = self.entries.item(at).and_downcast::<BoxedAnyObject>();
+        object.map(|object| Ref::clone(&object.borrow::<Entry>()).to_owned())
     }
 
     /// What a press on the entry at this place asks for.
     fn chosen(&self, at: u32) -> Option<Chosen> {
-        match self.entry(at)? {
-            Entry::Album { id, .. } => Some(Chosen::Place(Place::Album(id))),
-            Entry::Artist { id, .. } => Some(Chosen::Place(Place::Artist(id))),
-            Entry::Song { .. } => {
+        match self.entry(at) {
+            Some(Entry::Album { id, .. }) => Some(Chosen::Place(Place::Album(id))),
+            Some(Entry::Artist { id, .. }) => Some(Chosen::Place(Place::Artist(id))),
+            Some(Entry::Song { .. }) => {
                 let before = (0..at).filter_map(|at| self.entry(at));
                 let before = before.filter(|entry| matches!(entry, Entry::Song { .. }));
                 Some(Chosen::Song(before.count()))
             }
-            Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. } => None,
+            Some(Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. }) | None => None,
         }
     }
 
     /// Put an entry into a row.
-    fn bind(&self, item: &gtk::ListItem) -> Option<()> {
-        let (entry, child) = (self.entry(item.position())?, item.child()?);
+    fn bind(&self, item: &gtk::ListItem) {
+        let (entry, child) = (self.entry(item.position()), item.child());
         let rows = self.rows.borrow();
-        let row = rows.iter().find(|row| row.all == child)?;
+        let row = rows
+            .iter()
+            .find(|row| Some(row.all.upcast_ref()) == child.as_ref());
+        entry
+            .zip(row)
+            .inspect(|(entry, row)| self.fill(item, entry, row));
+    }
+
+    fn fill(&self, item: &gtk::ListItem, entry: &Entry, row: &Row) {
         let can_choose = !matches!(
             entry,
             Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. }
@@ -315,7 +322,7 @@ impl Page {
             owner,
             facts,
             cover,
-        } = &entry
+        } = entry
         {
             self.head.leave();
             row.all.append(&self.head.all);
@@ -324,11 +331,10 @@ impl Page {
             self.head.play.set_sensitive(has_songs);
             self.head.shuffle.set_sensitive(has_songs);
         }
-        row.show(&entry);
+        row.show(entry);
         row.change(self.is_changing.get(), self.room.get());
         let (now, is_playing) = self.now.get();
         row.mark(now, is_playing);
-        Some(())
     }
 
     fn bind_tile(&self, item: &gtk::ListItem) {

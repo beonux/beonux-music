@@ -50,14 +50,20 @@ impl Track {
         line: &Arc<Line>,
         tell: impl Fn(News) + Send + 'static,
     ) -> Result<Self> {
-        let Handover { mut window, files } = Handover::new(PLACES, PLACE)?;
-        let all = [song.into()].into_iter().chain(files);
-        let all = all.chain([window.open_cards()?]).collect();
-        let mut command = Command::new(decoder);
-        command.args([PLACES.to_string(), PLACE.to_string()]);
-        command.stdin(Stdio::null()).stdout(Stdio::null());
-        hand(&mut command, all);
-        let child = command.spawn()?;
+        let started = Handover::new(PLACES, PLACE).and_then(|made| {
+            let Handover { mut window, files } = made;
+            let cards = window.open_cards();
+            let all = cards.map(|cards| [song.into()].into_iter().chain(files).chain([cards]));
+            let mut command = Command::new(decoder);
+            command.args([PLACES.to_string(), PLACE.to_string()]);
+            command.stdin(Stdio::null()).stdout(Stdio::null());
+            let child = all.and_then(|all| {
+                hand(&mut command, all.collect());
+                command.spawn()
+            });
+            child.map(|child| (child, window))
+        });
+        let (child, mut window) = started?;
         line.add_song(number, window.remote());
         let line = Arc::clone(line);
         std::thread::spawn(move || {

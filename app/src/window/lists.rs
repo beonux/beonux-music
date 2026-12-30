@@ -78,7 +78,10 @@ impl Window {
     }
 
     fn list_name(&self, at: usize) -> String {
-        let name = self.ask(|session| Some(session.playlists().get(at)?.name.clone()));
+        let name = self.ask(|session| {
+            let list = session.playlists().get(at);
+            list.map(|list| list.name.clone())
+        });
         name.flatten().unwrap_or_default()
     }
 
@@ -90,7 +93,10 @@ impl Window {
             Chosen::Add(song, button) => {
                 self.ask_for_a_list(vec![*song], button, "Add this song to");
             }
-            Chosen::Move(line, button) => self.ask_for_a_way(*line, button),
+            Chosen::Move(line, button) => {
+                self.list()
+                    .inspect(|&at| self.ask_for_a_way(at, *line, button));
+            }
             Chosen::Shift(from, to) => {
                 self.change_lists(|session| session.shift_line(at, *from, *to));
             }
@@ -166,8 +172,7 @@ impl Window {
     }
 
     /// Ask where this line goes, for a person who does not carry it.
-    fn ask_for_a_way(&self, line: usize, button: &gtk::Button) {
-        let Some(at) = self.list() else { return };
+    fn ask_for_a_way(&self, at: usize, line: usize, button: &gtk::Button) {
         let count = self.ask(|session| session.playlists()[at].prints.len());
         let last = count.unwrap_or(0).max(1) - 1;
         let ways = [
@@ -327,7 +332,10 @@ impl Window {
 
     /// Ask where the playlist on the page goes.
     pub(super) fn ask_for_a_place(&self) {
-        let Some(at) = self.list() else { return };
+        self.list().inspect(|&at| self.ask_for_the_place_of(at));
+    }
+
+    fn ask_for_the_place_of(&self, at: usize) {
         let dialog = self.dialog("Save as a file");
         let name = self.list_name(at).replace('/', "-");
         dialog.set_initial_name(Some(&format!("{name}.{}", ENDS[0])));
@@ -344,12 +352,13 @@ impl Window {
         let filter = gtk::FileFilter::new();
         filter.set_name(Some(&parts.language.say("Playlists")));
         ENDS.iter().for_each(|end| filter.add_suffix(end));
-        let folder = parts.setup.music.first().map(gio::File::for_path);
+        let folder = parts.setup.music.first();
+        let folder = folder.map_or(Path::new("/"), PathBuf::as_path);
         gtk::FileDialog::builder()
             .title(parts.language.say(title))
             .modal(true)
             .default_filter(&filter)
-            .initial_folder(&folder.unwrap_or_else(|| gio::File::for_path("/")))
+            .initial_folder(&gio::File::for_path(folder))
             .build()
     }
 }
