@@ -38,10 +38,8 @@ impl Window {
                 self.show_the_side(true);
                 self.side().search.grab_focus();
             }
-            Deed::Full => {
-                self.set_small(false);
-                self.toggle_full();
-            }
+            Deed::Full if self.is_small() => self.grow_to_full(),
+            Deed::Full => self.toggle_full(),
             Deed::Back if self.is_small() => self.set_small(false),
             Deed::Back if self.is_full() => self.set_fullscreened(false),
             Deed::Back if self.is_changing() => self.end_changing(),

@@ -52,7 +52,10 @@ impl Notice {
             .child(&row)
             .valign(Align::Start)
             .transition_type(gtk::RevealerTransitionType::Crossfade)
+            .can_target(false)
             .build();
+        // It keeps its room while it is hidden, and the first song lies below it.
+        all.connect_reveal_child_notify(|all| all.set_can_target(all.reveals_child()));
         Self {
             all,
             text,

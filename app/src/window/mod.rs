@@ -239,6 +239,15 @@ impl Window {
         arrange(&parts);
         self.set_child(Some(&parts.all));
         self.imp().parts.set(parts).expect("it is filled once");
+        // The space bar is for the song, and not for the button that happens to be first.
+        self.connect_map(|window| {
+            let window = window.downgrade();
+            // GTK chooses the first one as soon as the window is there.
+            glib::idle_add_local_once(move || {
+                let window = window.upgrade();
+                window.inspect(|window| GtkWindowExt::set_focus(window, None::<&gtk::Widget>));
+            });
+        });
         self.listen();
     }
 

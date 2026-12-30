@@ -31,7 +31,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 67] = [
+const TRIES: [(&str, fn()); 70] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -83,6 +83,8 @@ const TRIES: [(&str, fn()); 67] = [
     ("the window shrinks to its song", small::shrinks),
     ("the small player goes back to its page", small::goes_back),
     ("other pages end the small player", small::ends),
+    ("the full screen gives the size back", small::comes_back),
+    ("a new window has chosen no button", small::starts_free),
     ("another song begins at its start", found::another_start),
     ("an open list has the keys", found::open_list),
     ("a key brings the controls back", found::unseen_controls),
@@ -135,6 +137,7 @@ const TRIES: [(&str, fn()); 67] = [
     ("a narrow window has room for everything", looks::narrow),
     ("a common window has room for everything", looks::middle),
     ("every control has room for a finger", looks::finger),
+    ("nothing lies over the first song", looks::free),
 ];
 
 fn main() {

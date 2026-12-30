@@ -3,16 +3,20 @@
 //! that it had.
 
 use std::rc::Rc;
+use std::time::Duration;
 
 use beonux_texts::Language;
 use beonux_video_app::small::{turn, Small, SIDE};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::Align;
+use gtk::{glib, Align};
 
 use super::Window;
 use crate::deck::State;
 use crate::page::Place;
+
+/// By then a desktop knows the new size of a window.
+const HEARD: Duration = Duration::from_millis(100);
 
 /// What the window goes back to.
 #[derive(Clone, Copy, Debug)]
@@ -85,6 +89,17 @@ impl Window {
             if kept.is_from_a_page {
                 self.go_back();
             }
+        });
+    }
+
+    /// From the small player to the full screen. The desktop hears of the large size first, so it
+    /// gives that one back afterwards, and not the small one.
+    pub(super) fn grow_to_full(&self) {
+        self.set_small(false);
+        let window = self.downgrade();
+        glib::timeout_add_local_once(HEARD, move || {
+            let window = window.upgrade().filter(|window| !window.is_small());
+            window.inspect(|window| window.set_fullscreened(true));
         });
     }
 
