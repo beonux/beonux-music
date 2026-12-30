@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+cff-version: 1.2.0
+title: beonux-music
+message: >-
+  If you refer to beonux-music in research or writing, please cite it
+  with these details.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-music
+url: https://github.com/beonux/beonux-music
+abstract: >-
+  Audio Player, an app that plays the music kept on the computer. Locked
+  processes of their own read the tags and the sound.
+keywords:
+  - music-player
+  - gtk4
+  - gstreamer
+  - rust
+  - beonux
+license:
+  - MIT
+  - Apache-2.0
+version: 0.0.1

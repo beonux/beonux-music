@@ -75,6 +75,8 @@ pages:
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
 	@python3 scripts/check-diagrams.py
+	@grep -qx "version: $$(sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml | head -1)" CITATION.cff \
+		|| { echo "CITATION.cff names another version than Cargo.toml"; exit 1; }
 
 # A test ends some programs on purpose, and their reports can be half written.
 coverage:
