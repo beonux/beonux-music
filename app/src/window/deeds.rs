@@ -10,6 +10,7 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
 
+use super::lists::is_list;
 use super::{Window, OFTEN};
 use crate::bar::Room;
 use crate::keys::Deed;
@@ -32,6 +33,7 @@ impl Window {
                 self.side().all.set_visible(true);
                 self.side().search.grab_focus();
             }
+            Deed::Back if self.is_changing() => self.end_changing(),
             Deed::Back => self.go_back(),
             Deed::Close => self.close(),
         }
@@ -41,23 +43,23 @@ impl Window {
         let songs = self.page().songs();
         match chosen {
             Chosen::Place(place) => self.go(place.clone()),
-            Chosen::Song(id) => {
-                let start = songs.iter().position(|song| song == id);
-                self.change(|session| session.play(songs, start.unwrap_or(0)));
-            }
+            Chosen::Song(start) => self.change(|session| session.play(songs, *start)),
             Chosen::All => self.change(|session| session.play(songs, 0)),
             Chosen::Shuffled => self.change(|session| session.play_shuffled(songs)),
+            _ => self.choose_for_a_list(chosen),
         }
     }
 
     /// Open a page. The way back leads to the present one.
     pub fn go(&self, place: Place) {
+        self.end_changing();
         self.imp().places.borrow_mut().push(place);
         self.arrive();
     }
 
-    /// Open one of the four pages in the sidebar. From there no way leads back.
+    /// Open a page of the sidebar. From there no way leads back.
     pub(super) fn start_at(&self, place: Place) {
+        self.end_changing();
         self.imp().places.replace(vec![place]);
         self.side().search.set_text("");
         if self.imp().room.get() == Room::Narrow {
@@ -123,6 +125,7 @@ impl Window {
     fn show_what(&self, (songs, is_busy): (bool, bool)) -> bool {
         if songs {
             self.refresh();
+            self.read_lists();
         }
         self.show_song();
         self.imp().is_awake.set(is_busy);
@@ -137,8 +140,15 @@ impl Window {
         self.wake();
     }
 
-    /// Play these files, wherever they are.
+    /// Play these files, wherever they are. Playlists are kept and shown.
     pub fn open(&self, paths: Vec<PathBuf>) {
+        let (lists, paths): (Vec<_>, Vec<_>) = paths.into_iter().partition(|path| is_list(path));
+        if !lists.is_empty() {
+            self.open_lists(lists);
+        }
+        if paths.is_empty() {
+            return;
+        }
         let (window, reader) = (self.downgrade(), self.parts().setup.reader.clone());
         glib::spawn_future_local(async move {
             let reader = Reader::new(reader);
@@ -168,6 +178,8 @@ impl Window {
 
     /// Write down what the app must know next time, and end the decoders.
     pub(super) fn put_away(&self) {
+        self.end_changing();
+        self.parts().popup.leave();
         drop(self.imp().hold.take());
         self.imp().sleeve.clear();
         let session = self.imp().session.take();

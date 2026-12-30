@@ -36,6 +36,7 @@ gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offs
 
 .art { border-radius: 8px; background: var(--bx-card); color: var(--bx-quiet); }
 .bar .art, .plate .art { border-radius: 5px; }
+.way .art, .choices .art { border-radius: 3px; }
 .head { padding: 13px 13px 34px; }
 .display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
 .owner { font-size: 21px; }
@@ -59,3 +60,21 @@ popover.choices button { min-width: 144px; min-height: 34px; padding: 5px 13px; 
 popover.choices button:hover { background: var(--bx-raised); }
 popover.choices button:checked { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
 popover.choices button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 1px; }
+
+.caption { padding: 13px 8px 3px; font-size: 11px; font-weight: 600; color: var(--bx-quiet); }
+popover.choices .caption { padding: 8px 13px 5px; }
+popover.choices separator { min-height: 1px; margin: 5px 8px; background: var(--bx-rim); }
+/* A button in a row is 44 for a finger, and the row that a person sees stays 34. */
+.plate button.round { margin: -5px 0; }
+.plate button.round:last-child { margin-right: -8px; }
+.plate button.round:first-child { margin-left: -8px; }
+.plate button.round:focus-visible { outline-offset: -7px; }
+row:hover > box > .plate button.round:hover { background: none; box-shadow: inset 0 0 0 5px transparent; }
+.plate.gone, row:hover > box > .plate.gone { background: none; color: var(--bx-quiet); }
+.plate.lift { background: var(--bx-raised); box-shadow: 0 0 0 1px var(--bx-edge), 0 8px 21px rgba(4,4,12,.3); }
+entry.wording { min-height: 55px; padding: 0 13px; border: none; border-radius: 8px; background: var(--bx-raised); color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
+entry.wording:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
+entry.wording selection { background: var(--bx-accent); color: var(--bx-ink); }
+.plate.now button.round, row:hover > box > .plate.now button.round:hover { color: var(--bx-ink); }
+.plate.now button.round:focus-visible { outline-color: var(--bx-ink); }
+entry image { opacity: 1; color: var(--bx-quiet); }

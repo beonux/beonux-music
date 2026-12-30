@@ -3,7 +3,8 @@
 
 use std::path::PathBuf;
 
-use beonux_music::{Album, Artist, Id, Library};
+use beonux_music::playlist::told;
+use beonux_music::{Album, Artist, Id, Library, Playlist};
 use beonux_texts::Language;
 
 use crate::texts;
@@ -26,6 +27,8 @@ pub enum Place {
     Album(Id),
     /// The artist of this song.
     Artist(Id),
+    /// The playlist with this number.
+    Playlist(usize),
     /// What has these letters.
     Search(String),
 }
@@ -79,6 +82,13 @@ pub enum Entry {
         /// How long it is.
         clock: String,
     },
+    /// A line of a playlist whose song is not there now.
+    Gone {
+        /// What the song was called.
+        title: String,
+        /// The words that say so.
+        said: String,
+    },
 }
 
 /// The songs of a page, in the order in which they play.
@@ -95,6 +105,8 @@ pub fn songs<'a>(entries: impl Iterator<Item = &'a Entry>) -> Vec<Id> {
 pub struct Maker<'a> {
     /// Every song.
     pub library: &'a Library,
+    /// The playlists.
+    pub lists: &'a [Playlist],
     /// The language of the person.
     pub language: &'a Language,
 }
@@ -118,6 +130,10 @@ impl Maker<'_> {
                 let mut artists = library.artists().iter();
                 let artist = artists.find(|artist| artist.songs.contains(id));
                 artist.map(|artist| self.artist(artist)).unwrap_or_default()
+            }
+            Place::Playlist(at) => {
+                let list = self.lists.get(*at);
+                list.map(|list| self.playlist(list)).unwrap_or_default()
             }
             Place::Search(typed) => self.found(typed),
         }
@@ -202,6 +218,55 @@ impl Maker<'_> {
         all.extend(self.section("Albums", self.albums(albums)));
         all.extend(self.section("Songs", self.songs(&artist.songs, false)));
         all
+    }
+
+    /// A playlist with all its lines, also those whose song is not there, so that a person can
+    /// take them out.
+    fn playlist(&self, list: &Playlist) -> Vec<Entry> {
+        let songs = list.songs(self.library);
+        let here: Vec<Id> = songs.iter().flatten().copied().collect();
+        let here = here.iter().filter(|&&id| self.library.is_here(id));
+        let lengths = here.clone().map(|&id| self.library.song(id).tags.length);
+        let facts = [
+            texts::songs(songs.len(), self.language),
+            texts::length(lengths.map(u64::from).sum(), self.language),
+        ];
+        let empty = "No songs yet. The + beside a song puts it here.";
+        let head = Entry::Head {
+            title: list.name.clone(),
+            owner: String::new(),
+            facts: if songs.is_empty() {
+                self.language.say(empty)
+            } else {
+                facts.join(", ")
+            },
+            cover: self.cover(list),
+        };
+        let lines = songs.iter().zip(&list.prints).enumerate();
+        let lines = lines.map(|(at, (song, print))| self.line(at + 1, *song, print));
+        [head].into_iter().chain(lines).collect()
+    }
+
+    fn line(&self, number: usize, song: Option<Id>, print: &str) -> Entry {
+        match song {
+            Some(id) if self.library.is_here(id) => self.song(id, number.to_string(), true),
+            known => Entry::Gone {
+                title: known.map_or_else(
+                    || told(print).0.to_owned(),
+                    |id| self.library.song(id).name(),
+                ),
+                said: self.language.say("Not here now"),
+            },
+        }
+    }
+
+    /// The song whose cover stands for the playlist: the first one that is there.
+    #[must_use]
+    pub fn cover(&self, list: &Playlist) -> PathBuf {
+        let mut songs = list.songs(self.library).into_iter().flatten();
+        let first = songs.find(|&id| self.library.is_here(id));
+        let first = first.map(|id| self.library.song(id).path.clone());
+        first.unwrap_or_default()
     }
 
     /// The entries with a heading above them. Nothing when there are none.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The large part of the window: albums as tiles, and everything else as one list.
 
+mod carry;
 mod entry;
 mod head;
 mod row;
@@ -15,23 +16,40 @@ use gtk::glib::BoxedAnyObject;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
+use crate::bar::Room;
 use crate::covers::{Art, Covers};
 
+use carry::Carry;
 pub use entry::{songs, Entry, Maker, Place};
 pub use head::Head;
 pub use row::{Row, Tile};
+
+/// What a button in the row of this entry, at this place, asks for.
+type Deed = fn(&Entry, usize, &gtk::Button) -> Option<Chosen>;
 
 /// What a person chose on a page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Chosen {
     /// Another page.
     Place(Place),
-    /// Every song of the page, beginning with this one.
-    Song(Id),
+    /// Every song of the page, beginning with this one of them.
+    Song(usize),
     /// Every song of the page.
     All,
     /// Every song of the page, in an order by chance.
     Shuffled,
+    /// A playlist for this song, at this button.
+    Add(Id, gtk::Button),
+    /// The ways to move this line of the playlist, at this button.
+    Move(usize, gtk::Button),
+    /// Another place for a line of the playlist: from the first to the second.
+    Shift(usize, usize),
+    /// The playlist without this line.
+    Take(usize),
+    /// The playlist as it was before the last change.
+    Undo,
+    /// The end of changing the playlist.
+    Done,
 }
 
 /// A page stands still for so long before its covers are looked for.
@@ -55,6 +73,11 @@ pub struct Page {
     all_tiles: RefCell<Vec<Tile>>,
     covers: Rc<Covers>,
     now: Cell<(Option<Id>, bool)>,
+    language: Rc<Language>,
+    /// A person changes the playlist on this page.
+    is_changing: Cell<bool>,
+    carried: Cell<Option<Carry>>,
+    room: Cell<Room>,
     /// A look for covers will come.
     is_looking: Cell<bool>,
 }
@@ -81,7 +104,7 @@ fn is_same(object: &glib::Object, entry: &Entry) -> bool {
 
 impl Page {
     /// An empty page. `choose` hears what a person chooses.
-    pub fn new(covers: Rc<Covers>, language: &Language, choose: Chooser) -> Rc<Self> {
+    pub fn new(covers: Rc<Covers>, language: &Rc<Language>, choose: Chooser) -> Rc<Self> {
         let entries = gio::ListStore::new::<BoxedAnyObject>();
         let model = gtk::NoSelection::new(Some(entries.clone()));
         let tiles = gtk::GridView::builder()
@@ -107,11 +130,16 @@ impl Page {
             all_tiles: RefCell::default(),
             covers,
             now: Cell::default(),
+            language: Rc::clone(language),
+            is_changing: Cell::default(),
+            carried: Cell::default(),
+            room: Cell::default(),
             is_looking: Cell::default(),
         });
-        page.list.set_factory(Some(&page.row_factory()));
+        page.list.set_factory(Some(&page.row_factory(&choose)));
         page.tiles.set_factory(Some(&page.tile_factory()));
         page.listen(&choose);
+        page.listen_to_carrying(&choose);
         for view in views {
             let (moved, sized) = (Rc::downgrade(&page), Rc::downgrade(&page));
             let place = view.vadjustment();
@@ -141,33 +169,39 @@ impl Page {
         let activated = |page: &Rc<Self>| {
             let (page, choose) = (Rc::downgrade(page), Rc::clone(choose));
             move |at: u32| {
-                let entry = page.upgrade().and_then(|page| page.entry(at));
-                entry
-                    .and_then(|entry| chosen(&entry))
-                    .into_iter()
-                    .for_each(|chosen| choose(chosen));
+                let chosen = page.upgrade().and_then(|page| page.chosen(at));
+                chosen.into_iter().for_each(|chosen| choose(chosen));
             }
         };
         let (row, tile) = (activated(self), activated(self));
         self.list.connect_activate(move |_, at| row(at));
         self.tiles.connect_activate(move |_, at| tile(at));
-        let own = Rc::clone(choose);
-        self.head.play.connect_clicked(move |_| own(Chosen::All));
-        let own = Rc::clone(choose);
+        for (button, chosen) in [
+            (&self.head.play, Chosen::All),
+            (&self.head.shuffle, Chosen::Shuffled),
+            (&self.head.done, Chosen::Done),
+            (&self.head.undo, Chosen::Undo),
+        ] {
+            let choose = Rc::clone(choose);
+            button.connect_clicked(move |_| choose(chosen.clone()));
+        }
+        let choose = Rc::clone(choose);
         self.head
-            .shuffle
-            .connect_clicked(move |_| own(Chosen::Shuffled));
+            .name
+            .connect_activate(move |_| choose(Chosen::Done));
     }
 
-    fn row_factory(self: &Rc<Self>) -> gtk::SignalListItemFactory {
+    fn row_factory(self: &Rc<Self>, choose: &Chooser) -> gtk::SignalListItemFactory {
         let factory = gtk::SignalListItemFactory::new();
-        let page = Rc::downgrade(self);
+        let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
         factory.connect_setup(move |_, item| {
-            let row = Row::default();
-            let item = item.downcast_ref::<gtk::ListItem>();
-            item.inspect(|item| item.set_child(Some(&row.all)));
-            page.upgrade()
-                .inspect(|page| page.rows.borrow_mut().push(row));
+            let both = page.upgrade().zip(item.downcast_ref::<gtk::ListItem>());
+            both.inspect(|(page, item)| {
+                let row = Row::new(&page.language, item);
+                item.set_child(Some(&row.all));
+                page.listen_to_row(&row, &choose);
+                page.rows.borrow_mut().push(row);
+            });
         });
         let page = Rc::downgrade(self);
         factory.connect_bind(move |_, item| {
@@ -191,6 +225,32 @@ impl Page {
             page.inspect(|page| page.rows.borrow_mut().retain(is_there));
         });
         factory
+    }
+
+    /// The buttons of a row. A grip is pressed here only by a key, see [`carry`].
+    fn listen_to_row(self: &Rc<Self>, row: &Row, choose: &Chooser) {
+        let deeds: [(&gtk::Button, Deed); 3] = [
+            (&row.add, |entry, _, button| match entry {
+                Entry::Song { id, .. } => Some(Chosen::Add(*id, button.clone())),
+                _ => None,
+            }),
+            (&row.grip, |_, line, button| {
+                Some(Chosen::Move(line, button.clone()))
+            }),
+            (&row.take, |_, line, _| Some(Chosen::Take(line))),
+        ];
+        for (button, deed) in deeds {
+            let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
+            let item = row.item.clone();
+            button.connect_clicked(move |button| {
+                let at = item.upgrade().map(|item| item.position());
+                let entry = page.upgrade().zip(at);
+                let entry = entry.and_then(|(page, at)| Some((page.entry(at)?, at as usize)));
+                // The first entry of a playlist is the top of its page.
+                let chosen = entry.and_then(|(entry, at)| deed(&entry, at.max(1) - 1, button));
+                chosen.into_iter().for_each(|chosen| choose(chosen));
+            });
+        }
     }
 
     fn tile_factory(self: &Rc<Self>) -> gtk::SignalListItemFactory {
@@ -225,12 +285,29 @@ impl Page {
         Some(entry)
     }
 
+    /// What a press on the entry at this place asks for.
+    fn chosen(&self, at: u32) -> Option<Chosen> {
+        match self.entry(at)? {
+            Entry::Album { id, .. } => Some(Chosen::Place(Place::Album(id))),
+            Entry::Artist { id, .. } => Some(Chosen::Place(Place::Artist(id))),
+            Entry::Song { .. } => {
+                let before = (0..at).filter_map(|at| self.entry(at));
+                let before = before.filter(|entry| matches!(entry, Entry::Song { .. }));
+                Some(Chosen::Song(before.count()))
+            }
+            Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. } => None,
+        }
+    }
+
     /// Put an entry into a row.
     fn bind(&self, item: &gtk::ListItem) -> Option<()> {
         let (entry, child) = (self.entry(item.position())?, item.child()?);
         let rows = self.rows.borrow();
         let row = rows.iter().find(|row| row.all == child)?;
-        let can_choose = !matches!(entry, Entry::Head { .. } | Entry::Section(_));
+        let can_choose = !matches!(
+            entry,
+            Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. }
+        );
         item.set_activatable(can_choose);
         item.set_focusable(can_choose);
         if let Entry::Head {
@@ -243,8 +320,12 @@ impl Page {
             self.head.leave();
             row.all.append(&self.head.all);
             self.head.show([title, owner, facts], cover);
+            let has_songs = self.entries.n_items() > 1;
+            self.head.play.set_sensitive(has_songs);
+            self.head.shuffle.set_sensitive(has_songs);
         }
         row.show(&entry);
+        row.change(self.is_changing.get(), self.room.get());
         let (now, is_playing) = self.now.get();
         row.mark(now, is_playing);
         Some(())
@@ -291,6 +372,30 @@ impl Page {
             self.go_to_the_top();
         }
         look_for_covers(&Rc::downgrade(self));
+    }
+
+    /// Let the lines of this playlist be changed, or only played.
+    pub fn change(&self, is_changing: bool) {
+        self.is_changing.set(is_changing);
+        self.head.change(is_changing);
+        self.rows
+            .borrow()
+            .iter()
+            .for_each(|row| row.change(is_changing, self.room.get()));
+    }
+
+    /// The rows and the top of the page make room when the window has less.
+    pub fn make_room(&self, room: Room) {
+        self.room.set(room);
+        self.head.make_room(room);
+        self.change(self.is_changing.get());
+    }
+
+    /// The row at this place, for a program that tests it.
+    pub fn with_row<T>(&self, at: u32, look: impl FnOnce(&Row) -> T) -> Option<T> {
+        let rows = self.rows.borrow();
+        let is_shown = |row: &&Row| row.at() == Some(at) && row.all.is_mapped();
+        rows.iter().find(is_shown).map(look)
     }
 
     fn is_at_the_top(&self) -> bool {
@@ -355,13 +460,4 @@ fn look_for_covers(page: &Weak<Page>) {
             page.show_covers();
         });
     });
-}
-
-fn chosen(entry: &Entry) -> Option<Chosen> {
-    match entry {
-        Entry::Album { id, .. } => Some(Chosen::Place(Place::Album(*id))),
-        Entry::Artist { id, .. } => Some(Chosen::Place(Place::Artist(*id))),
-        Entry::Song { id, .. } => Some(Chosen::Song(*id)),
-        Entry::Head { .. } | Entry::Section(_) => None,
-    }
 }

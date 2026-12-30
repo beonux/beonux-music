@@ -3,13 +3,15 @@
 
 use std::cell::Cell;
 
+use beonux_look::button;
 use beonux_music::Id;
+use beonux_texts::Language;
 use gtk::accessible::Property;
 use gtk::prelude::*;
-use gtk::Orientation;
+use gtk::{glib, Orientation};
 
 use super::entry::Entry;
-use crate::bar::line;
+use crate::bar::{line, Room};
 use crate::covers::Art;
 
 /// A row: something in front, a title, and one or two things behind it.
@@ -21,36 +23,62 @@ pub struct Row {
     pub plate: gtk::Box,
     number: gtk::Label,
     symbol: gtk::Image,
+    /// The number, the symbol or the cover.
+    front: gtk::Box,
     /// The cover of an album.
     pub art: Art,
     /// The title.
     pub title: gtk::Label,
     side: gtk::Label,
     clock: gtk::Label,
+    /// Puts the song into a playlist.
+    pub add: gtk::Button,
+    /// Moves the line of a playlist that is changed.
+    pub grip: gtk::Button,
+    /// Takes the line out.
+    pub take: gtk::Button,
+    /// Knows its place in the list.
+    pub item: glib::WeakRef<gtk::ListItem>,
     song: Cell<Option<Id>>,
+    /// It is a line that can be moved and taken out.
+    is_line: Cell<bool>,
 }
 
-impl Default for Row {
-    fn default() -> Self {
+impl Row {
+    /// With the names of its buttons in this language.
+    #[must_use]
+    pub fn new(language: &Language, item: &gtk::ListItem) -> Self {
+        let round = |symbol, name| button::round(symbol, &language.say(name));
         let row = Self {
             all: gtk::Box::new(Orientation::Vertical, 0),
             plate: gtk::Box::new(Orientation::Horizontal, 13),
             number: line("clock"),
             symbol: gtk::Image::new(),
+            front: gtk::Box::new(Orientation::Horizontal, 0),
             art: Art::new(34),
             title: line("name"),
             side: line("side-line"),
             clock: line("clock"),
+            add: round("list-add-symbolic", "Add to a playlist"),
+            grip: round("list-drag-handle-symbolic", "Move this song"),
+            take: round("list-remove-symbolic", "Take this song out"),
+            item: item.downgrade(),
             song: Cell::new(None),
+            is_line: Cell::new(false),
         };
         row.arrange();
         row
     }
-}
 
-impl Row {
+    /// Its place in the list, while it has one.
+    #[must_use]
+    pub fn at(&self) -> Option<u32> {
+        let at = self.item.upgrade().map(|item| item.position());
+        at.filter(|&at| at != gtk::INVALID_LIST_POSITION)
+    }
+
     fn arrange(&self) {
-        let front = gtk::Box::new(Orientation::Horizontal, 0);
+        let front = &self.front;
         front.set_size_request(34, -1);
         let fronts: [&gtk::Widget; 3] = [
             self.number.upcast_ref(),
@@ -61,10 +89,13 @@ impl Row {
         self.title.set_hexpand(true);
         self.side.set_width_chars(21);
         self.side.set_max_width_chars(21);
-        self.plate.append(&front);
+        self.plate.append(&self.grip);
+        self.plate.append(&self.take);
+        self.plate.append(front);
         self.plate.append(&self.title);
         self.plate.append(&self.side);
         self.plate.append(&self.clock);
+        self.plate.append(&self.add);
         self.plate.add_css_class("plate");
         self.all.append(&self.plate);
     }
@@ -88,6 +119,9 @@ impl Row {
         self.art.all.set_visible(false);
         self.plate.set_visible(true);
         self.plate.remove_css_class("section");
+        self.plate.remove_css_class("gone");
+        self.is_line
+            .set(matches!(entry, Entry::Song { .. } | Entry::Gone { .. }));
         match entry {
             Entry::Section(name) => {
                 self.fill(["", name, "", ""]);
@@ -114,9 +148,40 @@ impl Row {
                 self.fill([number, title, artist, clock]);
                 self.song.set(Some(*id));
             }
+            Entry::Gone { title, said } => {
+                self.fill(["", title, said, ""]);
+                self.plate.add_css_class("gone");
+            }
             Entry::Head { .. } => self.plate.set_visible(false),
         }
         self.show_front(matches!(entry, Entry::Artist { .. }).then_some(ARTIST));
+    }
+
+    /// Show the buttons for a playlist that is changed, or the one for a song. Where a window
+    /// has little room, the title needs that of the words beside it.
+    pub fn change(&self, is_changing: bool, room: Room) {
+        let is_line = self.is_line.get();
+        self.front.set_visible(!(is_line && is_changing));
+        let has_room = match room {
+            Room::Wide => true,
+            Room::Middle => !is_changing,
+            Room::Narrow => false,
+        };
+        let has_side = !self.side.label().is_empty();
+        self.side.set_visible(has_side && (has_room || !is_line));
+        self.grip.set_visible(is_line && is_changing);
+        self.take.set_visible(is_line && is_changing);
+        self.add
+            .set_visible(self.song.get().is_some() && !is_changing);
+    }
+
+    /// Lift the row that a person carries to another place.
+    pub fn lift(&self, is_carried: bool) {
+        if is_carried {
+            self.plate.add_css_class("lift");
+        } else {
+            self.plate.remove_css_class("lift");
+        }
     }
 
     /// A symbol in front, or the number.

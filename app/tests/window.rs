@@ -7,6 +7,8 @@
 
 #[path = "support/desk.rs"]
 mod desk;
+#[path = "support/lists.rs"]
+mod lists;
 #[path = "support/looks.rs"]
 mod looks;
 #[path = "support/person.rs"]
@@ -21,7 +23,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 34] = [
+const TRIES: [(&str, fn()); 42] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -39,6 +41,23 @@ const TRIES: [(&str, fn()); 34] = [
     ("the bar moves the song and the sound", person::bar),
     ("the keys do what the buttons do", person::keys),
     ("every way leads to its page and back", person::ways),
+    ("a playlist is made, named and kept", lists::makes),
+    (
+        "the songs of a playlist change their places",
+        lists::changes,
+    ),
+    ("a finger carries a line of a playlist", lists::carries),
+    (
+        "the menu asks for the file of a playlist",
+        lists::asks_for_files,
+    ),
+    (
+        "a playlist names a song that is unknown",
+        lists::names_the_unknown,
+    ),
+    ("a deleted playlist comes back", lists::deletes),
+    ("other players share their playlists", lists::hands_on),
+    ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
     (
         "the song from last time goes on where it was",

@@ -25,9 +25,12 @@ impl Window {
         let place = self.place();
         let parts = self.parts();
         let entries = self.ask(|session| {
-            let library = session.library();
-            let language = &parts.language;
-            Maker { library, language }.page(&place)
+            let maker = Maker {
+                library: session.library(),
+                lists: session.playlists(),
+                language: &parts.language,
+            };
+            maker.page(&place)
         });
         let entries = entries.unwrap_or_default();
         let said = self.said(&place, &entries);
@@ -38,6 +41,15 @@ impl Window {
         self.show_top(&place, &entries);
         let is_tiled = matches!(place, Place::Recent | Place::Albums);
         parts.page.show(entries, is_tiled);
+        self.show_lists();
+        parts.side.mark(&place);
+        let can_undo = self.ask(Session::can_undo).unwrap_or(false);
+        parts.page.head.undo.set_sensitive(can_undo);
+    }
+
+    /// Show the name of the page once more.
+    pub(super) fn show_top_now(&self) {
+        self.show_top(&self.place(), &self.page().shown());
     }
 
     /// What stands in the place of an empty page.
@@ -65,12 +77,19 @@ impl Window {
             (Place::Artists, _) => "Artists",
             (Place::Songs, _) => "Songs",
             (Place::Search(_), _) => "Search",
+            (Place::Playlist(_), _) if self.is_changing() => "Change this playlist",
+            (Place::Playlist(_), _) => "Playlist",
             // The large title says it below.
             (Place::Album(_) | Place::Artist(_), _) => "",
         };
         parts.title.set_label(&parts.language.say(name));
         parts.back.set_visible(self.imp().places.borrow().len() > 1);
-        parts.side.mark(place);
+        let has_songs = matches!(
+            place,
+            Place::Album(_) | Place::Artist(_) | Place::Playlist(_)
+        );
+        parts.add.set_visible(has_songs && !self.is_changing());
+        parts.menu.show_own(matches!(place, Place::Playlist(_)));
     }
 
     /// Show the song in the bar, and mark it on the page.
@@ -133,8 +152,7 @@ impl Window {
         };
         let more = parts.language.say(words(said));
         let text = song.map_or(more.clone(), |song| format!("{song}: {more}"));
-        parts.notice.text.set_label(&text);
-        parts.notice.all.set_reveal_child(true);
+        parts.notice.warn(&text);
     }
 
     /// The bar and the sidebar make room when the window has less.
@@ -149,7 +167,7 @@ impl Window {
         parts.side.all.set_visible(!is_narrow);
         parts.sidebar.set_visible(is_narrow);
         parts.bar.make_room(room);
-        parts.page.head.make_room(room);
+        parts.page.make_room(room);
     }
 }
 

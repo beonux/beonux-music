@@ -138,12 +138,12 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Files | Find the music in the folders, and name only new and changed files for reading | Tested with real folders |
 | Tags | Title, artist, album, number, year, length and cover of MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tested with songs made for it |
 | Index | Songs, playlists and the queue in one file, whole also after a power cut | Tested without a window |
-| Playlists | Make and change them, `.m3u8` files | Not built yet |
+| Playlists | Add, take out and move songs, read and write `.m3u8` files | Tested without a window |
 | Playing | Sound of MP3, FLAC, Ogg, Opus, AAC and ALAC, without a gap between the songs of an album | Tested up to the sound server |
 | Window | Albums, artists, songs and search, with the bar that plays them, by mouse, touch and keyboard | Tested with real songs |
 | Window | Light and dark, English and French, wide and narrow | Tested with real songs |
 | Window | The media keys and the lock screen reach the music (MPRIS), with the cover | Seen in a test machine |
-| Window | Playlists | Not built yet |
+| Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
 
@@ -233,7 +233,7 @@ fn first_album(library: &Library, typed: &str) -> Option<Queue> {
 
 ## When not to use beonux-music
 
-Do not use it as your only player yet: it has no playlists, and has run on one computer only.
+Do not use it as your only player yet: it has run on one computer only.
 
 ---
 

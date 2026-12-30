@@ -206,16 +206,27 @@ pub fn shoot(window: &Window, name: &str) {
         return;
     };
     for_a_while(Duration::from_millis(600));
-    let paintable = gtk::WidgetPaintable::new(Some(window));
+    draw(window, &Path::new(&folder).join(format!("{name}.png")));
+    // A list that is open has a surface of its own.
+    let list = window
+        .open_lines()
+        .first()
+        .and_then(|line| line.ancestor(gtk::Popover::static_type()));
+    list.and_downcast::<gtk::Popover>().inspect(|list| {
+        draw(list, &Path::new(&folder).join(format!("{name}-open.png")));
+    });
+}
+
+fn draw(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Native>), file: &Path) {
+    let paintable = gtk::WidgetPaintable::new(Some(widget));
     let draw = || {
         let snapshot = gtk::Snapshot::new();
-        paintable.snapshot(&snapshot, window.width().into(), window.height().into());
+        paintable.snapshot(&snapshot, widget.width().into(), widget.height().into());
         snapshot.to_node()
     };
     until("something is drawn", || draw().is_some());
     let node = draw().unwrap();
-    let renderer = window.renderer().expect("a window that is shown");
-    let file = Path::new(&folder).join(format!("{name}.png"));
+    let renderer = widget.renderer().expect("it is shown");
     renderer
         .render_texture(node, None)
         .save_to_png(file)

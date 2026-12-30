@@ -75,8 +75,9 @@ pages:
 	@python3 scripts/check-name.py
 	@python3 scripts/check-diagrams.py
 
+# A test ends some programs on purpose, and their reports can be half written.
 coverage:
-	@cargo llvm-cov --locked --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100
+	@cargo llvm-cov --locked --failure-mode all --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100
 	@bash scripts/coverage.sh reader
 	@bash scripts/coverage.sh decoder
 

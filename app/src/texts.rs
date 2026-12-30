@@ -125,20 +125,34 @@ mod tests {
             include_str!("window/mod.rs"),
             include_str!("window/deeds.rs"),
             include_str!("window/show.rs"),
+            include_str!("window/lists.rs"),
+            include_str!("window/menu.rs"),
+            include_str!("window/notice.rs"),
+            include_str!("page/row.rs"),
         ];
-        let texts = sources
+        // A person reads what begins with a capital letter. No other text here does.
+        let is_app = |line: &&str| !line.starts_with("#[cfg(test)]");
+        let lines = sources
             .iter()
-            .flat_map(|source| source.split("say(\"").skip(1));
+            .flat_map(|source| source.lines().take_while(is_app));
+        let is_code = |line: &&str| !line.trim_start().starts_with("//");
+        let texts = lines
+            .filter(is_code)
+            .flat_map(|line| line.split('"').skip(1).step_by(2));
+        let is_read = |text: &&str| {
+            if *text == "BeonuxMusicWindow" {
+                return false;
+            }
+            let mut letters = text.trim_start_matches("{count} ").chars();
+            letters.next().is_some_and(char::is_uppercase) || text.starts_with("{count}")
+        };
         let mut count = 0;
-        for text in texts.filter_map(|rest| rest.split('"').next()) {
+        for text in texts.filter(is_read) {
             count += 1;
-            assert!(
-                FRENCH.contains(&format!("\n{text} = ")),
-                "no French for {text}"
-            );
-            assert!(!french.say(text).is_empty());
+            let has_line = FRENCH.contains(&format!("\n{text} = "));
+            assert!(has_line || french.say(text) != text, "no French for {text}");
         }
-        assert!(count > 10, "the texts are found");
+        assert!(count > 40, "the texts are found: {count}");
     }
 
     #[test]

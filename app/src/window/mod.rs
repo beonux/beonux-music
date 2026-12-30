@@ -26,9 +26,16 @@ use crate::texts;
 mod deeds;
 mod desktop;
 mod listen;
+mod lists;
+mod menu;
+mod notice;
+mod popup;
 mod show;
 
 use desktop::Sleeve;
+use menu::Menu;
+use notice::Notice;
+use popup::Popup;
 
 /// So often the window looks where the song is, while one plays.
 const OFTEN: Duration = Duration::from_millis(200);
@@ -66,25 +73,11 @@ struct Parts {
     sidebar: gtk::Button,
     back: gtk::Button,
     title: gtk::Label,
+    /// Puts the songs of the page into a playlist.
+    add: gtk::Button,
     menu: Menu,
     notice: Notice,
-}
-
-/// The order of the songs, behind the button on the right.
-#[derive(Debug)]
-struct Menu {
-    opener: gtk::MenuButton,
-    shuffle: gtk::ToggleButton,
-    /// Repeats all songs, and repeats this one.
-    repeats: [gtk::ToggleButton; 2],
-}
-
-/// Something that went wrong, above the page.
-#[derive(Debug)]
-struct Notice {
-    all: gtk::Revealer,
-    text: gtk::Label,
-    close: gtk::Button,
+    popup: Popup,
 }
 
 mod imp {
@@ -103,6 +96,10 @@ mod imp {
         /// The end that the media keys and the lock screen reach.
         pub(super) hold: RefCell<Option<Hold>>,
         pub(super) sleeve: Sleeve,
+        /// The playlist that a person changes.
+        pub(super) changing: Cell<Option<usize>>,
+        /// Playlists to read as soon as every song is known.
+        pub(super) waiting: RefCell<Vec<PathBuf>>,
     }
 
     #[glib::object_subclass]
@@ -145,60 +142,6 @@ glib::wrapper! {
             gtk::ConstraintTarget, gtk::Native, gtk::Root, gtk::ShortcutManager;
 }
 
-fn menu(language: &Language) -> Menu {
-    let list = gtk::Box::new(Orientation::Vertical, 0);
-    let choice = |name: String| {
-        let button = gtk::ToggleButton::with_label(&name);
-        list.append(&button);
-        button
-    };
-    let shuffle = choice(language.say("Shuffle"));
-    let repeats = [
-        choice(language.say("Repeat all")),
-        choice(language.say("Repeat this song")),
-    ];
-    let popover = gtk::Popover::builder()
-        .child(&list)
-        .has_arrow(false)
-        .css_classes(["choices"])
-        .build();
-    let name = language.say("Menu");
-    let opener = gtk::MenuButton::builder()
-        .popover(&popover)
-        .icon_name("open-menu-symbolic")
-        .tooltip_text(&name)
-        .css_classes(["opener"])
-        .valign(Align::Center)
-        .build();
-    opener.update_property(&[gtk::accessible::Property::Label(&name)]);
-    Menu {
-        opener,
-        shuffle,
-        repeats,
-    }
-}
-
-fn notice(language: &Language) -> Notice {
-    let text = gtk::Label::builder()
-        .wrap(true)
-        .xalign(0.0)
-        .hexpand(true)
-        .accessible_role(gtk::AccessibleRole::Alert)
-        .build();
-    let close = button::round("window-close-symbolic", &language.say("Close this message"));
-    let row = gtk::Box::new(Orientation::Horizontal, 8);
-    row.add_css_class("floating");
-    row.add_css_class("notice");
-    row.append(&text);
-    row.append(&close);
-    let all = gtk::Revealer::builder()
-        .child(&row)
-        .valign(Align::Start)
-        .transition_type(gtk::RevealerTransitionType::Crossfade)
-        .build();
-    Notice { all, text, close }
-}
-
 impl Window {
     /// The window with everything the app remembers. It looks for new songs at once.
     pub fn new(app: &gtk::Application, setup: Setup) -> Self {
@@ -225,17 +168,20 @@ impl Window {
         });
         let message = Message::new(&language);
         message.open.set_label(&language.say("Open the folder"));
+        let page = Page::new(Rc::clone(&covers), &language, choose);
         let parts = Parts {
             side: Side::new(&language),
-            page: Page::new(Rc::clone(&covers), &language, choose),
+            popup: Popup::new(&page.all),
+            page,
             bar: Bar::new(Rc::clone(&language)),
             message,
             covers,
             sidebar: button::round("sidebar-show-symbolic", &language.say("Show the sidebar")),
             back: button::round("go-previous-symbolic", &language.say("Back")),
             title: line("heading"),
-            menu: menu(&language),
-            notice: notice(&language),
+            add: button::round("list-add-symbolic", &language.say("Add to a playlist")),
+            menu: Menu::new(&language),
+            notice: Notice::new(&language),
             setup,
             language,
         };
@@ -321,9 +267,24 @@ impl Window {
 
     /// What is said above the page now.
     pub fn notice(&self) -> Option<String> {
-        let notice = &self.parts().notice;
-        let is_there = notice.all.reveals_child();
-        is_there.then(|| notice.text.label().into())
+        self.parts().notice.said()
+    }
+
+    /// The lines of the list that is open over the page.
+    pub fn open_lines(&self) -> Vec<gtk::Button> {
+        self.parts().popup.buttons()
+    }
+
+    /// The button that puts the page into a playlist.
+    #[must_use]
+    pub fn adder(&self) -> &gtk::Button {
+        &self.parts().add
+    }
+
+    /// Takes back what the notice says.
+    #[must_use]
+    pub fn undoer(&self) -> &gtk::Button {
+        &self.parts().notice.undo
     }
 }
 
@@ -332,10 +293,11 @@ fn arranged(parts: &Parts) -> gtk::Box {
     let top = gtk::Box::new(Orientation::Horizontal, 5);
     top.add_css_class("upper");
     parts.title.set_hexpand(true);
-    let widgets: [&gtk::Widget; 4] = [
+    let widgets: [&gtk::Widget; 5] = [
         parts.sidebar.upcast_ref(),
         parts.back.upcast_ref(),
         parts.title.upcast_ref(),
+        parts.add.upcast_ref(),
         parts.menu.opener.upcast_ref(),
     ];
     widgets.into_iter().for_each(|widget| top.append(widget));
