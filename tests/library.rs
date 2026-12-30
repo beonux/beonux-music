@@ -21,6 +21,14 @@ fn titles(library: &Library, songs: &[Id]) -> Vec<String> {
 }
 
 #[test]
+fn every_song_has_a_number_of_its_own() {
+    let songs = ["Jóga", "Bachelorette"].map(|title| song("Björk", "Homogenic", title, 2));
+    let library = library(songs.to_vec());
+    let numbers = library.songs().iter().map(|id| id.number());
+    assert_eq!(numbers.sum::<u32>(), 1, "0 and 1");
+}
+
+#[test]
 fn a_song_keeps_its_number_and_day_when_it_moves() {
     let mut library = Library::new();
     let mut first = song("Björk", "Homogenic", "Jóga", 2);

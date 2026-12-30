@@ -239,6 +239,12 @@ impl Session {
         }
     }
 
+    /// Stop the music. This song begins at its start again.
+    pub fn stop(&mut self) {
+        self.index.place = 0;
+        self.player.stop();
+    }
+
     /// Go to the next song. After the last one the music stops.
     pub fn next(&mut self) {
         self.broken = 0;
