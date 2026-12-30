@@ -25,6 +25,7 @@ pub fn forgets() {
     assert_eq!(titles(&window).len(), 3, "the songs are read again");
     std::fs::remove_dir_all(&home.memory).unwrap();
     std::fs::write(&home.memory, "").unwrap();
+    home.put("new.wav", 300, ["New", "Ida", "Winter"]);
     window.look();
     window.look();
     until("it is told", || window.notice().is_some());
