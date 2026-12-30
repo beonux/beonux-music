@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use beonux_music_app::page::Place;
+use beonux_music_app::page::{Place, Row};
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
@@ -42,8 +42,34 @@ pub fn tour() {
         window.go(place);
         shoot(&window, name);
     }
+    tour_of_a_list(&window, album);
     drop(window);
     std::fs::remove_dir_all(memory).unwrap();
+}
+
+/// A playlist, the lists that open on it, and what it looks like while it is changed.
+fn tour_of_a_list(window: &Window, album: beonux_music::Id) {
+    window.go(Place::Album(album));
+    let songs = window.page().songs();
+    window.make_list(&songs);
+    window.page().head.name.set_text("Sunday morning");
+    window.page().head.done.emit_clicked();
+    window.make_list(&[]);
+    window.page().head.done.emit_clicked();
+    shoot(window, "list-empty");
+    window.go(Place::Album(album));
+    window.adder().emit_clicked();
+    shoot(window, "list-add");
+    window.side().lists()[0].emit_clicked();
+    shoot(window, "list");
+    window.begin_changing();
+    window.page().lift(2, 300.0);
+    window.page().carry(44.0);
+    shoot(window, "list-carry");
+    assert!(window.page().put_down().is_some());
+    window.end_changing();
+    window.delete_list();
+    shoot(window, "list-deleted");
 }
 
 /// Every control that can be seen, with its name.
@@ -91,6 +117,50 @@ pub fn finger() {
         let is_enough = place.width() >= 44.0 && place.height() >= 44.0;
         assert!(is_enough, "{name}: {place:?}");
     }
+    assert_that_a_list_is_for_a_finger(&window);
+}
+
+/// The buttons of a playlist, while it is played and while it is changed.
+fn assert_that_a_list_is_for_a_finger(window: &Window) {
+    let is_enough = |widget: &gtk::Widget| {
+        let place = widget.compute_bounds(widget).unwrap();
+        let is_enough = place.width() >= 44.0 && place.height() >= 44.0;
+        assert!(is_enough, "{}: {place:?}", widget.css_classes().join(" "));
+        is_enough
+    };
+    let page = window.page();
+    window.adder().emit_clicked();
+    until("the list is open", || {
+        window
+            .open_lines()
+            .first()
+            .is_some_and(|line| line.width() > 0)
+    });
+    let lines = window.open_lines();
+    assert!(lines.iter().all(|line| is_enough(line.upcast_ref())));
+    lines[0].emit_clicked();
+    let grip = || page.with_row(1, |row| row.grip.width()) > Some(0);
+    until("the grips", grip);
+    let (head, lists) = (&page.head, window.side().lists());
+    let parts: [&gtk::Widget; 5] = [
+        head.name.upcast_ref(),
+        head.done.upcast_ref(),
+        head.undo.upcast_ref(),
+        window.side().new.upcast_ref(),
+        lists[0].upcast_ref(),
+    ];
+    assert!(parts.into_iter().all(is_enough));
+    let buttons = |row: &Row| is_enough(row.grip.upcast_ref()) && is_enough(row.take.upcast_ref());
+    assert_eq!(page.with_row(1, buttons), Some(true));
+    window.end_changing();
+    until("the +", || {
+        page.with_row(1, |row| row.add.width()) > Some(0)
+    });
+    assert_eq!(
+        page.with_row(1, |row| is_enough(row.add.upcast_ref())),
+        Some(true)
+    );
+    assert!(is_enough(window.adder().upcast_ref()));
 }
 
 /// Every control lies in the window, and none lies on another.

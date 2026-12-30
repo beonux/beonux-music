@@ -9,7 +9,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
 use beonux_music::chance::Chance;
-use beonux_music::playlist::{free_name, read, write, Read};
+use beonux_music::playlist::{free_name, read, told, write, Read};
 use beonux_music::{Id, Library, Playlist, Song};
 
 use common::song;
@@ -164,4 +164,17 @@ fn a_song_that_no_file_can_name_is_left_out() {
         text,
         "#EXTM3U\n#EXTINF:60,Ann - Song 2\nd.mp3\n#EXTINF:0,e\ne.mp3\n"
     );
+}
+
+#[test]
+fn a_print_still_tells_what_the_song_was() {
+    let (library, ids) = library(&["/m/a.mp3"]);
+    let print = library.song(ids[0]).print();
+    assert_eq!(told(&print), ("song 0", "ann"));
+    let plain = Song {
+        path: "/m/Home.mp3".into(),
+        ..Song::default()
+    };
+    assert_eq!(told(&plain.print()), ("Home.mp3", ""));
+    assert_eq!(told(""), ("", ""));
 }

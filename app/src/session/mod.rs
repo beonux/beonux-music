@@ -3,6 +3,7 @@
 
 mod gather;
 mod keeper;
+mod lists;
 
 use gather::{gather, look, Gathered};
 use keeper::Keeper;
@@ -14,6 +15,7 @@ use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use beonux_music::chance::Chance;
+use beonux_music::playlist::Playlist;
 use beonux_music::{Id, Index, Library, Queue, Reader, Repeat, Seen, Song, Tags};
 use beonux_video::ask::Trouble;
 use beonux_video::film::{Time, SECOND};
@@ -70,6 +72,8 @@ pub struct Session {
     reader: Reader,
     /// Something was read that is not written down yet.
     is_new: bool,
+    /// The playlists as they were before each of the last changes.
+    steps: Vec<Vec<Playlist>>,
     /// The threads that look for songs and read them, while they work.
     work: Option<Receiver<Gathered>>,
 }
@@ -85,6 +89,7 @@ impl Session {
             said: (!keeper.has_place()).then_some(Said::Unsaved),
             keeper,
             is_new: false,
+            steps: Vec::new(),
             player,
             chance: Chance::new(seed.map_or(0, |since| since.as_nanos() as u64)),
             follows: None,

@@ -47,9 +47,9 @@ impl Window {
             self.on(button, move |window| window.act(deed));
         }
         self.on(&parts.message.open, Self::open_the_folder);
-        self.on(&parts.notice.close, |window| {
-            window.parts().notice.all.set_reveal_child(false);
-        });
+        self.on(&parts.notice.close, |window| window.parts().notice.hide());
+        self.on(&parts.notice.undo, Self::undo);
+        self.on(&parts.add, Self::add_the_page);
         self.on(&parts.sidebar, |window| {
             let side = &window.side().all;
             side.set_visible(!side.is_visible());
@@ -60,6 +60,7 @@ impl Window {
         for (button, (place, ..)) in self.side().ways.iter().zip(WAYS) {
             self.on(button, move |window| window.start_at(place.clone()));
         }
+        self.on(&self.side().new, |window| window.make_list(&[]));
         let window = self.downgrade();
         self.side().search.connect_search_changed(move |search| {
             let typed = search.text();
@@ -69,6 +70,10 @@ impl Window {
 
     fn listen_to_the_menu(&self) {
         let menu = &self.parts().menu;
+        self.on(&menu.change, Self::begin_changing);
+        self.on(&menu.save, Self::ask_for_a_place);
+        self.on(&menu.delete, Self::delete_list);
+        self.on(&menu.open, Self::ask_for_a_file);
         self.on(&menu.shuffle, |window| {
             let is_shuffled = window.parts().menu.shuffle.is_active();
             window.change(|session| session.set_shuffled(is_shuffled));

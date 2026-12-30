@@ -152,8 +152,9 @@ impl Art {
             self.all.set_pixel_size(self.side.get());
         } else {
             self.all.set_icon_name(Some("emblem-music-symbolic"));
-            // The smaller part of the golden ratio.
-            self.all.set_pixel_size(self.side.get() * 382 / 1_000);
+            // The smaller part of the golden ratio, and the larger one where that is too small.
+            let part = if self.side.get() < 34 { 618 } else { 382 };
+            self.all.set_pixel_size(self.side.get() * part / 1_000);
         }
     }
 
@@ -180,6 +181,13 @@ impl Art {
     pub fn show(&self, song: &Path, covers: &Rc<Covers>) {
         self.set(song);
         self.look(true, covers);
+    }
+
+    /// The same for a place that is not in the window yet.
+    pub fn show_soon(&self, song: &Path, covers: &Rc<Covers>) {
+        self.set(song);
+        let (art, covers) = (self.clone(), Rc::clone(covers));
+        glib::idle_add_local_once(move || art.look(true, &covers));
     }
 
     /// Twice the points, for screens with small ones.

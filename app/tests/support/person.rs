@@ -33,7 +33,10 @@ pub fn place(window: &Window) -> u64 {
 /// The titles of what stands on the page.
 pub fn titles(window: &Window) -> Vec<String> {
     let title = |entry| match entry {
-        Entry::Head { title, .. } | Entry::Album { title, .. } | Entry::Song { title, .. } => title,
+        Entry::Head { title, .. }
+        | Entry::Album { title, .. }
+        | Entry::Song { title, .. }
+        | Entry::Gone { title, .. } => title,
         Entry::Artist { name, .. } | Entry::Section(name) => name,
     };
     window.page().shown().into_iter().map(title).collect()
@@ -228,7 +231,9 @@ pub fn named(window: &Window, name: &str) -> gtk::Button {
     fn look(widget: &gtk::Widget, name: &str) -> Option<gtk::Button> {
         let button = widget.downcast_ref::<gtk::Button>();
         let is_ours = |button: &&gtk::Button| {
-            [button.label(), button.tooltip_text()].contains(&Some(name.into()))
+            let beside = button.child().and_then(|row| row.last_child());
+            let beside = beside.and_downcast::<gtk::Label>().map(|text| text.label());
+            [button.label(), button.tooltip_text(), beside].contains(&Some(name.into()))
         };
         let mut children = std::iter::successors(widget.first_child(), WidgetExt::next_sibling);
         let button = button.filter(is_ours).cloned();

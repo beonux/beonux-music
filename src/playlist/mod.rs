@@ -51,6 +51,21 @@ impl Playlist {
     }
 }
 
+/// The title and the artist in the print of a song that is not known any more. They have no
+/// capitals and no accents.
+#[must_use]
+pub fn told(print: &str) -> (&str, &str) {
+    let mut lines = print.lines();
+    let is_tagged = lines.next() == Some("tags");
+    let mut line = || lines.next().unwrap_or_default();
+    if is_tagged {
+        let (artist, _, title) = (line(), line(), line());
+        (title, artist)
+    } else {
+        (line(), "")
+    }
+}
+
 /// This name, or the first one with a number behind it that no list has yet.
 #[must_use]
 pub fn free_name(wish: &str, lists: &[Playlist]) -> String {
