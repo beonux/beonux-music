@@ -4,9 +4,9 @@
 # make test      everything that must pass before a push; CI runs the same
 # make app       the window and its two locked programs, fast
 # make install   put them, the menu entry and the licences under DESTDIR
-# make window    the window: lint, every line reached by a test, and how long a person waits. It
-#                needs GTK 4.20, and xvfb for a screen that nobody sees
-# make coverage  every line, function and region is reached by a test; of the locked programs every line
+# make window    the window: lint, every line and region reached by a test, and how long a person
+#                waits. It needs GTK 4.20, and xvfb for a screen that nobody sees
+# make coverage  every line, function and region is reached by a test, in the locked programs too
 # make bench     how long each public step takes
 # make seeds     every kept input once through its fuzz target, with normal Rust
 # make fuzz      random contents for the index and for the tags (nightly)

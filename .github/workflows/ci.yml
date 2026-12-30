@@ -50,7 +50,7 @@ jobs:
         env:
           SHOW: 1
 
-  # Every line, function and region is reached by a test, and of the locked programs every line.
+  # Every line, function and region is reached by a test, in the locked programs too.
   coverage:
     name: make coverage
     runs-on: ubuntu-latest
