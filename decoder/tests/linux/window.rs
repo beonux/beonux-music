@@ -65,7 +65,10 @@ pub fn open_file(song: File) -> Song {
     let mut command = Command::new(PROGRAM);
     command
         .args([PLACES.to_string(), PLACE.to_string()])
-        .stderr(Stdio::null());
+        .stderr(match std::env::var_os("SHOW") {
+            Some(_) => Stdio::inherit(),
+            None => Stdio::null(),
+        });
     hand(&mut command, files);
     let child = command.spawn().unwrap();
     end_later(child.id());
