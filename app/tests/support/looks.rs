@@ -163,6 +163,33 @@ fn listens(home: &Home, locale: &str, width: i32) -> Stage {
     window
 }
 
+/// Nothing that cannot be seen lies over the first song, also with the bar of the window above it.
+pub fn free() {
+    let home = Home::filled("free", 9_000);
+    let window = made(setup("en_GB.UTF-8", &home.music, &home.memory), (1165, 408));
+    window.go(Place::Songs);
+    let page = window.page();
+    until("the songs", || {
+        page.with_row(0, |row| row.add.width()) > Some(0)
+    });
+    for song in 0..3 {
+        let hit = page.with_row(song, |row| {
+            let place = row.add.compute_bounds(&window.0).unwrap();
+            let middle = place.center();
+            let hit = window.pick(
+                middle.x().into(),
+                middle.y().into(),
+                gtk::PickFlags::DEFAULT,
+            );
+            let hit = hit.unwrap();
+            let is_free = hit.is_ancestor(&row.add) || hit == *row.add.upcast_ref::<gtk::Widget>();
+            (is_free, format!("{hit:?} {:?}", hit.css_classes()), place)
+        });
+        let (is_free, hit, place) = hit.unwrap();
+        assert!(is_free, "song {song}: {hit} lies at {place:?}");
+    }
+}
+
 pub fn finger() {
     let home = Home::filled("finger", 9_000);
     let window = listens(&home, "en_GB.UTF-8", 1165);
