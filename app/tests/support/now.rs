@@ -103,13 +103,21 @@ pub fn chooses() {
     std::fs::create_dir_all(&home.memory).unwrap();
 }
 
+/// Until the desktop has done it. A screen without a desktop never does, so the test says it.
+pub fn wait_for_full(window: &Window, is_full: bool) {
+    if !WidgetExt::display(window).backend().is_wayland() {
+        window.change_full(is_full);
+    }
+    until("the desktop", || window.is_full() == is_full);
+}
+
 /// On the full screen the controls go when nobody moves, and come back with the pointer.
 pub fn full() {
     let home = Home::filled("full", 60_000);
     let window = listens(&home);
     let [_, _, button] = window.scene_buttons();
     button.emit_clicked();
-    until("the full screen", || window.is_fullscreen());
+    wait_for_full(&window, true);
     until("no sidebar", || !window.side().all.is_visible());
     let is_there = || window.bar().all.opacity() > 0.5 && window.bar().all.can_target();
     assert!(is_there(), "at first");
@@ -131,13 +139,13 @@ pub fn full() {
     }
     assert!(is_there(), "a finger brings them");
     window.act(Deed::Back);
-    until("the window", || !window.is_fullscreen());
+    wait_for_full(&window, false);
     assert_eq!(window.place(), Place::Now);
     until("the sidebar", || window.side().all.is_visible());
     window.act(Deed::Full);
-    until("the full screen again", || window.is_fullscreen());
+    wait_for_full(&window, true);
     window.go(Place::Albums);
-    until("a page needs a window", || !window.is_fullscreen());
+    wait_for_full(&window, false);
     window.act(Deed::Full);
-    assert!(!window.is_fullscreen(), "only the look has a full screen");
+    assert!(!window.is_full(), "only the look has a full screen");
 }

@@ -168,11 +168,9 @@ impl Window {
             self.add_css_class("low");
         }
         // The full screen belongs to the look.
-        let is_narrow = room == Room::Narrow || self.is_fullscreen();
+        let is_narrow = room == Room::Narrow || self.is_full();
         parts.side.all.set_visible(!is_narrow);
-        parts
-            .sidebar
-            .set_visible(is_narrow && !self.is_fullscreen());
+        parts.sidebar.set_visible(is_narrow && !self.is_full());
         parts.bar.make_room(room);
         parts.page.make_room(room);
     }
