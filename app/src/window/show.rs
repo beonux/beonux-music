@@ -7,12 +7,17 @@ use beonux_video_app::texts::Said as Message;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
+use super::now::put;
 use super::Window;
 use crate::bar::Room;
 use crate::deck::State;
 use crate::page::{Entry, Maker, Place};
 use crate::session::{Said, Session};
 use crate::texts;
+
+/// A new window is this wide. In its top edge the longest title, beside the way back, ends
+/// before the handle in the middle. In a window with less, titles stand below the edge.
+pub(super) const LONG: i32 = 1165;
 
 impl Window {
     /// The page that is open.
@@ -87,6 +92,7 @@ impl Window {
             (Place::Album(_) | Place::Artist(_) | Place::Now, _) => "",
         };
         parts.title.set_label(&parts.language.say(name));
+        parts.title.set_visible(!name.is_empty());
         let has_way_back = self.imp().places.borrow().len() > 1;
         parts.back.set_visible(has_way_back && !self.is_small());
         let has_songs = matches!(
@@ -186,6 +192,9 @@ impl Window {
         } else {
             self.add_css_class("low");
         }
+        let [above, under] = &parts.titles;
+        let is_title_below = self.imp().is_title_below.get();
+        put(&parts.title, if is_title_below { under } else { above });
         let is_narrow = room == Room::Narrow;
         parts.side.all.set_visible(!is_narrow);
         parts.sidebar.set_visible(is_narrow);

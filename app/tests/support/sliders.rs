@@ -82,6 +82,11 @@ pub fn fits() {
         until("the window has this width", || {
             window.width() == width && place(sliders.scales[9].upcast_ref()).width() > 0.0
         });
+        // The window has its width a moment before its parts make room for each other.
+        let is_upright = || sliders.scales[0].orientation() == gtk::Orientation::Vertical;
+        until("the sliders lie in a narrow window", || {
+            is_upright() == (width > 720)
+        });
         until("the sliders have room", || {
             let last = place(sliders.presets[3].upcast_ref());
             last.x() + last.width() <= sliders.all.width() as f32
@@ -95,7 +100,6 @@ pub fn fits() {
             let is_alone = places[..at].iter().all(|other| are_apart(one, other));
             assert!(is_alone, "{at} lies on another one at {width}");
         }
-        let is_upright = sliders.scales[0].orientation() == gtk::Orientation::Vertical;
-        assert_eq!((is_upright, places.len()), (width > 720, SLIDERS + 4));
+        assert_eq!(places.len(), SLIDERS + 4);
     }
 }

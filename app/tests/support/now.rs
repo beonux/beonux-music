@@ -97,8 +97,8 @@ pub fn hands() {
     }
     let play = &hands.deck.play;
     let place = play.compute_bounds(&window.0).unwrap();
-    // As large as those beside it: only its colour says that it is the main one.
-    assert_eq!([place.width(), place.height()], [44.0, 44.0]);
+    // It is what the page is there for, so it is larger than those beside it.
+    assert_eq!([place.width(), place.height()], [55.0, 55.0]);
     rows[1].emit_clicked();
     assert_eq!(
         (now(&window).as_str(), title().as_str()),

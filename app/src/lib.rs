@@ -19,6 +19,8 @@ pub mod play;
 pub mod program;
 pub mod session;
 pub mod side;
+#[cfg(test)]
+mod sizes;
 pub mod sliders;
 pub mod texts;
 pub mod window;
