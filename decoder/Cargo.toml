@@ -13,11 +13,11 @@ categories = ["multimedia::audio"]
 publish = false
 
 [dependencies]
-beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "a3837b5" }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "c13cf44" }
 
 [dev-dependencies]
 beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "bfec8ca" }
-beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "a3837b5" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "c13cf44" }
 
 [lints.rust]
 unsafe_code = "forbid"
