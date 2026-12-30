@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The small player: the window shrinks to the picture of the song, and comes back in the size
+//! that it had.
+
+use std::rc::Rc;
+
+use beonux_texts::Language;
+use beonux_video_app::small::{turn, Small, SIDE};
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
+use gtk::Align;
+
+use super::Window;
+use crate::deck::State;
+use crate::page::Place;
+
+/// What the window goes back to.
+#[derive(Clone, Copy, Debug)]
+pub struct Kept {
+    size: (i32, i32),
+    /// It was on another page than that of the song.
+    is_from_a_page: bool,
+}
+
+/// Its controls, at the lower edge.
+pub(super) fn controls(language: &Rc<Language>) -> Small {
+    let beside = [
+        ("media-skip-backward-symbolic", "Previous song"),
+        ("media-skip-forward-symbolic", "Next song"),
+    ];
+    let small = Small::new(Rc::clone(language), beside);
+    small.all.set_valign(Align::End);
+    small.all.set_visible(false);
+    small
+}
+
+impl Window {
+    /// Whether this is the small player.
+    #[must_use]
+    pub fn is_small(&self) -> bool {
+        self.imp().controls.kept.get().is_some()
+    }
+
+    /// Become the small player, or the large one again. Without a song there is nothing to show.
+    pub fn set_small(&self, is_small: bool) {
+        let has_song = self.ask(|session| session.now().is_some()) == Some(true);
+        if is_small == self.is_small() || is_small && !has_song {
+            return;
+        }
+        if is_small {
+            self.shrink();
+        } else {
+            self.grow();
+        }
+        let parts = self.parts();
+        parts.small.all.set_visible(is_small);
+        parts.full.set_visible(!is_small);
+        turn(&parts.shrink, is_small, &parts.language);
+        self.show_top_now();
+        self.settle();
+        self.show_controls();
+    }
+
+    fn shrink(&self) {
+        // On the full screen GTK still knows the size from before.
+        self.unfullscreen();
+        self.unmaximize();
+        let is_from_a_page = self.place() != Place::Now;
+        self.imp().controls.kept.set(Some(Kept {
+            size: self.default_size(),
+            is_from_a_page,
+        }));
+        self.add_css_class("tiny");
+        if is_from_a_page {
+            self.go(Place::Now);
+        }
+        self.set_default_size(SIDE, SIDE);
+    }
+
+    fn grow(&self) {
+        self.remove_css_class("tiny");
+        let kept = self.imp().controls.kept.take();
+        kept.inspect(|kept| {
+            self.set_default_size(kept.size.0, kept.size.1);
+            if kept.is_from_a_page {
+                self.go_back();
+            }
+        });
+    }
+
+    pub(super) fn show_small(&self, state: State) {
+        let small = &self.parts().small;
+        small.show(state.is_playing, state.place, state.length);
+    }
+
+    /// Its controls, for a program that tests them.
+    pub fn small(&self) -> &Small {
+        &self.parts().small
+    }
+
+    /// The button that leads to it, and back.
+    pub fn shrinker(&self) -> &gtk::Button {
+        &self.parts().shrink
+    }
+}

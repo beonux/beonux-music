@@ -11,6 +11,7 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene};
 
+use super::small::Kept;
 use super::Window;
 use crate::listen::{Coming, MOST};
 use crate::page::Place;
@@ -28,6 +29,8 @@ pub struct Controls {
     is_full: Cell<bool>,
     /// A look has all of it, without the part for the hands.
     is_alone: Cell<bool>,
+    /// The size of the window before it became the small player.
+    pub(super) kept: Cell<Option<Kept>>,
     /// Counts what a person did, so that only the last wait counts.
     count: Cell<u32>,
     /// The pointer was here. GTK tells about it also when only the window has changed.
@@ -87,10 +90,14 @@ impl Window {
         put(&parts.menu.opener, first);
         first.reorder_child_after(&parts.menu.opener, gtk::Widget::NONE);
         put(&parts.back, left);
+        put(&parts.shrink, right);
         put(&parts.full, right);
         let is_alone = is_now && self.is_full() && !parts.listen.scene.has_cover();
         self.leave_alone(is_alone);
-        parts.listen.stand_over(self.width() < self.height());
+        let is_small = self.is_small();
+        parts.listen.all.set_whole(is_alone || is_small);
+        let is_high = self.width() < self.height();
+        parts.listen.stand_over(is_high, is_small);
     }
 
     /// Give the look the whole window, or only its part of the page.
@@ -100,7 +107,6 @@ impl Window {
             return;
         }
         let parts = self.parts();
-        parts.listen.all.set_whole(is_alone);
         let bar = &parts.bar.all;
         // The bar goes with it, as the hands are gone.
         if is_alone {
@@ -200,6 +206,11 @@ impl Window {
         self.settle();
     }
 
+    /// Whether nothing but the picture is seen while nobody does anything.
+    fn has_only_a_picture(&self) -> bool {
+        self.is_alone() || self.is_small()
+    }
+
     /// Where a look has the whole screen, its ground goes from edge to edge.
     pub(super) fn lay_the_ground(&self, snapshot: &gtk::Snapshot) {
         if self.is_alone() {
@@ -209,10 +220,10 @@ impl Window {
         }
     }
 
-    /// Show the controls. Where a look has the whole screen they go again after a while.
+    /// Show the controls. Where only the picture is seen they go again after a while.
     pub(super) fn show_controls(&self) {
         self.set_controls(true);
-        if !self.is_alone() {
+        if !self.has_only_a_picture() {
             return;
         }
         let count = &self.imp().controls.count;
@@ -228,7 +239,7 @@ impl Window {
     /// Nobody did anything since. The menu stays when it is open, with its button.
     fn rest(&self, mine: u32) {
         let is_last = self.imp().controls.count.get() == mine;
-        if is_last && self.is_alone() && !self.parts().menu.is_open() {
+        if is_last && self.has_only_a_picture() && !self.parts().menu.is_open() {
             self.set_controls(false);
         }
     }
@@ -236,7 +247,12 @@ impl Window {
     fn set_controls(&self, are_shown: bool) {
         let parts = self.parts();
         // They keep their room, so the look stays where it is.
-        let all: [&gtk::Widget; 2] = [parts.listen.top.upcast_ref(), parts.bar.all.upcast_ref()];
+        let all: [&gtk::Widget; 3] = [
+            parts.listen.top.upcast_ref(),
+            parts.bar.all.upcast_ref(),
+            parts.small.all.upcast_ref(),
+        ];
+        parts.listen.show_shade(are_shown);
         for one in all {
             one.set_opacity(if are_shown { 1.0 } else { 0.0 });
             one.set_can_target(are_shown);

@@ -21,3 +21,4 @@ All notable changes to this project will be documented in this file.
 - Turn the page of the song into one to listen: the cover from edge to edge, the controls, and the songs that follow.
 - Add five sets of colours for the window. One takes them from the cover that plays.
 - Add an equalizer: ten sliders, four ready settings, and the line that the sound follows. Loud tones lower the whole song, so nothing is torn.
+- Add the small player: one press, or I, shrinks the window to the picture of the song, and one press brings back its size and its page.

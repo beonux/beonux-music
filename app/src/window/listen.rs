@@ -49,6 +49,10 @@ impl Window {
             (&hands.deck.play, Deed::Toggle),
             (&hands.deck.previous, Deed::Previous),
             (&hands.deck.next, Deed::Next),
+            (&parts.small.play, Deed::Toggle),
+            (&parts.small.back, Deed::Previous),
+            (&parts.small.on, Deed::Next),
+            (&parts.shrink, Deed::Small),
             (&bar.mute, Deed::Mute),
             (&parts.back, Deed::Back),
         ] {

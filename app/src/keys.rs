@@ -18,6 +18,8 @@ pub enum Deed {
     Search,
     /// The look on the whole screen, or not any more.
     Full,
+    /// The small player, or the large one again.
+    Small,
     /// To the page before.
     Back,
     /// Close the window.
@@ -53,6 +55,7 @@ pub fn deed(key: Key, held: ModifierType, focus: Focus) -> Option<Deed> {
         Key::m if focus != Focus::Letters => Some(Deed::Mute),
         Key::f if focus != Focus::Letters => Some(Deed::Full),
         Key::F11 => Some(Deed::Full),
+        Key::i if focus != Focus::Letters => Some(Deed::Small),
         _ => None,
     })
 }
@@ -95,6 +98,7 @@ mod tests {
             (Key::Escape, Deed::Back),
             (Key::f, Deed::Full),
             (Key::F11, Deed::Full),
+            (Key::i, Deed::Small),
         ];
         for (key, wanted) in keys {
             assert_eq!(deed(key, NONE, Focus::Page), Some(wanted), "{key:?}");

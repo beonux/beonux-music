@@ -11,7 +11,7 @@ This page says what will be built. Steps 1 to 5 exist: the songs in memory, the 
 1. The app never changes, moves or deletes a music file.
 2. The window never reads a music file. A separate process does, and it can reach nothing but the file it was given.
 3. The index is either the old one or the new one, never half of one, also when the power goes.
-4. Shuffle plays each song once before one comes again.
+4. Shuffle plays each song once before one comes again. Choosing a song ends it, because its page is the order from there on.
 5. Everything works by mouse, by touch and by keyboard. Each control is at least 44 by 44 pixels.
 6. The app sends nothing to the internet: no covers, no words of songs, no count of what was heard. The desktop learns the title, the artist and the album for its lock screen. On Beonux they stay on the computer unless a person turns lyrics or moving covers on.
 
@@ -107,9 +107,11 @@ In a window narrower than 987 pixels the bar has two rows and an album a smaller
 
 ### The frame
 
-Both players have the same one. The bare symbol of Beonux stands at the top left, 44 pixels to press, and opens the menu. The corner at the right has the full screen. Nothing stands in the middle of the top edge, as the buttons of the window are there on Beonux. The symbol is a single button that moves: into the row of the search, into the top row when the sidebar is hidden, and over the picture of the Listen page.
+Both players have the same one. The bare symbol of Beonux stands at the top left, 44 pixels to press, and opens the menu. The corner at the right has the small player and the full screen. Nothing stands in the middle of the top edge, as the buttons of the window are there on Beonux. The symbol is a single button that moves: into the row of the search, into the top row when the sidebar is hidden, and over the picture of the Listen page.
 
 The Listen page is cut by the golden ratio. In a new window of 1165 by 720 the larger part is a square, so a cover fills it from edge to edge. A higher window has the picture on top. The controls need 300 pixels, and they get them before the picture does. The picture is the cover until a person chooses a look, and a cover is darker at its top, so the white buttons are readable on any of them. On the full screen a look has everything, and the controls go after three seconds. A cover keeps its controls beside it there, as there is nothing in it to follow.
+
+The small player is the same window with the picture alone, 300 by 300. The menu, the way back, the names, three controls and the line of the place lie over it, and go when nobody moves for three seconds. Any key brings them back. It always stands on the Listen page, so a look follows the music there as well. The way back gives the window the size and the page that it had, and so do Escape and I. A page that needs more room, such as the equalizer, makes the window large first.
 
 The songs that follow are the next 21 of the queue. The list is made again only when it has changed, and only while the page is seen.
 

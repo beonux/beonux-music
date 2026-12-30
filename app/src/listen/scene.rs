@@ -32,8 +32,8 @@ pub struct Scene {
     /// The cover, on a ground with a note for a song that has none.
     cover: gtk::Overlay,
     picture: gtk::Picture,
-    /// Makes the cover darker below the buttons.
-    shade: gtk::Box,
+    /// Makes the picture darker below the buttons.
+    pub(super) shade: gtk::Box,
     song: Rc<RefCell<PathBuf>>,
     has_look: Cell<bool>,
     /// Keeps the choice of a look and of its colours.
@@ -50,8 +50,14 @@ impl Scene {
         let picture = gtk::Picture::builder()
             .content_fit(gtk::ContentFit::Cover)
             .can_shrink(true)
+            .css_classes(["drawn"])
+            .visible(false)
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build();
+        // The note is for a song without a cover, also where a cover lets something through.
+        picture.connect_paintable_notify(|picture| {
+            picture.set_visible(picture.paintable().is_some());
+        });
         let shade = gtk::Box::builder()
             .css_classes(["top", "shade"])
             .valign(gtk::Align::Start)
@@ -68,9 +74,9 @@ impl Scene {
             file: memory.join("look"),
         };
         scene.cover.add_overlay(&scene.picture);
-        scene.cover.add_overlay(&scene.shade);
         scene.all.set_child(Some(&scene.canvas));
         scene.all.add_overlay(&scene.cover);
+        scene.all.add_overlay(&scene.shade);
         scene.all.set_overflow(gtk::Overflow::Hidden);
         let (kind, palette) = chosen(&scene.kept());
         scene.canvas.set_palette(palette);

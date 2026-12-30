@@ -87,7 +87,8 @@ impl Window {
             (Place::Album(_) | Place::Artist(_) | Place::Now, _) => "",
         };
         parts.title.set_label(&parts.language.say(name));
-        parts.back.set_visible(self.imp().places.borrow().len() > 1);
+        let has_way_back = self.imp().places.borrow().len() > 1;
+        parts.back.set_visible(has_way_back && !self.is_small());
         let has_songs = matches!(
             place,
             Place::Album(_) | Place::Artist(_) | Place::Playlist(_)
@@ -103,12 +104,14 @@ impl Window {
         let now = self.ask(|session| {
             bar.show(state(session));
             parts.listen.hands.deck.show(state(session));
+            self.show_small(state(session));
             let player = session.player();
             let song = session.now().map(|(id, song)| (id, song.clone()));
             (song, player.is_playing())
         });
         let (song, is_playing) = now.unwrap_or_default();
         bar.all.set_visible(song.is_some());
+        parts.shrink.set_visible(song.is_some());
         parts
             .page
             .mark(song.as_ref().map(|(id, _)| *id), is_playing);
@@ -127,6 +130,8 @@ impl Window {
         // The Listen page begins with this small cover.
         parts.bar.art.show(&song.path, &parts.covers);
         self.show_hands(song, artist.unwrap_or_default());
+        let owner = artist.unwrap_or_default();
+        parts.small.show_names(&song.name(), owner);
         parts.bar.title.set_label(&song.name());
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
