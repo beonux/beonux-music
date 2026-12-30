@@ -25,6 +25,7 @@ impl Window {
         let place = self.place();
         let parts = self.parts();
         self.show_scene(place == Place::Now);
+        parts.sliders.all.set_visible(place == Place::Equalizer);
         let entries = self.ask(|session| {
             let maker = Maker {
                 library: session.library(),
@@ -55,7 +56,7 @@ impl Window {
 
     /// What stands in the place of an empty page.
     fn said(&self, place: &Place, entries: &[Entry]) -> Option<Message> {
-        if !entries.is_empty() || *place == Place::Now {
+        if !entries.is_empty() || matches!(place, Place::Now | Place::Equalizer) {
             return None;
         }
         let is_looking = self.ask(Session::is_looking).unwrap_or(false);
@@ -79,6 +80,7 @@ impl Window {
             (Place::Songs, _) => "Songs",
             (Place::Search(_), _) => "Search",
             (Place::Now, _) => "Now playing",
+            (Place::Equalizer, _) => "Equalizer",
             (Place::Playlist(_), _) if self.is_changing() => "Change this playlist",
             (Place::Playlist(_), _) => "Playlist",
             // The large title says it below.
@@ -173,6 +175,7 @@ impl Window {
         parts.sidebar.set_visible(is_narrow && !self.is_full());
         parts.bar.make_room(room);
         parts.page.make_room(room);
+        parts.sliders.make_room(room);
     }
 }
 

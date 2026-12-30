@@ -46,6 +46,13 @@ pub fn tour() {
         shoot(&window, name);
     }
     tour_of_the_song(&window);
+    window.show_the_equalizer();
+    window
+        .sliders()
+        .put(beonux_music::Levels::new([5, 6, 4, 1, -2, -1, 2, 4, 3, 1]));
+    shoot(&window, "equalizer");
+    window.sliders().presets[1].emit_clicked();
+    shoot(&window, "equalizer-bass");
     tour_of_a_list(&window, album);
     drop(window);
     std::fs::remove_dir_all(memory).unwrap();

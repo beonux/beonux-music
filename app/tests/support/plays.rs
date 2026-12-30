@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
+use beonux_music::Levels;
 use beonux_music_app::play::{Event, News, Player};
 use beonux_video::ask::Trouble;
 use beonux_video::film::SECOND;
@@ -309,4 +310,32 @@ pub fn watched() {
     assert!(stage.player.moment().middle.is_empty(), "after a jump");
     stage.player.watch(false);
     assert!(stage.player.moment().middle.is_empty());
+}
+
+/// The loudest value of a song with these sliders, as it comes to the sound server.
+fn loudest(name: &str, levels: Levels) -> f64 {
+    let (file, sink) = kept(name, "sync=false");
+    let mut stage = Stage::new(&sink);
+    stage.player.equalize(levels);
+    stage.player.play(song("1.flac")).unwrap();
+    stage.until(Event::Over, || None);
+    drop(stage);
+    let values = values(&file);
+    // The sliders need the first moments to arrive.
+    values[values.len() * 3 / 4..]
+        .iter()
+        .copied()
+        .fold(0.0, f64::max)
+}
+
+pub fn equalized() {
+    let flat = loudest("flat", Levels::default());
+    assert!((flat - 0.125).abs() < 0.001, "{flat}");
+    let soft = loudest("soft", Levels::default().moved(4, -12));
+    assert!(soft < 0.5 * flat, "{soft}");
+    let bass = loudest("bass", Levels::default().moved(0, 12));
+    assert!(
+        (bass - 0.125 / 3.98).abs() < 0.002,
+        "room for the bass: {bass}"
+    );
 }

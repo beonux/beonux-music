@@ -29,6 +29,9 @@
 | Jump in a song until the first sound, the slowest kind | 0.7 ms | 50 ms |
 | Hear one moment of a song | 0.15 ms | 1 ms |
 | Follow it with a look and say what to draw, the slowest one | 0.013 ms | 0.5 ms |
+| Change one second of sound with the equalizer | 1.4 ms | 20 ms |
+| The same, while the sliders move | 2.3 ms | 20 ms |
+| The same, with flat sliders | 0.00003 ms | 0.001 ms |
 
 `make window` opens the window with 10,000 songs that share one cover, on a screen that nobody sees, and prints the middle of 9 or 15 runs.
 

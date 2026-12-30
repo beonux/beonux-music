@@ -115,6 +115,14 @@ A theme has a ground, a quiet colour, a main colour and an accent. The aim for t
 
 The app draws only while the music plays and the page is seen. Wall waits 0.34 seconds between two changes. With less motion the looks hear no beat.
 
+### The equalizer
+
+Each slider is a filter for a peak of its own octave, with the formulas of the "Cookbook formulae for audio EQ biquad filter coefficients". A filter also changes its neighbours, by several decibels when all sliders are up. So the library looks at what comes out at each slider and corrects the filters in 16 rounds, until the sound goes through every slider within 0.05 decibels. The page draws the line with the same formulas.
+
+The loudest of 80 tones says by how much the whole song goes down. A filter moves by a quarter of a decibel after every 64 frames, so a slider makes no crack. The filters change the piece of sound that is about to go to the sound server, at most 0.2 seconds before it is heard. With flat sliders the piece is passed on untouched.
+
+In a window narrower than 720 pixels the sliders lie below each other, because ten of them side by side would be too narrow for a finger.
+
 ## What it does not do
 
 - Windows Media files (`.wma`), songs with copy protection, and music services.
