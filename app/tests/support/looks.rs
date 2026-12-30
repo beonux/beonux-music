@@ -251,11 +251,11 @@ fn assert_that_a_list_is_for_a_finger(window: &Window) {
 
 /// No title of a page stands under the handle, however wide the window is, and it is whole.
 pub fn titles() {
+    let home = Home::filled("titles", 9_000);
     for (locale, width) in ["en_GB.UTF-8", "fr_FR.UTF-8"]
         .into_iter()
         .flat_map(|locale| [400, 770, 1164, 1165].map(|width| (locale, width)))
     {
-        let home = Home::filled("titles", 9_000);
         let window = listens(&home, locale, width);
         until(&format!("{width} and not {}", window.width()), || {
             window.width() == width

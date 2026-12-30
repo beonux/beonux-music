@@ -152,21 +152,37 @@ mod imp {
             self.parent_snapshot(snapshot);
         }
 
+        /// A narrow window has its parts for that before anybody sees it. GTK would make it as wide
+        /// as the wide ones need, and leave it so.
+        fn realize(&self) {
+            let window = self.obj();
+            let (width, height) = window.default_size();
+            if self.measures(width, height) {
+                window.make_room();
+            }
+            self.parent_realize();
+        }
+
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
-            let (room, is_high) = (Room::in_width(width), height > width);
-            let is_title_below = width < show::LONG;
-            // Each of them is noted, so none may end the question early.
-            let is_other = (self.is_high.replace(is_high) != is_high)
-                | (self.is_title_below.replace(is_title_below) != is_title_below)
-                | (self.room.replace(room) != room);
-            if is_other {
+            if self.measures(width, height) {
                 // Not while GTK gives everything its size.
                 let window = self.obj().downgrade();
                 glib::idle_add_local_once(move || {
                     window.upgrade().inspect(super::Window::make_room);
                 });
             }
+        }
+    }
+    impl Window {
+        /// Note the room in a window of this size. True when the parts have to follow.
+        fn measures(&self, width: i32, height: i32) -> bool {
+            let (room, is_high) = (Room::in_width(width), height > width);
+            let is_title_below = width < show::LONG;
+            // Each of them is noted, so none may end the question early.
+            (self.is_high.replace(is_high) != is_high)
+                | (self.is_title_below.replace(is_title_below) != is_title_below)
+                | (self.room.replace(room) != room)
         }
     }
     impl WindowImpl for Window {
