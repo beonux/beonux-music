@@ -15,7 +15,7 @@ publish = false
 [dependencies]
 beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "c536606" }
 beonux-music = { path = ".." }
-beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "cb428a1" }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "f4ca9a2" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 

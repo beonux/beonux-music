@@ -78,7 +78,7 @@ source = "git+https://github.com/beonux/beonux-common?rev=c536606#c53660679a4768
 [[package]]
 name = "beonux-video"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=cb428a1#cb428a131f6ba4f1890e208f2515ea804bf8db28"
+source = "git+https://github.com/beonux/beonux-video?rev=f4ca9a2#f4ca9a2d046ac625a6c7a083dd51245540702a7c"
 dependencies = [
  "beonux-common",
 ]
@@ -86,7 +86,7 @@ dependencies = [
 [[package]]
 name = "beonux-video-app"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=cb428a1#cb428a131f6ba4f1890e208f2515ea804bf8db28"
+source = "git+https://github.com/beonux/beonux-video?rev=f4ca9a2#f4ca9a2d046ac625a6c7a083dd51245540702a7c"
 dependencies = [
  "beonux-common",
  "beonux-look",
@@ -100,7 +100,7 @@ dependencies = [
 [[package]]
 name = "beonux-video-decoder"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=cb428a1#cb428a131f6ba4f1890e208f2515ea804bf8db28"
+source = "git+https://github.com/beonux/beonux-video?rev=f4ca9a2#f4ca9a2d046ac625a6c7a083dd51245540702a7c"
 dependencies = [
  "beonux-common",
  "beonux-video",
