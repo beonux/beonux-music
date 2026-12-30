@@ -71,7 +71,7 @@ impl Block {
             Self::Right => column >= COLUMNS / 2,
             Self::Top => row < ROWS / 3,
             Self::Bottom => row >= ROWS - ROWS / 3,
-            Self::Stripes => (column / 2).is_multiple_of(2),
+            Self::Stripes => column / 2 % 2 == 0,
             Self::Centre => is_inner(column, COLUMNS) && is_inner(row, ROWS),
         }
     }

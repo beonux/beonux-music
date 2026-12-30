@@ -24,3 +24,4 @@ All notable changes to this project will be documented in this file.
 - Add the small player: one press, or I, shrinks the window to the picture of the song, and one press brings back its size and its page.
 - Come back from the full screen in the old size, also when the small player led there. The space bar plays the song at once in a new window.
 - Let a press reach the first song of a list. The hidden notice lay over it.
+- Let Rust 1.85 build the library, the version of Debian Stable.
