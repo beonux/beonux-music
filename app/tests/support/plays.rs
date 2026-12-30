@@ -232,20 +232,24 @@ pub fn jump_before_another() {
     assert!(shown.contains("clock"), "a report of a fault says the time");
 }
 
-/// A decoder that ends too early takes nothing with it.
-pub fn dead() {
-    let mut stage = Stage::new("fakesink sync=true");
+/// Start a song and end its decoder at once. True when it had more to tell.
+fn dies(stage: &mut Stage) -> bool {
     stage.player.play(song("1.flac")).unwrap();
     for decoder in stage.player.decoders() {
         let mut kill = std::process::Command::new("kill");
-        assert!(kill
-            .arg("-9")
-            .arg(decoder.to_string())
-            .status()
-            .unwrap()
-            .success());
+        // One that is not there any more has told everything.
+        let _ = kill.arg("-9").arg(decoder.to_string()).status().unwrap();
     }
-    stage.until(Event::Broken(Trouble::Broken), || None);
+    let broken = Event::Broken(Trouble::Broken);
+    stage.until_one_of(&[broken, Event::Over], || None);
+    stage.events.borrow().last() == Some(&broken)
+}
+
+/// A decoder that ends too early takes nothing with it.
+pub fn dead() {
+    let mut stage = Stage::new("fakesink sync=true");
+    // The song lasts a second, so its decoder may be through before it is ended.
+    assert!((0..20).any(|_| dies(&mut stage)), "nobody told of it");
     stage.player.jump(SECOND / 4);
     stage.for_a_while(Duration::from_millis(50));
     stage.player.play(song("2.flac")).unwrap();
