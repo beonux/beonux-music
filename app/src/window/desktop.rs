@@ -115,8 +115,9 @@ impl Window {
 
 /// Write the cover of this song into a file. Nothing when it has none.
 fn draw(reader: PathBuf, song: &Path, file: &Path) -> Option<()> {
-    let read = Reader::new(reader).read(File::open(song).ok()?, SIDE);
-    let cover = read.ok().and_then(|(_, cover)| cover)?;
+    let song = File::open(song).ok();
+    let read = song.and_then(|song| Reader::new(reader).read(song, SIDE).ok());
+    let cover = read.and_then(|(_, cover)| cover)?;
     texture(cover).save_to_png(file).ok()
 }
 

@@ -201,8 +201,10 @@ impl Window {
 
 /// What this file says about itself. A file that nobody can read is told when it should play.
 fn read(path: &Path, reader: &Reader) -> Option<(Seen, Tags)> {
-    let about = fs::metadata(path).ok().filter(fs::Metadata::is_file)?;
-    let tags = reader.read(File::open(path).ok()?, 0);
+    let about = fs::metadata(path).ok().filter(fs::Metadata::is_file);
+    let song = about.and_then(|about| File::open(path).ok().zip(Some(about)));
+    let (song, about) = song?;
+    let tags = reader.read(song, 0);
     let seen = Seen {
         path: path.to_owned(),
         size: about.size(),

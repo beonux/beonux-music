@@ -221,9 +221,10 @@ impl Session {
     }
 
     fn open(&self, id: Id) -> io::Result<File> {
-        let song = File::open(&self.index.library.song(id).path)?;
+        let song = File::open(&self.index.library.song(id).path);
+        let song = song.and_then(|song| song.metadata().map(|about| (song, about.is_file())));
         // Reading a folder or a pipe has no end.
-        let is_file = song.metadata()?.is_file();
+        let (song, is_file) = song?;
         is_file
             .then_some(song)
             .ok_or(io::ErrorKind::InvalidInput.into())

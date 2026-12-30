@@ -147,7 +147,11 @@ impl Scene {
         let (song, reader) = (song.to_owned(), reader.clone());
         glib::spawn_future_local(async move {
             let path = song.clone();
-            let read = move || reader.read(File::open(path).ok()?, SIDE).ok()?.1;
+            let read = move || {
+                let song = File::open(path).ok();
+                let read = song.and_then(|song| reader.read(song, SIDE).ok());
+                read.and_then(|(_, cover)| cover)
+            };
             let cover = gio::spawn_blocking(read).await.ok().flatten();
             let picture = picture.upgrade().filter(|_| *own.borrow() == song);
             picture.inspect(|picture| picture.set_paintable(cover.map(texture).as_ref()));
