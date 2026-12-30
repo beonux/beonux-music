@@ -24,7 +24,7 @@ cargo test --locked -p "beonux-music-$part" --tests >"$reports/tests.log" 2>&1 |
 programs=(--object "$target/debug/${name[$part]}")
 while read -r program; do programs+=(--object "$program"); done \
   < <(sed -n 's/^ *Running .*(\(.*\))$/\1/p' "$reports/tests.log")
-"$tools/llvm-profdata" merge --sparse "$reports"/*.profraw -o "$reports/all.profdata"
+"$tools/llvm-profdata" merge --sparse --failure-mode=all "$reports"/*.profraw -o "$reports/all.profdata"
 common=("${programs[@]:1}" --instr-profile "$reports/all.profdata" --ignore-filename-regex '/tests/|/support\.rs|/rustc/|/\.cargo/')
 "$tools/llvm-cov" report "${common[@]}" "$PWD/$part/src"
 "$tools/llvm-cov" show "${common[@]}" --show-line-counts-or-regions=false "$PWD/$part/src" |
