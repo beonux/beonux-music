@@ -30,7 +30,7 @@ impl Window {
                 session.set_muted(!is_muted);
             }),
             Deed::Search => {
-                self.side().all.set_visible(true);
+                self.show_the_side(true);
                 self.side().search.grab_focus();
             }
             Deed::Full => self.toggle_full(),
@@ -65,7 +65,7 @@ impl Window {
         self.imp().places.replace(vec![place]);
         self.side().search.set_text("");
         if self.imp().room.get() == Room::Narrow {
-            self.side().all.set_visible(false);
+            self.show_the_side(false);
         }
         self.arrive();
     }
@@ -182,7 +182,6 @@ impl Window {
     pub(super) fn put_away(&self) {
         self.end_changing();
         self.parts().popup.leave();
-        self.parts().looks_list.leave();
         self.scene().canvas.set_drawing(false);
         drop(self.imp().hold.take());
         self.imp().sleeve.clear();

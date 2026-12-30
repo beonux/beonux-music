@@ -1,99 +1,149 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The menu on the right: the playlist on the page, and the order of the songs.
+//! What the menu of Audio Player holds: the playlist on the page, the order of the songs, and how
+//! they sound and look.
 
+use beonux_music::looks::{Kind, Palette};
+use beonux_music::Repeat;
 use beonux_texts::Language;
+use beonux_video::Set;
+use beonux_video_app::dress::choice;
+use beonux_video_app::menu::Menu;
 use gtk::accessible::Property;
 use gtk::prelude::*;
-use gtk::{Align, Orientation};
+use gtk::Orientation;
 
-/// The menu with its choices.
+use crate::listen::COVER;
+
+/// The lines of the menu.
 #[derive(Debug)]
-pub struct Menu {
-    /// Opens it.
-    pub opener: gtk::MenuButton,
-    /// The four below, while a playlist is on the page.
-    own: gtk::Box,
+pub struct Lines {
+    /// For the playlist on the page. They are there with one.
     pub change: gtk::Button,
     pub save: gtk::Button,
     pub delete: gtk::Button,
+    rule: gtk::Separator,
+    pub shuffle: gtk::ToggleButton,
+    /// Goes from one way of repeating to the next one.
+    pub repeat: gtk::Button,
+    again: gtk::Label,
+    /// Opens the page of the equalizer.
+    pub equalizer: gtk::Button,
+    /// Opens the page with the pictures for the Listen page.
+    pub looks: gtk::Button,
+    /// The cover, and then each look.
+    pub kinds: Vec<gtk::ToggleButton>,
+    /// The colours of the looks.
+    pub palettes: Vec<gtk::ToggleButton>,
+    /// Opens the page with the colours of the window, one for each set.
+    pub colours: gtk::Button,
+    pub sets: Vec<gtk::ToggleButton>,
     /// Opens the playlist of another player.
     pub open: gtk::Button,
-    pub equalizer: gtk::Button,
-    pub shuffle: gtk::ToggleButton,
-    /// Repeats all songs, and repeats this one.
-    pub repeats: [gtk::ToggleButton; 2],
 }
 
-/// Give this button a symbol and a name, and put it into the list.
-fn add<B: IsA<gtk::Button>>(list: &gtk::Box, button: B, symbol: &str, name: &str) -> B {
-    let row = gtk::Box::new(Orientation::Horizontal, 8);
-    row.append(&gtk::Image::from_icon_name(symbol));
-    row.append(&gtk::Label::new(Some(name)));
-    let plain: &gtk::Button = button.as_ref();
-    plain.set_child(Some(&row));
-    plain.update_property(&[Property::Label(name)]);
-    list.append(plain);
+/// The way of repeating in a word, and the one that comes after it.
+#[must_use]
+pub fn again(repeat: Repeat) -> (&'static str, Repeat) {
+    match repeat {
+        Repeat::Off => ("Off", Repeat::All),
+        Repeat::All => ("All songs", Repeat::One),
+        Repeat::One => ("This song", Repeat::Off),
+    }
+}
+
+/// A line of a page that is marked while it is chosen.
+fn mark(name: &str) -> gtk::ToggleButton {
+    let label = gtk::Label::builder().label(name).xalign(0.0).build();
+    let button = gtk::ToggleButton::builder().child(&label).build();
+    button.update_property(&[Property::Label(name)]);
     button
 }
 
-impl Menu {
-    /// With its words in this language.
-    pub fn new(language: &Language) -> Self {
-        let own = gtk::Box::new(Orientation::Vertical, 0);
-        let list = gtk::Box::new(Orientation::Vertical, 0);
-        list.append(&own);
-        let button =
-            |list, symbol, name| add(list, gtk::Button::new(), symbol, &language.say(name));
-        let choice =
-            |symbol, name| add(&list, gtk::ToggleButton::new(), symbol, &language.say(name));
-        let popover = gtk::Popover::builder()
-            .has_arrow(false)
-            .css_classes(["choices"])
-            .build();
-        let name = language.say("Menu");
-        let opener = gtk::MenuButton::builder()
-            .popover(&popover)
-            .icon_name("open-menu-symbolic")
-            .tooltip_text(&name)
-            .css_classes(["opener"])
-            .valign(Align::Center)
-            .build();
-        opener.update_property(&[Property::Label(&name)]);
-        let menu = Self {
-            opener,
-            change: button(&own, "document-edit-symbolic", "Change this playlist"),
-            save: button(&own, "document-save-symbolic", "Save as a file"),
-            delete: button(&own, "user-trash-symbolic", "Delete this playlist"),
-            open: button(&list, "document-open-symbolic", "Open a playlist file"),
-            equalizer: button(&list, "audio-equalizer-symbolic", "Equalizer"),
-            shuffle: choice("media-playlist-shuffle-symbolic", "Shuffle"),
-            repeats: [
-                choice("media-playlist-repeat-symbolic", "Repeat all"),
-                choice("media-playlist-repeat-song-symbolic", "Repeat this song"),
-            ],
-            own,
-        };
-        menu.own
-            .append(&gtk::Separator::new(Orientation::Horizontal));
-        menu.own.set_visible(false);
-        popover.set_child(Some(&list));
-        for button in [
-            &menu.change,
-            &menu.save,
-            &menu.delete,
-            &menu.open,
-            &menu.equalizer,
-        ] {
-            let popover = popover.downgrade();
-            button.connect_clicked(move |_| {
-                popover.upgrade().inspect(gtk::Popover::popdown);
-            });
-        }
-        menu
-    }
+fn page(lines: &[gtk::ToggleButton]) -> gtk::Box {
+    let page = gtk::Box::new(Orientation::Vertical, 0);
+    lines.iter().for_each(|line| page.append(line));
+    page
+}
 
+/// Fill the menu.
+pub(super) fn fill(menu: &Menu, language: &Language) -> Lines {
+    let line = |symbol, name| menu.add_line(symbol, &language.say(name), "");
+    let [change, save, delete] = [
+        ("document-edit-symbolic", "Change this playlist"),
+        ("document-save-symbolic", "Save as a file"),
+        ("user-trash-symbolic", "Delete this playlist"),
+    ]
+    .map(|(symbol, name)| line(symbol, name));
+    let rule = menu.add_rule();
+    let shuffle = language.say("Shuffle");
+    let shuffle = menu.add_switch("media-playlist-shuffle-symbolic", &shuffle);
+    let repeat = language.say("Repeat");
+    let (repeat, state) = menu.add_state("media-playlist-repeat-symbolic", &repeat);
+    menu.add_rule();
+    let equalizer = line("audio-equalizer-symbolic", "Equalizer");
+    let names = std::iter::once(COVER).chain(Kind::ALL.map(Kind::name));
+    let kinds: Vec<_> = names.map(|name| mark(&language.say(name))).collect();
+    let palettes = Palette::ALL.map(|palette| mark(&language.say(palette.name())));
+    let looks = page(&kinds);
+    let caption = crate::bar::line("caption");
+    caption.set_label(&language.say("Colours of the visualization"));
+    looks.append(&caption);
+    looks.append(&page(&palettes));
+    let name = language.say("Visualization");
+    let looks = menu.add_page("audio-x-generic-symbolic", &name, &looks);
+    let sets = Set::ALL.map(|set| choice(set, &language.say(set.name())));
+    let name = language.say("Colours");
+    let colours = menu.add_page("preferences-color-symbolic", &name, &page(&sets));
+    menu.add_rule();
+    let lines = Lines {
+        change,
+        save,
+        delete,
+        rule,
+        shuffle,
+        repeat,
+        again: state,
+        equalizer,
+        looks,
+        kinds,
+        palettes: palettes.into(),
+        colours,
+        sets: sets.into(),
+        open: line("document-open-symbolic", "Open a playlist file"),
+    };
+    lines.show_own(false);
+    lines
+}
+
+impl Lines {
     /// Whether the choices for a playlist are there.
     pub fn show_own(&self, is_shown: bool) {
-        self.own.set_visible(is_shown);
+        for line in [&self.change, &self.save, &self.delete] {
+            line.set_visible(is_shown);
+        }
+        self.rule.set_visible(is_shown);
+    }
+
+    /// The order of the songs, as it is now.
+    pub fn show_order(&self, is_shuffled: bool, repeat: Repeat, language: &Language) {
+        self.shuffle.set_active(is_shuffled);
+        self.again.set_label(&language.say(again(repeat).0));
+    }
+
+    /// Mark what the Listen page shows.
+    pub fn show_looks(&self, look: Option<Kind>, palette: Palette) {
+        let kinds = std::iter::once(None).chain(Kind::ALL.map(Some));
+        for (button, kind) in self.kinds.iter().zip(kinds) {
+            button.set_active(kind == look);
+        }
+        for (button, one) in self.palettes.iter().zip(Palette::ALL) {
+            button.set_active(one == palette);
+        }
+    }
+
+    /// The way of repeating, as it is read here.
+    #[must_use]
+    pub fn repeats(&self) -> String {
+        self.again.label().into()
     }
 }

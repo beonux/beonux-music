@@ -217,6 +217,15 @@ pub fn shoot(window: &Window, name: &str) {
     });
 }
 
+/// The same for what this button has opened.
+pub fn shoot_list(opener: &gtk::MenuButton, name: &str) {
+    let list = opener.popover().expect("it opens something");
+    until("the list", || list.is_mapped() && list.width() > 0);
+    for_a_while(Duration::from_millis(300));
+    let folder = std::env::var_os("SHOTS");
+    folder.inspect(|folder| draw(&list, &Path::new(folder).join(format!("{name}.png"))));
+}
+
 fn draw(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Native>), file: &Path) {
     let paintable = gtk::WidgetPaintable::new(Some(widget));
     let draw = || {

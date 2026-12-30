@@ -105,6 +105,16 @@ A playlist begins with the + of a song, of a page or of the sidebar, and with a 
 
 In a window narrower than 987 pixels the bar has two rows and an album a smaller cover. A new window is 770 wide on a screen of 1280, so this is the usual look there. Below 720 pixels the sidebar goes behind a button, and the volume is that of the computer. Only the covers near the part that is seen are drawn, four at a time: one screen above it to one below. The index is written on a thread of its own, only after something new was read and when the window closes. The window goes from the screen first.
 
+### The frame
+
+Both players have the same one. The bare symbol of Beonux stands at the top left, 44 pixels to press, and opens the menu. The corner at the right has the full screen. Nothing stands in the middle of the top edge, as the buttons of the window are there on Beonux. The symbol is a single button that moves: into the row of the search, into the top row when the sidebar is hidden, and over the picture of the Listen page.
+
+The Listen page is cut by the golden ratio. In a new window of 1165 by 720 the larger part is a square, so a cover fills it from edge to edge. A higher window has the picture on top. The controls need 300 pixels, and they get them before the picture does. The picture is the cover until a person chooses a look, and a cover is darker at its top, so the white buttons are readable on any of them. On the full screen a look has everything, and the controls go after three seconds. A cover keeps its controls beside it there, as there is nothing in it to follow.
+
+The songs that follow are the next 21 of the queue. The list is made again only when it has changed, and only while the page is seen.
+
+A set of colours changes the colours and nothing else. The one from the cover takes the hue that fills most of it, and the lightness of each part is fixed, so every text keeps its contrast. Players that can be dressed up with files of others were looked at and left out: their files bring sizes that no finger can press, and pictures that belong to somebody.
+
 ### The looks
 
 The sound that the window plays also goes to an ear, which keeps the last moments and takes the present one apart 60 times a second: 64 fine bands and 19 wide ones, the wave, the beat and how loud each side is. All of it is relative to how loud the song has just been, and what is 34 decibels softer is nothing. A look follows what the ear heard and says what there is to draw as a list of plates, areas, lines and lights. It knows no window and no theme, so the tests can measure it, and GTK paints the list.

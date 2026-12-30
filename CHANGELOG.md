@@ -17,4 +17,7 @@ All notable changes to this project will be documented in this file.
 - Add the playlists to the library: add, take out and move songs, read and write `.m3u` and `.m3u8` files.
 - Add the page of the song that plays, with ten looks that follow the music, three themes of colours and the full screen.
 - Add the playlists to the window: make, name, fill, change and delete them, take a change back, and open and save files.
+- Open the menu with the Beonux symbol at the top left, or F10. It holds the order of the songs, the equalizer, the looks and the colours of the window.
+- Turn the page of the song into one to listen: the cover from edge to edge, the controls, and the songs that follow.
+- Add five sets of colours for the window. One takes them from the cover that plays.
 - Add an equalizer: ten sliders, four ready settings, and the line that the sound follows. Loud tones lower the whole song, so nothing is torn.

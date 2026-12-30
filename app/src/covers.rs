@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The pictures of albums. The locked reader draws them, and the last ones are kept.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::VecDeque;
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -43,6 +43,12 @@ impl Covers {
             waiting: RefCell::default(),
             count: Cell::new(0),
         }
+    }
+
+    /// What draws them.
+    #[must_use]
+    pub fn reader(&self) -> &Reader {
+        &self.reader
     }
 
     /// The cover in this song, when it was drawn already. The inner one is empty when the song
@@ -88,7 +94,7 @@ impl Covers {
         });
         let cover = read.await.ok().flatten().map(texture);
         let is_same = *art.song.borrow() == song;
-        (is_same && art.is_wanted()).then(|| art.fill(cover.as_ref()));
+        (is_same && art.is_wanted()).then(|| art.take(cover.as_ref()));
         let mut kept = self.kept.borrow_mut();
         kept.truncate(KEPT - 1);
         kept.push_front(Known { song, side, cover });
@@ -103,8 +109,17 @@ pub fn texture(cover: Cover) -> gdk::Texture {
     gdk::MemoryTexture::new(size[0], size[1], format, &bytes, 4 * cover.width as usize).upcast()
 }
 
+/// Red, green and blue of each point.
+pub fn points(cover: &gdk::Texture) -> Vec<[u8; 3]> {
+    let (width, height) = (cover.width() as usize, cover.height() as usize);
+    let mut bytes = vec![0; 4 * width * height];
+    cover.download(&mut bytes, 4 * width);
+    let (points, _) = bytes.as_chunks();
+    points.iter().map(|&[b, g, r, _]| [r, g, b]).collect()
+}
+
 /// A place for a cover, with a note in it when there is none.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Art {
     /// The widget.
     pub all: gtk::Image,
@@ -114,7 +129,18 @@ pub struct Art {
     song: Rc<RefCell<PathBuf>>,
     /// The cover was asked for, or is here.
     is_asked: Rc<Cell<bool>>,
+    /// Hears of each cover, once it is known.
+    heard: Rc<OnceCell<Hearer>>,
 }
+
+impl std::fmt::Debug for Art {
+    fn fmt(&self, text: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(text, "Art of {}", self.song.borrow().display())
+    }
+}
+
+/// Hears of a cover, or that a song has none.
+type Hearer = Box<dyn Fn(Option<&gdk::Texture>)>;
 
 impl Art {
     /// A square with this side.
@@ -134,6 +160,7 @@ impl Art {
             most: side,
             song: Rc::default(),
             is_asked: Rc::default(),
+            heard: Rc::default(),
         };
         art.fill(None);
         art
@@ -158,6 +185,17 @@ impl Art {
         }
     }
 
+    /// The cover is known now, or that there is none.
+    fn take(&self, cover: Option<&gdk::Texture>) {
+        self.fill(cover);
+        self.heard.get().inspect(|heard| heard(cover));
+    }
+
+    /// Call this with each cover, once it is known.
+    pub fn listen(&self, heard: impl Fn(Option<&gdk::Texture>) + 'static) {
+        self.heard.set(Box::new(heard)).unwrap_or_default();
+    }
+
     /// The cover is that of this song. It is drawn when [`Art::look`] asks for it.
     pub fn set(&self, song: &Path) {
         if self.song.replace(song.to_owned()) != song {
@@ -172,9 +210,12 @@ impl Art {
             return;
         }
         let known = is_near.then(|| covers.known(&self.song.borrow(), self.points()));
-        let known = known.flatten();
-        self.fill(known.clone().flatten().as_ref());
-        (is_near && known.is_none()).then(|| covers.ask(self.clone()));
+        if let Some(known) = known.flatten() {
+            self.take(known.as_ref());
+        } else {
+            self.fill(None);
+            is_near.then(|| covers.ask(self.clone()));
+        }
     }
 
     /// Show the cover of this song, in a place that everybody sees.

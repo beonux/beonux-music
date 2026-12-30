@@ -11,7 +11,7 @@ use gtk::gdk::{EventSequence, Key, ModifierType};
 use gtk::prelude::*;
 use gtk::{gio, glib, graphene};
 
-use super::person::{choose, is_playing, listeners, named, now, titles, ENGLISH};
+use super::person::{choose, is_playing, listeners, now, titles, ENGLISH};
 use super::stage::{until, Home};
 
 /// The name of a playlist and its songs, as they are written down.
@@ -146,7 +146,7 @@ pub fn changes() {
     page.head.name.emit_activate();
     assert!(!window.is_changing());
     assert_eq!(titles(&window)[0], "Evening");
-    named(&window, "Change this playlist").emit_clicked();
+    window.lines().change.emit_clicked();
     page.head.name.set_text("Sea");
     window.go(Place::Albums);
     window.go(Place::Playlist(0));
@@ -228,11 +228,12 @@ pub fn asks_for_files() {
     let window = home.open(ENGLISH);
     made(&window, "Sea/Land");
     let file = home.music.join("Sea-Land.m3u8");
+    let lines = window.lines();
     for (button, title) in [
-        ("Save as a file", "Save as a file"),
-        ("Open a playlist file", "Open a playlist file"),
+        (&lines.save, "Save as a file"),
+        (&lines.open, "Open a playlist file"),
     ] {
-        named(&window, button).emit_clicked();
+        button.emit_clicked();
         until("a dialog", || dialog(&window).is_some());
         let shown = dialog(&window).unwrap();
         assert_eq!(shown.title().as_deref(), Some(title));

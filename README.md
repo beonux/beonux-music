@@ -144,6 +144,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Window | Light and dark, English and French, wide and narrow | Tested with real songs |
 | Window | The media keys and the lock screen reach the music (MPRIS), with the cover | Seen in a test machine |
 | Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
+| Listen | The cover from edge to edge, the controls, and up to 21 songs that follow | Tested with real songs |
+| Colours | Five sets for the window, one of them from the cover that plays | Tested with real songs |
 | Looks | Ten looks that follow the music: Wordmark, LED Spectrum, Spectrum Bounce, Waveform, Radial, Embers, Aurora, Body, Stereo and Wall | Tested with a song made for it |
 | Looks | Three themes, each for light and dark: Beonux, Vivid and Colour-blind safe | Contrast tested |
 | Equalizer | Ten sliders, the line that the sound follows through them, and four ready settings, by mouse, touch and keyboard | Measured with single tones |
@@ -200,9 +202,17 @@ The window opens a music file only to hand it to the reader. That process can re
 
 The window opens with the songs it remembers and looks for new ones meanwhile. Covers are drawn near the part that is seen, four at a time, and give their memory back when they are far away. What must be remembered is written beside the window, so a slow disk does not hold it up.
 
+### A page to listen
+
+Press the cover in the bar. The cover goes from edge to edge, and beside it stand the song, its controls and the songs that follow. Press one of those to go there. In a window that is higher than wide the cover lies on top.
+
+### Everything else behind one symbol
+
+The Beonux symbol at the top left opens the menu, and so does F10. It holds the order of the songs, the equalizer, the looks and the colours of the window: those of Beonux, those of the cover that plays, Amber, Paper and Meadow. The places of the buttons never change with the colours.
+
 ### Looks that follow the music
 
-Press the cover in the bar, and the song has the whole page. Ten looks follow its pitches, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
+Choose one of ten looks in the menu, and it takes the place of the cover. The looks follow the pitches of the song, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
 
 Each of the three themes has a ground, a quiet colour, a main colour and an accent, and they mean the same in every look. The third theme uses the colours of Okabe and Ito, which people with any kind of colour vision can tell apart. Wall changes at most three times in a second, because large flashes can harm a person. When the computer is set to less motion, the looks leave the beat out.
 
