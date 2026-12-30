@@ -29,14 +29,20 @@ impl Window {
                 let (_, is_muted) = session.player().volume();
                 session.set_muted(!is_muted);
             }),
+            Deed::Small => self.set_small(!self.is_small()),
             Deed::Search => {
+                self.set_small(false);
                 if self.place() == Place::Now {
                     self.go_back();
                 }
                 self.show_the_side(true);
                 self.side().search.grab_focus();
             }
-            Deed::Full => self.toggle_full(),
+            Deed::Full => {
+                self.set_small(false);
+                self.toggle_full();
+            }
+            Deed::Back if self.is_small() => self.set_small(false),
             Deed::Back if self.is_full() => self.set_fullscreened(false),
             Deed::Back if self.is_changing() => self.end_changing(),
             Deed::Back => self.go_back(),
@@ -57,6 +63,8 @@ impl Window {
 
     /// Open a page. The way back leads to the present one.
     pub fn go(&self, place: Place) {
+        // The small player has room for nothing but its song.
+        self.set_small(self.is_small() && place == Place::Now);
         self.end_changing();
         self.imp().places.borrow_mut().push(place);
         self.arrive();

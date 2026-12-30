@@ -7,6 +7,7 @@ use std::time::Duration;
 use beonux_music::Song;
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::Place;
+use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -23,6 +24,9 @@ pub fn forgets() {
     }
     let window = home.open(ENGLISH);
     assert_eq!(titles(&window).len(), 3, "the songs are read again");
+    // The index is written on a thread of its own.
+    let is_busy = || window.ask(Session::is_busy) == Some(true);
+    until("it is written", || !is_busy());
     std::fs::remove_dir_all(&home.memory).unwrap();
     std::fs::write(&home.memory, "").unwrap();
     home.put("new.wav", 300, ["New", "Ida", "Winter"]);

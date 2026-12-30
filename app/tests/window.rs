@@ -23,13 +23,15 @@ mod plays;
 mod program;
 #[path = "support/sliders.rs"]
 mod sliders;
+#[path = "support/small.rs"]
+mod small;
 #[path = "support/stage.rs"]
 mod stage;
 #[path = "support/trouble.rs"]
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 64] = [
+const TRIES: [(&str, fn()); 67] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -78,6 +80,9 @@ const TRIES: [(&str, fn()); 64] = [
     ("other players share their playlists", lists::hands_on),
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
+    ("the window shrinks to its song", small::shrinks),
+    ("the small player goes back to its page", small::goes_back),
+    ("other pages end the small player", small::ends),
     ("another song begins at its start", found::another_start),
     ("an open list has the keys", found::open_list),
     ("a key brings the controls back", found::unseen_controls),

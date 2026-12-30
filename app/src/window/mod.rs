@@ -13,6 +13,7 @@ use beonux_video_app::dress::Offer;
 use beonux_video_app::menu::Menu;
 use beonux_video_app::message::Message;
 use beonux_video_app::remote::Hold;
+use beonux_video_app::small::{opener, Small};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib, Align, Orientation};
@@ -37,6 +38,7 @@ mod notice;
 mod now;
 mod popup;
 mod show;
+mod small;
 
 use desktop::Sleeve;
 use menu::{fill, Lines};
@@ -92,6 +94,10 @@ struct Parts {
     /// The page of the equalizer.
     sliders: Sliders,
     full: gtk::Button,
+    /// Leads to the small player, and back.
+    shrink: gtk::Button,
+    /// The controls of the small player.
+    small: Small,
     /// The two ends of the top edge above a page.
     start: gtk::Box,
     end: gtk::Box,
@@ -203,6 +209,8 @@ impl Window {
         let menu = Menu::new(&language.say("Menu"));
         let parts = Parts {
             full: button::round("view-fullscreen-symbolic", &language.say("Full screen")),
+            shrink: opener(&language),
+            small: small::controls(&language),
             listen: Listen::new(setup.memory.clone(), &language),
             sliders: Sliders::new(setup.memory.clone(), &language),
             start: row(),
@@ -403,6 +411,7 @@ fn arrange(parts: &Parts) {
     all.set_child(Some(&parts.base));
     all.add_overlay(&parts.listen.all);
     all.set_measure_overlay(&parts.listen.all, true);
+    all.add_overlay(&parts.small.all);
     all.add_overlay(&parts.listen.top);
     all.add_overlay(&parts.notice.all);
     parts.listen.set_visible(false);

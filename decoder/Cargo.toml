@@ -10,11 +10,11 @@ repository = "https://github.com/beonux/beonux-music"
 publish = false
 
 [dependencies]
-beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "0ccce98" }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
 
 [dev-dependencies]
 beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
-beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "0ccce98" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
 
 [lints.rust]
 unsafe_code = "forbid"

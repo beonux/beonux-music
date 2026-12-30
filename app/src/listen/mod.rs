@@ -36,6 +36,15 @@ pub struct Listen {
     pub right: gtk::Box,
 }
 
+/// Give the widget this class, or take it away.
+fn mark(widget: &impl IsA<gtk::Widget>, class: &str, is_so: bool) {
+    if is_so {
+        widget.add_css_class(class);
+    } else {
+        widget.remove_css_class(class);
+    }
+}
+
 /// A row for the top edge.
 pub fn row() -> gtk::Box {
     gtk::Box::new(Orientation::Horizontal, SPACE)
@@ -59,8 +68,10 @@ impl Listen {
             .child(&edge)
             .valign(Align::Start)
             .build();
+        // The small player is only the picture, so that is where a person takes hold of it.
+        let picture = gtk::WindowHandle::builder().child(&scene.all).build();
         Self {
-            all: Cut::new(&scene.all, &hands.all),
+            all: Cut::new(&picture, &hands.all),
             scene,
             hands,
             top,
@@ -75,22 +86,23 @@ impl Listen {
         self.top.set_visible(is_visible);
     }
 
+    /// Let what makes the picture darker go with the controls, or come with them.
+    pub fn show_shade(&self, is_shown: bool) {
+        self.scene
+            .shade
+            .set_opacity(if is_shown { 1.0 } else { 0.0 });
+    }
+
     /// What stands over a cover is white, and the cover is darker there. In a high window that
-    /// is the whole top edge.
-    pub fn stand_over(&self, is_high: bool) {
+    /// is the whole top edge, and in the small player too. A look there gets the colour of the
+    /// window behind the top edge, as it moves below the buttons.
+    pub fn stand_over(&self, is_high: bool, is_small: bool) {
         let has_cover = self.scene.has_cover();
+        self.scene.shade.set_visible(has_cover || is_small);
+        mark(&self.scene.shade, "plain", !has_cover);
         // Below the picture the hands need no room for the top edge.
-        if is_high {
-            self.hands.all.add_css_class("low");
-        } else {
-            self.hands.all.remove_css_class("low");
-        }
-        for (part, is_over) in [(&self.left, has_cover), (&self.right, has_cover && is_high)] {
-            if is_over {
-                part.add_css_class("over");
-            } else {
-                part.remove_css_class("over");
-            }
-        }
+        mark(&self.hands.all, "low", is_high);
+        mark(&self.left, "over", has_cover);
+        mark(&self.right, "over", has_cover && (is_high || is_small));
     }
 }
