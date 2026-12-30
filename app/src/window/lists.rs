@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use beonux_music::Id;
-use gtk::gio;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
+use gtk::{gio, glib};
 
 use super::popup::{Front, Line};
 use super::Window;
@@ -312,8 +312,13 @@ impl Window {
         let Some(at) = self.list() else { return };
         let folder = path.parent().unwrap_or(Path::new("/"));
         let text = self.ask(|session| session.written_playlist(at, folder));
-        let text = text.flatten().unwrap_or_default();
-        if let Err(error) = fs::write(path, text) {
+        let gone = glib::Error::new(gio::IOErrorEnum::NotFound, "the playlist is gone");
+        let saved = text.flatten().ok_or(gone).and_then(|text| {
+            // A new file takes the place of the old one when it is whole.
+            let (file, none) = (gio::File::for_path(path), gio::FileCreateFlags::NONE);
+            file.replace_contents(text.as_bytes(), None, false, none, gio::Cancellable::NONE)
+        });
+        if let Err(error) = saved {
             eprintln!("beonux-music: {}: {error}", path.display());
             self.warn("The playlist could not be saved.");
         }
