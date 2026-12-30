@@ -5,7 +5,7 @@ beonux-music is Audio Player, one of the three media apps of Beonux 0.0.1. What 
 - **Versioning:** Starts at `0.0.1` and increments by `0.0.1`.
 - **Branching:** Work on `feat/v<next-version>`; `main` stays empty until PR merge.
 - **Design:** `docs/DESIGN.md` says what must hold. Change it before the code when they differ.
-- **Verification:** Run `make test`, `make coverage`, `make bench` and `make lean`, and name what you did not run.
+- **Verification:** Run `make test`, `make window`, `make coverage`, `make bench` and `make lean`, and name what you did not run.
 - **Music files:** The app never writes one. Tests use only files made for this repository.
-- **Dependencies:** The library uses beonux-common only. The reader and the decoder use GStreamer. A new one needs the owner's yes by name. Approved for the app: `gtk4`, `gstreamer`, `gstreamer-play`, `gstreamer-app`. Refused: `rusqlite`.
+- **Dependencies:** The library uses beonux-common only. The reader and the decoder use GStreamer, and the window GTK and GStreamer. A new one needs the owner's yes by name. Approved for the app: `gtk4`, `gstreamer`, `gstreamer-play`, `gstreamer-app`. Refused: `rusqlite`.
 - **Proofs:** `sorry`, `admit`, `axiom` and `native_decide` stay out. Say "proved" only for what a theorem in `proofs/` states.

@@ -1,0 +1,37 @@
+[package]
+name = "beonux-music-app"
+version = "0.0.1"
+edition = "2021"
+# As gtk4 and the crates of GStreamer ask for it.
+rust-version = "1.92"
+description = "The window of Audio Player"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/beonux/beonux-music"
+publish = false
+
+[[bin]]
+name = "beonux-music"
+path = "src/main.rs"
+
+[dependencies]
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "0709dad" }
+beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "0709dad" }
+beonux-music = { path = ".." }
+beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "0709dad" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "0fa1f6a" }
+beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "0fa1f6a" }
+gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
+gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
+gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_20"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[[test]]
+name = "window"
+harness = false
+
+[[bench]]
+name = "waiting"
+harness = false

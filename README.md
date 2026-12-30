@@ -59,7 +59,7 @@
 
 ## Install
 
-There is nothing to install yet. The songs, the search, the queue, the file that keeps them, the reader of tags and the decoder work and have no window. [The design](docs/DESIGN.md) says what follows.
+There is no package yet. The window plays your music when you build it yourself. [The design](docs/DESIGN.md) says what follows.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
@@ -71,17 +71,24 @@ cargo build --release
 
 ## Requirements
 
-Rust 1.89 or later, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux, Rust 1.92 and GStreamer 1.24 or later.
+Rust 1.89 or later, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux, Rust 1.92, and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
 
 ---
 
 ## Quick Start
 
 ```sh
+cargo build --release --workspace --bins
+target/release/beonux-music
+```
+
+A window opens and shows the music in your Music folder. It only reads it. Name a song behind the command to hear that one.
+
+```sh
 cargo run --example play
 ```
 
-The example makes an album of four songs, finds it by three letters and shuffles it. It prints the titles and plays no sound.
+This example makes an album of four songs, finds it by three letters and shuffles it. It prints the titles and plays no sound.
 
 ---
 
@@ -132,8 +139,10 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Tags | Title, artist, album, number, year, length and cover of MP3, FLAC, Ogg, Opus, AAC, ALAC, WAV and AIFF | Tested with songs made for it |
 | Index | Songs, playlists and the queue in one file, whole also after a power cut | Tested without a window |
 | Playlists | Make and change them, `.m3u8` files | Not built yet |
-| Playing | Sound of MP3, FLAC, Ogg, Opus, AAC and ALAC, without a gap between the songs of an album | Tested in a locked process, nothing is heard yet |
-| Window | The app itself | Not built yet |
+| Playing | Sound of MP3, FLAC, Ogg, Opus, AAC and ALAC, without a gap between the songs of an album | Tested up to the sound server |
+| Window | Albums, artists, songs and search, with the bar that plays them, by mouse, touch and keyboard | Tested with real songs |
+| Window | Light and dark, English and French, wide and narrow | Tested with real songs |
+| Window | Playlists, the media keys and the lock screen | Not built yet |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
 
@@ -143,7 +152,7 @@ It will not play Windows Media files (`.wma`), bought songs with copy protection
 
 | Project | Start here for | What you get | What you need |
 | :--- | :---: | :---: | :---: |
-| beonux-music | Reading how it is built | A library for songs and a queue | Rust |
+| beonux-music | Trying an early player | A window for your albums, built by yourself | Rust, GTK 4.20 |
 | Amberol | Playing a few songs today | A small player | GNOME parts |
 | Rhythmbox | Music, radio and podcasts today | A complete player | GNOME parts |
 
@@ -158,6 +167,8 @@ See [the comparison](docs/COMPARISON.md) for more projects.
 | Search 10,000 songs, for each letter | 4 ms | Ryzen AI 9 HX 370, 29 December 2026 |
 | Read the index of 10,000 songs | 32 ms | Ryzen AI 9 HX 370, 29 December 2026 |
 | Read the tags of 1,000 songs, 4 together | 4.4 s | Ryzen AI 9 HX 370, 29 December 2026 |
+| Open the window with 10,000 songs | 0.2 s | The same, 30 December 2026 |
+| Memory of that window, after every album was seen | 104 MB | The same |
 
 See [every step](docs/BENCHMARKS.md).
 
@@ -180,6 +191,10 @@ Shuffle plays each song once before one comes again, and the present song goes o
 ### Never changes your music
 
 The window opens a music file only to hand it to the reader. That process can reach nothing else: no other file, no network and no other program. Each song has one of its own, so a damaged song takes no other along.
+
+### Waits for nothing
+
+The window opens with the songs it remembers and looks for new ones meanwhile. Covers are drawn near the part that is seen, four at a time, and give their memory back when they are far away. What must be remembered is written beside the window, so a slow disk does not hold it up.
 
 ### Remembers through a power cut
 
@@ -217,7 +232,7 @@ fn first_album(library: &Library, typed: &str) -> Option<Queue> {
 
 ## When not to use beonux-music
 
-Do not use it to listen to music yet: it has no window and makes no sound.
+Do not use it as your only player yet: it has no playlists, does not hear the media keys, and has run on one computer only.
 
 ---
 
@@ -225,6 +240,7 @@ Do not use it to listen to music yet: it has no window and makes no sound.
 
 ```sh
 make test
+make window
 make coverage
 ```
 

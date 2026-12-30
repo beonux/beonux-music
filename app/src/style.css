@@ -1,0 +1,59 @@
+/* Sizes are golden steps: 1 2 3 5 8 13 21 34 55 89 144 233 for space. */
+.side { min-width: 233px; padding: 13px 8px; background: var(--bx-card); border-right: 1px solid var(--bx-rim); }
+/* Not `.top`: GTK calls the edge of a page that is scrolled so. */
+.upper { min-height: 55px; padding: 0 13px; border-bottom: 1px solid var(--bx-rim); }
+.upper .heading { padding: 0 8px; }
+
+/* The search and the ways below it: 34 to see, 44 to touch. */
+.find { min-height: 34px; margin: 0 0 8px; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: var(--bx-raised); background-clip: padding-box; color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
+.find:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
+.find placeholder { color: var(--bx-quiet); opacity: 1; }
+button.way { min-height: 34px; margin: 0; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: none; background-clip: padding-box; box-shadow: none; color: var(--bx-text); font-weight: 400; }
+button.way:hover { background-color: var(--bx-raised); }
+button.way:checked { background-color: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
+button.way:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -5px; }
+
+listview, gridview { background: none; color: var(--bx-text); }
+/* The last rows can be scrolled out from under the bar. */
+listview { padding: 13px 21px 89px; }
+gridview { padding: 21px 21px 89px; }
+/* There the bar has two rows. */
+.narrow listview, .narrow gridview { padding-bottom: 144px; }
+listview > row { padding: 0; border-radius: 13px; background: none; outline: none; }
+.plate { min-height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 8px; }
+row:hover > box > .plate { background: var(--bx-raised); }
+row:focus-visible > box > .plate { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+.plate.now, row:hover > box > .plate.now { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
+.plate .name { font-weight: inherit; }
+.plate.section, row:hover > box > .plate.section { background: none; }
+.plate.section .name { font-weight: 600; font-size: 18px; }
+/* The word of a heading begins where the rows below begin. */
+.plate.section > box { min-width: 0; }
+
+gridview > child { padding: 8px; border-radius: 13px; background: none; outline: none; }
+gridview > child:hover { background: var(--bx-raised); }
+gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+
+.art { border-radius: 8px; background: var(--bx-card); color: var(--bx-quiet); }
+.bar .art, .plate .art { border-radius: 5px; }
+.head { padding: 13px 13px 34px; }
+.display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
+.owner { font-size: 21px; }
+button.spoken { padding: 5px 21px 5px 13px; }
+.clock { font-feature-settings: "tnum"; }
+
+.floating.bar { margin: 13px 21px; padding: 5px 13px; border-radius: 34px; }
+/* Rows that lie below the bar fade into the page, so that no half line looks out under it. */
+.ground { background: linear-gradient(to bottom, transparent, var(--bx-page) 55%); }
+button.round.accent { background: var(--bx-accent); color: var(--bx-ink); }
+button.round.accent:hover, button.round.accent:active { background: var(--bx-accent); box-shadow: inset 0 0 0 2px var(--bx-ink); }
+.floating.notice { margin: 13px 21px; padding: 5px 8px 5px 21px; }
+
+menubutton.opener > button { min-width: 34px; min-height: 34px; padding: 5px; border: none; border-radius: 50%; box-shadow: none; background: none; color: var(--bx-text); -gtk-icon-size: 21px; }
+menubutton.opener > button:hover, menubutton.opener > button:checked { background: var(--bx-raised); }
+menubutton.opener > button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
+popover.choices > contents { padding: 5px; border: 1px solid var(--bx-edge); border-radius: 13px; background: var(--bx-card); color: var(--bx-text); box-shadow: 0 8px 21px rgba(4,4,12,.3); }
+popover.choices button { min-width: 144px; min-height: 34px; padding: 5px 13px; border: none; border-radius: 8px; box-shadow: none; background: none; color: var(--bx-text); font-weight: 400; }
+popover.choices button:hover { background: var(--bx-raised); }
+popover.choices button:checked { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
+popover.choices button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 1px; }

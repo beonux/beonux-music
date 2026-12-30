@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Audio Player
+Name[fr]=Lecteur audio
+Comment=Play the music on this computer
+Comment[fr]=Écouter la musique de cet ordinateur
+Exec=beonux-music %F
+Icon=org.beonux.Music
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Audio;Player;GTK;
+MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/aac;audio/mp4;audio/x-m4a;audio/wav;audio/x-wav;audio/vnd.wave;audio/aiff;audio/x-aiff;

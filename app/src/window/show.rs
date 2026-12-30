@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What the window shows of the songs.
+
+use beonux_music::{Repeat, Song};
+use beonux_video::film::Time;
+use beonux_video_app::texts::Said as Message;
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
+
+use super::Window;
+use crate::bar::State;
+use crate::page::{Entry, Maker, Place};
+use crate::session::{Said, Session};
+use crate::texts;
+
+impl Window {
+    /// The page that is open.
+    pub fn place(&self) -> Place {
+        let places = self.imp().places.borrow();
+        places.last().cloned().unwrap_or(Place::Albums)
+    }
+
+    /// Show the page as the library is now.
+    pub(super) fn refresh(&self) {
+        let place = self.place();
+        let parts = self.parts();
+        let entries = self.ask(|session| {
+            let library = session.library();
+            let language = &parts.language;
+            Maker { library, language }.page(&place)
+        });
+        let entries = entries.unwrap_or_default();
+        parts
+            .message
+            .say(self.said(&place, &entries), &parts.language);
+        parts
+            .message
+            .open
+            .set_visible(!matches!(place, Place::Search(_)));
+        parts.page.all.set_visible(!entries.is_empty());
+        self.show_top(&place, &entries);
+        let is_tiled = matches!(place, Place::Recent | Place::Albums);
+        parts.page.show(entries, is_tiled);
+    }
+
+    /// What stands in the place of an empty page.
+    fn said(&self, place: &Place, entries: &[Entry]) -> Option<Message> {
+        if !entries.is_empty() {
+            return None;
+        }
+        let is_looking = self.ask(Session::is_looking).unwrap_or(false);
+        Some(match place {
+            _ if is_looking => texts::LOOKING,
+            Place::Search(_) => texts::NOTHING,
+            _ => texts::EMPTY,
+        })
+    }
+
+    fn show_top(&self, place: &Place, entries: &[Entry]) {
+        let parts = self.parts();
+        let name = match (place, entries.first()) {
+            (Place::Recent, _) => "Recently added",
+            (Place::Albums, _) => "Albums",
+            (Place::Artists, _) => "Artists",
+            (Place::Songs, _) => "Songs",
+            (Place::Search(_), _) => "Search",
+            // The large title says it below.
+            (Place::Album(_) | Place::Artist(_), _) => "",
+        };
+        parts.title.set_label(&parts.language.say(name));
+        parts.back.set_visible(self.imp().places.borrow().len() > 1);
+        parts.side.mark(place);
+    }
+
+    /// Show the song in the bar, and mark it on the page.
+    pub(super) fn show_song(&self) {
+        let parts = self.parts();
+        let bar = &parts.bar;
+        let now = self.ask(|session| {
+            bar.show(state(session));
+            let player = session.player();
+            let song = session.now().map(|(id, song)| (id, song.clone()));
+            (song, player.is_playing())
+        });
+        let (song, is_playing) = now.unwrap_or_default();
+        bar.all.set_visible(song.is_some());
+        parts
+            .page
+            .mark(song.as_ref().map(|(id, _)| *id), is_playing);
+        if let Some((_, song)) = &song {
+            self.show_names(song);
+        }
+        self.show_order();
+        self.show_notice();
+    }
+
+    fn show_names(&self, song: &Song) {
+        let parts = self.parts();
+        let artist = song.tags.artist.as_deref().or(song.owner());
+        parts.bar.title.set_label(&song.name());
+        parts.bar.artist.set_label(artist.unwrap_or_default());
+        parts.bar.artist.set_visible(artist.is_some());
+        parts.bar.art.show(&song.path, &parts.covers);
+    }
+
+    fn show_order(&self) {
+        let menu = &self.parts().menu;
+        let order = self.ask(|session| (session.queue().is_shuffled(), session.queue().repeat()));
+        let (is_shuffled, repeat) = order.unwrap_or_default();
+        menu.shuffle.set_active(is_shuffled);
+        for (button, wanted) in menu.repeats.iter().zip([Repeat::All, Repeat::One]) {
+            button.set_active(repeat == wanted);
+        }
+    }
+
+    /// Say what went wrong. It stays until a person closes it, or until the next one.
+    fn show_notice(&self) {
+        let said = self
+            .imp()
+            .session
+            .borrow_mut()
+            .as_mut()
+            .and_then(Session::take_said);
+        let Some(said) = said else { return };
+        let parts = self.parts();
+        let song = match said {
+            Said::Broken(id, _) | Said::Closed(id) => {
+                self.ask(|session| session.library().song(id).name())
+            }
+            Said::Deaf | Said::Unsaved => None,
+        };
+        let more = parts.language.say(words(said));
+        let text = song.map_or(more.clone(), |song| format!("{song}: {more}"));
+        parts.notice.text.set_label(&text);
+        parts.notice.all.set_reveal_child(true);
+    }
+
+    /// The sidebar makes room in a narrow window.
+    pub(super) fn make_room(&self) {
+        let (parts, is_narrow) = (self.parts(), self.imp().is_narrow.get());
+        if is_narrow {
+            self.add_css_class("narrow");
+        } else {
+            self.remove_css_class("narrow");
+        }
+        parts.side.all.set_visible(!is_narrow);
+        parts.sidebar.set_visible(is_narrow);
+        parts.bar.make_room(is_narrow);
+        parts.page.head.make_room(is_narrow);
+    }
+}
+
+fn state(session: &Session) -> State {
+    let player = session.player();
+    let (volume, is_muted) = player.volume();
+    let tagged = session
+        .now()
+        .map(|(_, song)| Time::from(song.tags.length) * 1_000_000);
+    State {
+        is_playing: player.is_playing(),
+        place: session.place(),
+        length: player.length().or(tagged.filter(|&length| length > 0)),
+        volume: if is_muted { 0 } else { volume },
+    }
+}
+
+fn words(said: Said) -> &'static str {
+    match said {
+        Said::Broken(_, why) => texts::trouble(why),
+        Said::Closed(_) => "This song is not there any more.",
+        Said::Deaf => "This computer has nothing that plays sound.",
+        Said::Unsaved => "Your list of songs could not be saved.",
+    }
+}

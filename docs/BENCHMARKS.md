@@ -28,4 +28,15 @@
 | The same, Opus | 17 ms | 200 ms |
 | Jump in a song until the first sound, the slowest kind | 0.7 ms | 50 ms |
 
-Measured on a Ryzen AI 9 HX 370 on 29 December 2026, while other work ran on the computer. In the CI the limits are five times as high, because its computers are shared.
+`make window` opens the window with 10,000 songs that share one cover, on a screen that nobody sees, and prints the middle of 9 or 15 runs.
+
+| Step | Result | Limit |
+| :--- | ---: | ---: |
+| Open the window until every album is there | 0.2 s | 1 s |
+| Fill the page with 10,000 songs | 5 ms | 100 ms |
+| Search a letter, and fill the page | 8 ms | 100 ms |
+| Press a song until it is heard | 24 ms | 500 ms |
+| Memory (`Pss`) after every kind of page | 86 MB | 170 MB |
+| The same, after every album was seen | 104 MB | 170 MB |
+
+Measured on a Ryzen AI 9 HX 370 on 29 and 30 December 2026, while other work ran on the computer. In the CI the limits are five times as high, because its computers are shared.

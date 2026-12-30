@@ -1,5 +1,5 @@
 [workspace]
-members = ["decoder", "reader"]
+members = ["app", "decoder", "reader"]
 # The two locked programs need GStreamer. The library runs without it.
 default-members = ["."]
 
@@ -36,3 +36,4 @@ harness = false
 [[bench]]
 name = "songs"
 harness = false
+
