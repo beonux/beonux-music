@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! How long the ear and each look take for one picture. A screen shows 60 in a second, so there
 //! are 16.7 ms for all of it. And how long the equalizer takes for one second of sound.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use std::f32::consts::TAU;
 use std::hint::black_box;

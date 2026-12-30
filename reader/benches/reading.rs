@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! How long the window waits for the tags and the cover of a song.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use std::fs::File;
 use std::sync::atomic::{AtomicUsize, Ordering};

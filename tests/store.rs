@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The index on the disk, also when the writing was cut short.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod common;
 
 use std::fs;

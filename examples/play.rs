@@ -3,6 +3,9 @@
 //!
 //! `cargo run --example play`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use beonux_music::chance::Chance;
 use beonux_music::{Library, Queue, Song, Tags};
 

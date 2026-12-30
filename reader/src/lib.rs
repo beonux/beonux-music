@@ -5,6 +5,9 @@
 //! The window starts the program with one number, how many points the cover may have on a
 //! side, and hands over four open files: the song, and the three of the hand-over.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod cover;
 pub mod serve;
 mod song;

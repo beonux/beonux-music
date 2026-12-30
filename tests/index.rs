@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! What the app remembers comes back as it was, or says that it is damaged.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod common;
 
 use std::ffi::OsStr;

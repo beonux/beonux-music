@@ -3,7 +3,9 @@
 //!
 //! With `SHOTS=FOLDER` and `LIBRARY=FOLDER` one step also saves what every page looks like with
 //! that music.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support/desk.rs"]
 mod desk;
