@@ -244,12 +244,18 @@ pub fn jump_from_the_end() {
         assert!(start.elapsed() < LONGEST, "it does not play");
         stage.for_a_while(Duration::from_millis(5));
     }
+    let jump = Instant::now();
     stage.player.jump(SECOND / 4);
     assert!(stage.player.place() < SECOND * 7 / 20);
     stage.until(Event::Next, || None);
-    let next = Instant::now();
     stage.until(Event::Over, || None);
-    assert!(next.elapsed() > Duration::from_millis(400), "it is whole");
+    // A quarter of a second is left of the first song, and half a second is the next one. A slow
+    // computer hears of both later, never earlier.
+    let time = jump.elapsed();
+    assert!(
+        time > Duration::from_millis(700),
+        "it is not whole: {time:?}"
+    );
 }
 
 /// Start a song and end its decoder at once. True when it had more to tell.
