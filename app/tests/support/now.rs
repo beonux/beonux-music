@@ -131,8 +131,10 @@ pub fn full() {
     };
     moves(40.0);
     assert!(is_there(), "the pointer brings them");
+    // It moves once more, so the rest begins again and the first one ends in vain.
+    moves(41.0);
     until("they go again", || !is_there());
-    moves(40.0);
+    moves(41.0);
     assert!(!is_there(), "it did not move");
     for click in listeners::<gtk::GestureClick>(&window.0) {
         click.emit_by_name::<()>("pressed", &[&1, &9.0, &9.0]);
