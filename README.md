@@ -60,7 +60,7 @@
 
 ## Install
 
-Nothing is released yet. Until then, build it yourself. [The design](docs/DESIGN.md) says what follows.
+Nothing is released yet. Until then, build it yourself. [The plan](docs/IMPLEMENTATION-PLAN.md) says what is left, and [the page for packagers](docs/PACKAGING.md) how it gets into a distribution.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
@@ -280,13 +280,17 @@ make coverage
 
 ## Security
 
-The library refuses `unsafe` and uses no network. It reads no file but its own index. Tags, covers and sound are read by locked processes, and a test tries what they must not reach. Random contents are thrown at the index and at the tags (`make fuzz`). Report a weakness [privately](SECURITY.md).
+The library refuses `unsafe` and uses no network. It reads no file but its own index. Tags, covers and sound are read by locked processes, and a test tries what they must not reach. [The threat model](docs/THREAT_MODEL.md) says what is stopped and what is not. Random contents are thrown at the index and at the tags (`make fuzz`). Report a weakness [privately](SECURITY.md).
 
 ---
 
 ## Documentation
 
-- [The design](docs/DESIGN.md)
+- [User manual](docs/USER-MANUAL.md)
+- [Architecture](docs/ARCHITECTURE.md), and why there is [one file and no database](docs/adr/0001-one-file.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Packaging](docs/PACKAGING.md)
+- [Plan](docs/IMPLEMENTATION-PLAN.md): what is done and what is left
 - [Benchmarks](docs/BENCHMARKS.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Beonux organisation](https://github.com/beonux)

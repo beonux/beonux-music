@@ -25,3 +25,4 @@ All notable changes to this project will be documented in this file.
 - Come back from the full screen in the old size, also when the small player led there. The space bar plays the song at once in a new window.
 - Let a press reach the first song of a list. The hidden notice lay over it.
 - Let Rust 1.85 build the library, the version of Debian Stable.
+- Add a manual, a manual page, a threat model, recipes for Arch and Debian, and a release on trial with a list of its parts.

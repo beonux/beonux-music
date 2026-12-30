@@ -1,0 +1,80 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+# Packaging beonux-music
+
+For people who make a package for a distribution. Nothing is released yet; the addresses below are those that a release will have. [`pkg/`](../pkg/) has a recipe for Arch and one for Debian and Ubuntu.
+
+## What you take
+
+A release has these files, and `SHA256SUMS` over all of them:
+
+| File | What it is |
+| :--- | :--- |
+| `beonux-music-VERSION.tar.gz` | The source, as Git has it at the tag |
+| `beonux-music-VERSION-crates.tar.gz` | Every crate it needs. It unpacks over the source, and then nothing is fetched |
+| `beonux-music-VERSION-x86_64-linux.tar.gz`, `-aarch64-linux.tar.gz` | The built files, laid out as below |
+| `beonux-music-VERSION.spdx.json` | The list of parts, with licences and checksums |
+| `PKGBUILD` | The recipe for Arch, with the checksums of this release |
+
+## Check where it comes from
+
+The tag is signed with the owner's key. The keys that count are those of [the owner's account on GitHub](https://github.com/sebastienrousseau.keys).
+
+```sh
+git tag -v v0.0.1
+sha256sum -c SHA256SUMS
+gh attestation verify beonux-music-0.0.1.tar.gz --repo beonux/beonux-music
+```
+
+The last line asks GitHub whether our release workflow built the file.
+
+## Licence
+
+`MIT OR Apache-2.0`, both in `LICENSES/`. `make deny` holds the list of licences that a crate may have, in [`deny.toml`](../deny.toml). The test songs are `CC0-1.0` and are not installed.
+
+## What it needs
+
+| To build | To run |
+| :--- | :--- |
+| Rust 1.92 or later, make, pkg-config | Linux 6.2 or later, for the lock |
+| GTK 4.20 or later, with its headers | GTK 4.20 or later |
+| GStreamer 1.24 or later and its base plugins, with headers | GStreamer with the base, good and libav plugins |
+| | A sound server that understands PulseAudio, such as PipeWire |
+
+- On Debian and Ubuntu the plugin for the sound server is a package of its own, `gstreamer1.0-pulseaudio`.
+- The library alone builds with Rust 1.85, that of Debian Stable. The window does not build on Debian Stable, which has GTK 4.18. [Video Player](https://github.com/beonux/beonux-video/blob/main/docs/adr/0001-two-oldest-rusts.md) says more.
+- The oldest Rust goes up only when a release says so in the changelog.
+
+## Build without a network
+
+```sh
+tar xf beonux-music-0.0.1.tar.gz
+tar xf beonux-music-0.0.1-crates.tar.gz
+cd beonux-music-0.0.1
+CARGO_NET_OFFLINE=true make build
+make install DESTDIR=/the/folder/of/your/package
+```
+
+Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are tested.
+
+## Where the files go
+
+| File | Why there |
+| :--- | :--- |
+| `/usr/bin/beonux-music` | The program |
+| `/usr/lib/beonux-music/beonux-music-reader`, `beonux-music-decoder` | The two locked programs. The window looks here, so the prefix is always `/usr` |
+| `/usr/share/applications/org.beonux.Music.desktop` | The entry in the menu |
+| `/usr/share/man/man1/beonux-music.1` | The manual page |
+| `/usr/share/licenses/beonux-music/` | The licences |
+
+`make verify-install` compares an installation with this list.
+
+The menu entry names the icon `beonux-music-player`. It is not in this repository: it belongs to [beonux-icons](https://github.com/beonux/beonux-icons), with a licence of its own.
+
+## Tests
+
+- `cargo test --frozen` tests the library, with nothing but Rust.
+- `cargo test --frozen -p beonux-music-reader -p beonux-music-decoder` reads and plays the test songs. It needs the plugins of GStreamer and a kernel that lets a process lock itself in, so it can fail in a build container.
+- `make window` needs xvfb and is meant for our CI.
+
+Please keep the lock. Without Landlock the player reads no song, on purpose.

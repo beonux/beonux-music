@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# Design of beonux-music
+# Architecture of beonux-music
 
 Audio Player plays the music files in the folders of a person, by album, artist, song and playlist. The files stay where they are and as they are.
 
-This page says what will be built. Steps 1 to 5 exist: the songs in memory, the queue, the index, the search for files, the reader and the decoder. The measurements of playing are at the end.
+This page says how it is built and what must hold. What is done and what is left stands in [the plan](IMPLEMENTATION-PLAN.md), what the locks are for in [the threat model](THREAT_MODEL.md). The measurements of playing are at the end.
 
 ## What must hold
 
@@ -58,7 +58,7 @@ A song is a fingerprint, its place on the disk, its title, artist, artist of the
 
 The index is one file in the data folder of the person: a mark, a version, the songs, the playlists, the queue and a checksum. The app reads all of it at the start and searches in memory. It writes a new file and waits until the disk has it. Then the old file becomes the one before, and the new one takes its name. A stop between these two steps leaves the old one, which is found under its other name. A file with a wrong checksum or from a newer version is put aside under another name, never overwritten, and the one before is used. That matters for the playlists, which cannot be read again from the music. A playlist can be saved as an `.m3u8` file, and opened from one.
 
-There is no database. The owner decided so on 29 December 2026.
+There is no database. [ADR 0001](adr/0001-one-file.md) says why.
 
 ### Finding the files
 
@@ -160,26 +160,13 @@ Each limit becomes a check. The first comes from a measurement, and `make bench`
 
 ## Dependencies
 
-Approved by name on 29 December 2026: the crates `gtk4`, `gstreamer`, `gstreamer-play` and `gstreamer-app`, and in the image `gstreamer`, `gst-plugins-base`, `gst-plugins-good` and `gst-libav`. The owner decided against `rusqlite`. The decoder is that of [beonux-video](https://github.com/beonux/beonux-video) without pictures and without the graphics chip, and the reader takes its source for open files from there, so both are written once.
+Approved by name on 29 December 2026: the crates `gtk4`, `gstreamer`, `gstreamer-play` and `gstreamer-app`, and in the image `gstreamer`, `gst-plugins-base`, `gst-plugins-good` and `gst-libav`. The decoder is that of [beonux-video](https://github.com/beonux/beonux-video) without pictures and without the graphics chip, and the reader takes its source for open files from there, so both are written once.
 
-The oldest Rust that we promise is that of Debian Stable, now 1.85. The library keeps to it. The window and the two locked programs need 1.92, by a decision of the owner on 30 December 2026, until Debian Stable has that. `gtk4` 0.11 and the crates of GStreamer 0.25 ask for it, and Audio Player shares both with [Video Player](https://github.com/beonux/beonux-video/blob/main/docs/DESIGN.md#dependencies), which cannot go back: with `gtk4` 0.10.3 it crashes. Debian Stable could not build the window anyway, as it has GTK 4.18 and the window needs 4.20.
+The library keeps to the Rust of Debian Stable, now 1.85. The window and the two locked programs need 1.92, for the same reasons as [Video Player](https://github.com/beonux/beonux-video/blob/main/docs/adr/0001-two-oldest-rusts.md), whose code they share.
 
 ## Test files
 
 All songs for the tests are made for this repository from tones, so nobody else holds a right in them. They are under `CC0-1.0`, one second long and under 50 KB each, and `reader/tests/songs/make.sh` makes them. There is one file for each kind in the table below, with tags in Japanese, Arabic and emoji, one without tags, two with covers and one with two artists. For the decoder there is an album of three songs in seven kinds, cut from one tone. The test puts the sound of the three together and compares it with the whole tone. An index with 10,000 songs is made by the benchmark. Damaged songs and damaged indexes are made by the tests themselves, by cutting a good one at each byte or kilobyte and by changing bytes.
-
-## Steps
-
-Each step ends with tests of every line, benchmarks and the proofs that belong to it. The next one starts when it is green.
-
-1. Done: the songs in memory, with albums, artists, search and queue. Lean: shuffle is a new order of the same songs, and "next" reaches each song once.
-2. Done: the index, with fuzzing. Lean: after a stop at any moment the old or the new index is there. Anneal: its reader never goes past the end of the file.
-3. Done: finding the files, and naming those that must be read again. Lean: a song goes only when its file was not found and every way to it was open.
-4. Done: the reader, locked in. Lean: a cover fits its place and keeps its shape. Fuzzing: the tags.
-5. Done: the decoder, locked in, exact at both ends of a song.
-6. Done: the window, in light and dark, in English and French, wide and narrow. With step 7 came the playlists of the drawing.
-7. Done: MPRIS, playlists, `.m3u8` files and the looks.
-8. The image, then real computers.
 
 ## Measurements
 
