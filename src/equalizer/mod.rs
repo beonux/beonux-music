@@ -270,8 +270,8 @@ impl Equalizer {
     }
 
     fn change(&mut self, frame: &mut [u8]) {
-        for (value, past) in frame.as_chunks_mut().0.iter_mut().zip(&mut self.past) {
-            let heard = f32::from_le_bytes(*value);
+        for (value, past) in frame.chunks_exact_mut(4).zip(&mut self.past) {
+            let heard = f32::from_le_bytes([value[0], value[1], value[2], value[3]]);
             // A broken value would stay in the filters for ever.
             let heard = if heard.is_finite() { heard } else { 0.0 };
             let filters = self.filters.iter().zip(past);
@@ -279,7 +279,7 @@ impl Equalizer {
                 .fold(f64::from(heard * self.loudness), |value, (filter, past)| {
                     filter.pass(value, past)
                 });
-            *value = (changed as f32).to_le_bytes();
+            value.copy_from_slice(&(changed as f32).to_le_bytes());
         }
     }
 }

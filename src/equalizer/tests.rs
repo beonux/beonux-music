@@ -13,8 +13,10 @@ fn tone(hertz: f32, channels: usize, rate: u32) -> Vec<u8> {
 }
 
 fn values(sound: &[u8]) -> Vec<f32> {
-    let values = sound.as_chunks().0.iter();
-    values.map(|value| f32::from_le_bytes(*value)).collect()
+    let values = sound.chunks_exact(4);
+    values
+        .map(|value| f32::from_le_bytes(value.try_into().unwrap()))
+        .collect()
 }
 
 /// How much louder a tone comes out, in decibels, once the sliders have arrived.
