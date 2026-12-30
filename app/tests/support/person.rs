@@ -336,9 +336,14 @@ pub fn late_order() {
     let home = Home::filled("late", 700);
     let window = home.open(ENGLISH);
     choose(&window, "Harbour");
-    choose(&window, "Anchor");
-    until("its end is near", || place(&window) > 600_000_000);
-    window.change(|session| session.set_repeat(Repeat::One));
+    until("the change comes before the end of the song", || {
+        window.change(|session| session.set_repeat(Repeat::Off));
+        choose(&window, "Anchor");
+        until("its end is near", || place(&window) > 600_000_000);
+        window.change(|session| session.set_repeat(Repeat::One));
+        // On a busy computer the song may have ended first. Then this is another case.
+        place(&window) > 600_000_000
+    });
     until("its end", || place(&window) < 600_000_000);
     until("a second time", || place(&window) > 300_000_000);
     assert_eq!(now(&window), "Anchor");
