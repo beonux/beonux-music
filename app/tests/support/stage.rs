@@ -206,11 +206,14 @@ pub fn shoot(window: &Window, name: &str) {
         return;
     };
     for_a_while(Duration::from_millis(600));
-    let (width, height) = (window.width(), window.height());
-    let snapshot = gtk::Snapshot::new();
     let paintable = gtk::WidgetPaintable::new(Some(window));
-    paintable.snapshot(&snapshot, width.into(), height.into());
-    let node = snapshot.to_node().expect("something is drawn");
+    let draw = || {
+        let snapshot = gtk::Snapshot::new();
+        paintable.snapshot(&snapshot, window.width().into(), window.height().into());
+        snapshot.to_node()
+    };
+    until("something is drawn", || draw().is_some());
+    let node = draw().unwrap();
     let renderer = window.renderer().expect("a window that is shown");
     let file = Path::new(&folder).join(format!("{name}.png"));
     renderer

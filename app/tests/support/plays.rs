@@ -46,10 +46,19 @@ impl Stage {
     }
 
     /// Let it play until this happens. `next` names the song that follows, when it is wanted.
-    fn until(&mut self, wanted: Event, mut next: impl FnMut() -> Option<File>) {
+    fn until(&mut self, wanted: Event, next: impl FnMut() -> Option<File>) {
+        self.until_one_of(&[wanted], next);
+    }
+
+    /// The same, for when more than one word is right.
+    fn until_one_of(&mut self, wanted: &[Event], mut next: impl FnMut() -> Option<File>) {
         let start = Instant::now();
         loop {
-            assert!(start.elapsed() < LONGEST, "never: {wanted:?}");
+            let events = self.events.borrow().clone();
+            assert!(
+                start.elapsed() < LONGEST,
+                "never: {wanted:?}, but {events:?}"
+            );
             if self.player.wants_next() {
                 self.player.follow(next()).unwrap();
             }
@@ -57,7 +66,7 @@ impl Stage {
             let heard = heard.and_then(|news| self.player.hear(news));
             for event in heard.into_iter().chain(self.player.tick()) {
                 self.events.borrow_mut().push(event);
-                if event == wanted {
+                if wanted.contains(&event) {
                     return;
                 }
             }
@@ -245,7 +254,9 @@ pub fn dead() {
 pub fn broken() {
     let mut stage = Stage::new("fakesink sync=true");
     stage.player.play(song("make.sh")).unwrap();
-    stage.until(Event::Broken(Trouble::Broken), || None);
+    // One GStreamer calls it damaged, another says that it does not know this kind.
+    let words = [Trouble::Broken, Trouble::Unknown].map(Event::Broken);
+    stage.until_one_of(&words, || None);
     stage.player.play(song("1.flac")).unwrap();
     let mut next = Some(song("silent.mkv"));
     stage.until(Event::NextBroken(Trouble::Empty), || next.take());
