@@ -13,13 +13,14 @@ use gst::{glib, ClockTime, MessageView, Pipeline, Tag, TagList, TagMergeMode};
 /// The tags of this file, and all of them as GStreamer has them. Nothing when it holds no
 /// sound that can be read.
 pub fn read(file: &File) -> Option<(Tags, TagList)> {
-    let pipeline = connected(file).ok()?;
-    let mut all = TagList::new();
-    let is_ready = settle(&pipeline, &mut all);
-    let is_song = is_ready && has_sound(&pipeline);
-    let length = length(&pipeline).filter(|_| is_song);
-    let _ = pipeline.set_state(gst::State::Null);
-    is_song.then(|| (tags(&all, length), all))
+    connected(file).and_then(|pipeline| {
+        let mut all = TagList::new();
+        let is_ready = settle(&pipeline, &mut all);
+        let is_song = is_ready && has_sound(&pipeline);
+        let length = length(&pipeline).filter(|_| is_song);
+        let _ = pipeline.set_state(gst::State::Null);
+        is_song.then(|| (tags(&all, length), all))
+    })
 }
 
 /// How long the song is. Some kinds do not say so, and then all of it is counted.
@@ -28,47 +29,57 @@ fn length(pipeline: &Pipeline) -> Option<ClockTime> {
     said.or_else(|| {
         let _ = pipeline.set_state(gst::State::Playing);
         let end = [gst::MessageType::Eos, gst::MessageType::Error];
-        pipeline.bus()?.timed_pop_filtered(ClockTime::NONE, &end)?;
-        pipeline.query_position()
+        let bus = pipeline.bus();
+        let ended = bus.and_then(|bus| bus.timed_pop_filtered(ClockTime::NONE, &end));
+        ended.and_then(|_| pipeline.query_position())
     })
 }
 
 /// The song, what takes it apart, and an end for each of its streams. Nothing is decoded.
-fn connected(file: &File) -> Result<Pipeline, glib::BoolError> {
+fn connected(file: &File) -> Option<Pipeline> {
+    let source = Source::new(file, &Life::default()).ok();
+    let parse = gst::ElementFactory::make("parsebin").build().ok();
+    let both = source.zip(parse);
+    both.and_then(|(source, parse)| linked(source, parse).ok())
+}
+
+fn linked(source: Source, parse: gst::Element) -> Result<Pipeline, glib::BoolError> {
     let pipeline = Pipeline::new();
-    let source = Source::new(file, &Life::default());
-    let source = source.map_err(|error| glib::bool_error!("{error}"))?;
-    let parse = gst::ElementFactory::make("parsebin").build()?;
     let into = pipeline.downgrade();
     parse.connect_pad_added(move |_, pad| {
         // When a part cannot be linked, GStreamer says so itself.
         let _ = into.upgrade().map(|into| add_end(&into, pad));
     });
     let parts = [source.upcast(), parse];
-    pipeline.add_many(&parts)?;
-    gst::Element::link_many(&parts)?;
-    Ok(pipeline)
+    let added = pipeline.add_many(&parts);
+    let linked = added.and_then(|()| gst::Element::link_many(&parts));
+    linked.map(|()| pipeline)
 }
 
 /// Whether one of the streams that came to an end is sound.
 fn has_sound(pipeline: &Pipeline) -> bool {
     let ends = pipeline.iterate_sinks().into_iter().flatten();
-    let kinds = ends.filter_map(|end| end.static_pad("sink")?.current_caps());
-    let mut names = kinds.filter_map(|caps| Some(caps.structure(0)?.name().to_string()));
-    names.any(|name| name.starts_with("audio/"))
+    let pads = ends.filter_map(|end| end.static_pad("sink"));
+    let mut kinds = pads.filter_map(|pad| pad.current_caps());
+    kinds.any(|kind| {
+        let mut forms = kind.iter();
+        forms.any(|form| form.name().starts_with("audio/"))
+    })
 }
 
 fn add_end(into: &Pipeline, pad: &gst::Pad) -> Result<(), glib::BoolError> {
     // Nobody hears it, so it need not keep the time.
     let end = gst::ElementFactory::make("fakesink");
-    let end = end.property("sync", false).build()?;
-    into.add(&end)?;
-    end.sync_state_with_parent()?;
-    let first = end.static_pad("sink");
-    let linked = first.map(|first| pad.link(&first));
-    linked
-        .map_or(Ok(()), |done| done.map(drop))
-        .map_err(|error| glib::bool_error!("{error}"))
+    let end = end.property("sync", false).build();
+    let added = end.and_then(|end| into.add(&end).map(|()| end));
+    let ready = added.and_then(|end| end.sync_state_with_parent().map(|()| end));
+    ready.and_then(|end| {
+        let first = end.static_pad("sink");
+        let linked = first.map(|first| pad.link(&first));
+        linked
+            .map_or(Ok(()), |done| done.map(drop))
+            .map_err(|error| glib::bool_error!("{error}"))
+    })
 }
 
 /// Run these parts until the first piece has reached each end, and keep the tags on the way.
@@ -116,7 +127,10 @@ fn text<'a, T: Tag<'a, TagType = &'a str> + 'a>(all: &'a TagList) -> Option<Stri
 fn year(all: &TagList) -> Option<u32> {
     let time = all.get::<DateTime>().map(|time| time.get().year());
     let time = time.and_then(|year| u32::try_from(year).ok());
-    time.or_else(|| Some(all.get::<Date>()?.get().year().into()))
+    time.or_else(|| {
+        let date = all.get::<Date>();
+        date.map(|date| date.get().year().into())
+    })
 }
 
 fn small(number: Option<u32>) -> Option<u16> {
@@ -151,5 +165,15 @@ mod tests {
             (None, Some(2), u32::MAX)
         );
         assert_eq!(tags(&all, None).length, 0);
+    }
+
+    #[test]
+    fn a_year_comes_from_a_day_too() {
+        gst::init().unwrap();
+        let mut all = TagList::new();
+        assert_eq!(year(&all), None);
+        let day = glib::Date::from_dmy(9, glib::DateMonth::May, 1999).unwrap();
+        all.make_mut().add::<Date>(&day, TagMergeMode::Append);
+        assert_eq!(year(&all), Some(1999));
     }
 }

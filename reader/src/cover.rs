@@ -47,7 +47,8 @@ pub fn draw(picture: &Sample, side: u32) -> Option<Cover> {
 
 /// What decodes the picture, and how large it is.
 fn kind(picture: &Sample) -> Option<(&'static str, (u32, u32))> {
-    let kind = picture.caps()?.structure(0)?;
+    let caps = picture.caps();
+    let kind = caps.and_then(|caps| caps.structure(0))?;
     match kind.name().as_str() {
         "image/jpeg" => said_size(kind).map(|size| ("jpegdec", size)),
         "image/png" => png_size(picture).map(|size| ("pngdec", size)),
@@ -57,29 +58,39 @@ fn kind(picture: &Sample) -> Option<(&'static str, (u32, u32))> {
 
 /// The size that GStreamer found in the picture.
 fn said_size(kind: &gst::StructureRef) -> Option<(u32, u32)> {
-    let side = |name| u32::try_from(kind.get::<i32>(name).ok()?).ok();
-    Some((side("width")?, side("height")?))
+    let side = |name| {
+        let side = kind.get::<i32>(name).ok();
+        side.and_then(|side| u32::try_from(side).ok())
+    };
+    side("width").zip(side("height"))
 }
 
 /// The size of a PNG picture, which GStreamer does not say. It always stands in the same place.
 fn png_size(picture: &Sample) -> Option<(u32, u32)> {
-    let bytes = picture.buffer()?.map_readable().ok()?;
+    let bytes = picture.buffer();
+    let bytes = bytes.and_then(|bytes| bytes.map_readable().ok())?;
     let side = |from| {
-        let side = bytes.get(from..from + 4)?;
-        Some(u32::from_be_bytes(side.try_into().ok()?))
+        let side = bytes.get(from..from + 4);
+        let side = side.and_then(|side| side.try_into().ok());
+        side.map(u32::from_be_bytes)
     };
-    Some((side(16)?, side(20)?))
+    side(16).zip(side(20))
 }
 
 /// The points of the picture, scaled to this size.
 fn decoded(picture: &Sample, decoder: &str, width: u32, height: u32) -> Option<Vec<u8>> {
     let sink = sink(width, height);
-    let pipeline = connected(picture, decoder, &sink).ok()?;
-    let is_ready = settle(&pipeline, &mut TagList::new());
-    let drawn = sink.try_pull_preroll(gst::ClockTime::ZERO);
-    let _ = pipeline.set_state(gst::State::Null);
-    let drawn = drawn.filter(|_| is_ready)?.buffer_owned()?;
-    drawn.map_readable().ok().map(|bytes| bytes.to_vec())
+    let drawn = connected(picture, decoder, &sink)
+        .ok()
+        .and_then(|pipeline| {
+            let is_ready = settle(&pipeline, &mut TagList::new());
+            let drawn = sink.try_pull_preroll(gst::ClockTime::ZERO);
+            let _ = pipeline.set_state(gst::State::Null);
+            drawn.filter(|_| is_ready)
+        });
+    let bytes = drawn.as_ref().and_then(|drawn| drawn.buffer());
+    let bytes = bytes.and_then(|bytes| bytes.map_readable().ok());
+    bytes.map(|bytes| bytes.to_vec())
 }
 
 /// It takes a picture of this size only.
@@ -101,13 +112,17 @@ fn connected(picture: &Sample, decoder: &str, sink: &AppSink) -> Result<Pipeline
         .buffer_owned()
         .map(|bytes| source.push_buffer(bytes));
     let _ = source.end_of_stream();
-    let make = |name| gst::ElementFactory::make(name).build();
-    let (decode, scale) = (make(decoder)?, make("videoconvertscale")?);
-    let parts = [source.upcast(), decode, scale, sink.clone().upcast()];
-    let pipeline = Pipeline::new();
-    pipeline.add_many(&parts)?;
-    gst::Element::link_many(&parts)?;
-    Ok(pipeline)
+    let names = [decoder, "videoconvertscale"].into_iter();
+    let between = names.map(|name| gst::ElementFactory::make(name).build());
+    let between: Result<Vec<_>, _> = between.collect();
+    between.and_then(|between| {
+        let (first, last) = ([source.upcast()], [sink.clone().upcast()]);
+        let parts = [&first[..], &between, &last].concat();
+        let pipeline = Pipeline::new();
+        let added = pipeline.add_many(&parts);
+        let linked = added.and_then(|()| gst::Element::link_many(&parts));
+        linked.map(|()| pipeline)
+    })
 }
 
 /// Multiply the colours of one point with how much it covers.
@@ -134,6 +149,22 @@ mod tests {
     }
 
     #[test]
+    fn the_front_comes_first_and_a_small_picture_last() {
+        gst::init().unwrap();
+        let song = std::fs::File::open("tests/songs/covers.mp3").unwrap();
+        let (_, tags) = crate::song::read(&song).unwrap();
+        let front = draw(&chosen(&tags).unwrap(), 300).unwrap();
+        assert_eq!((front.width, front.height), (300, 200));
+        let mut tags = TagList::new();
+        assert!(chosen(&tags).is_none());
+        let small = picture("image/png", png(5, 5));
+        let some = tags.make_mut();
+        some.add::<PreviewImage>(&small, gst::TagMergeMode::Append);
+        let size = chosen(&tags).and_then(|picture| png_size(&picture));
+        assert_eq!(size, Some((5, 5)));
+    }
+
+    #[test]
     fn pictures_that_cannot_be_drawn_are_left_out() {
         gst::init().unwrap();
         let all = [
@@ -151,5 +182,8 @@ mod tests {
         for (why, one) in all {
             assert_eq!(draw(&one, 64), None, "{why}");
         }
+        let (of, png) = (Sample::builder, gst::Caps::new_empty_simple("image/png"));
+        assert_eq!(draw(&of().build(), 64), None, "nobody knows its kind");
+        assert_eq!(draw(&of().caps(&png).build(), 64), None, "it is empty");
     }
 }

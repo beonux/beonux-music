@@ -22,12 +22,11 @@ use crate::{cover, song};
 pub fn run() -> Result<()> {
     let side = side()?;
     let (song, reader, mut orders) = locked_in(room(side))?;
-    reader.note(0, READY, 0)?;
-    tell(&song, side, &reader)?;
-    reader.end(0)?;
+    let ready = reader.note(0, READY, 0);
+    let told = ready.and_then(|()| tell(&song, side, &reader));
+    let ended = told.and_then(|()| reader.end(0));
     // The window gives the places back, and that must not fail. When it is done, it goes.
-    while orders.hear().is_ok() {}
-    Ok(())
+    ended.map(|()| std::iter::from_fn(|| orders.hear().ok()).for_each(drop))
 }
 
 /// Lock this process in, with the song and the way to the window.
@@ -38,10 +37,10 @@ fn locked_in(size: usize) -> Result<(File, Reader, Orders)> {
     };
     // GStreamer looks for its parts now, as it may start a program for that. Nothing of the
     // song was read until the lock is closed.
-    gst::init().map_err(Error::other)?;
-    close(&[&song, &memory, &pieces, &orders])?;
-    let (reader, orders) = Reader::new([memory, pieces, orders], PLACES, size)?;
-    Ok((song.into(), reader, orders))
+    let begun = gst::init().map_err(Error::other);
+    let closed = begun.and_then(|()| close(&[&song, &memory, &pieces, &orders]));
+    let opened = closed.and_then(|()| Reader::new([memory, pieces, orders], PLACES, size));
+    opened.map(|(reader, orders)| (song.into(), reader, orders))
 }
 
 /// Send the tags, and the cover when one is wanted. Nothing when this is no song.
@@ -49,10 +48,12 @@ fn tell(song: &File, side: u32, reader: &Reader) -> Result<()> {
     let Some((tags, all)) = song::read(song) else {
         return Ok(());
     };
-    send_tags(reader, &write_tags(&tags))?;
-    let picture = cover::chosen(&all).filter(|_| side > 0);
-    let cover = picture.and_then(|picture| cover::draw(&picture, side));
-    cover.map_or(Ok(()), |cover| send_cover(reader, &cover))
+    let sent = send_tags(reader, &write_tags(&tags));
+    sent.and_then(|()| {
+        let picture = cover::chosen(&all).filter(|_| side > 0);
+        let cover = picture.and_then(|picture| cover::draw(&picture, side));
+        cover.map_or(Ok(()), |cover| send_cover(reader, &cover))
+    })
 }
 
 /// The number after the name of the program.
@@ -99,7 +100,10 @@ fn send_cover(reader: &Reader, cover: &Cover) -> Result<()> {
 
 fn send(reader: &Reader, piece: Piece, bytes: &[u8]) -> Result<()> {
     // The window begins no other turn, so there is always a place.
-    let mut place = reader.room(0, 0)?.ok_or_else(|| Error::other("no place"))?;
-    place.write(0, bytes)?;
-    place.send(piece, 0)
+    let place = reader.room(0, 0);
+    let place = place.and_then(|place| place.ok_or(Error::other("no place")));
+    place.and_then(|mut place| {
+        let written = place.write(0, bytes);
+        written.and_then(|()| place.send(piece, 0))
+    })
 }
