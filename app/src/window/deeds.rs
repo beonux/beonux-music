@@ -30,6 +30,9 @@ impl Window {
                 session.set_muted(!is_muted);
             }),
             Deed::Search => {
+                if self.place() == Place::Now {
+                    self.go_back();
+                }
                 self.show_the_side(true);
                 self.side().search.grab_focus();
             }

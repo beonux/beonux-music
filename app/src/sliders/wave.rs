@@ -16,6 +16,10 @@ const LINE: f32 = 3.0;
 const KNOB: f32 = 10.5;
 /// The names of the sliders have this room below them.
 const NAMES: f32 = 34.0;
+/// How strong the ground is at its top, so that a slider can be seen on it.
+const GROUND: f32 = 0.382;
+/// The same for the line where the sound stays as it is.
+const MIDDLE: f32 = 0.764;
 
 mod imp {
     use super::*;
@@ -89,7 +93,7 @@ impl Wave {
         let ground = [(width + LINE, bottom), (-LINE, bottom)];
         let ground = path([(-LINE, y(0.0))].iter().chain(&points).chain(&ground));
         snapshot.push_fill(&ground, gsk::FillRule::Winding);
-        let stops = [0.5, 0.0].map(|strength| accent.with_alpha(strength));
+        let stops = [GROUND, 0.0].map(|strength| accent.with_alpha(strength));
         let stops = [0.0, 1.0].into_iter().zip(stops);
         let stops: Vec<_> = stops
             .map(|(at, colour)| gsk::ColorStop::new(at, colour))
@@ -100,14 +104,49 @@ impl Wave {
         snapshot.pop();
         // Where the sound stays as it is.
         let middle = graphene::Rect::new(0.0, (bottom / 2.0).round(), width, 1.0);
-        snapshot.append_color(&accent.with_alpha(0.5), &middle);
+        snapshot.append_color(&accent.with_alpha(MIDDLE), &middle);
         snapshot.append_stroke(&path(&points), &gsk::Stroke::new(LINE), &accent);
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use beonux_look::colours::{Colours, DUSK, PORCELAIN};
+    use beonux_video::tint::{contrast, Colour, Set};
+
     use super::*;
+
+    /// The accent, so strong on this colour.
+    fn on(accent: Colour, below: Colour, strength: f32) -> Colour {
+        let one = |at| {
+            let [above, below] = [accent, below].map(|colour: Colour| f32::from(colour[at]));
+            (above * strength + below * (1.0 - strength)).round() as u8
+        };
+        [one(0), one(1), one(2)]
+    }
+
+    /// A colour such as `#0D0D18`.
+    fn read(colour: &str) -> Colour {
+        let part = |at: usize| u8::from_str_radix(&colour[at..at + 2], 16).unwrap();
+        [part(1), part(3), part(5)]
+    }
+
+    #[test]
+    fn every_line_is_seen_on_its_ground() {
+        let ours = |colours: &Colours| [colours.page, colours.quiet, colours.accent].map(read);
+        let others = Set::ALL.into_iter().filter_map(Set::tint);
+        let others = others.map(|tint| [tint.page, tint.quiet, tint.accent]);
+        for [page, slider, accent] in [ours(&DUSK), ours(&PORCELAIN)].into_iter().chain(others) {
+            for part in 0..=10 {
+                let ground = on(accent, page, GROUND * part as f32 / 10.0);
+                assert!(contrast(slider, ground) >= 3.0, "{slider:?} on {ground:?}");
+                assert!(contrast(accent, ground) >= 3.0, "{accent:?} on {ground:?}");
+            }
+            let ground = on(accent, page, GROUND / 2.0);
+            let middle = on(accent, ground, MIDDLE);
+            assert!(contrast(middle, ground) >= 3.0, "{middle:?} on {ground:?}");
+        }
+    }
 
     #[test]
     fn the_line_goes_through_every_knob() {

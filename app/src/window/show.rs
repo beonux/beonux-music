@@ -124,11 +124,12 @@ impl Window {
     fn show_names(&self, song: &Song) {
         let parts = self.parts();
         let artist = song.tags.artist.as_deref().or(song.owner());
+        // The Listen page begins with this small cover.
+        parts.bar.art.show(&song.path, &parts.covers);
         self.show_hands(song, artist.unwrap_or_default());
         parts.bar.title.set_label(&song.name());
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
-        parts.bar.art.show(&song.path, &parts.covers);
     }
 
     fn show_order(&self) {

@@ -7,6 +7,8 @@
 
 #[path = "support/desk.rs"]
 mod desk;
+#[path = "support/found.rs"]
+mod found;
 #[path = "support/lists.rs"]
 mod lists;
 #[path = "support/looks.rs"]
@@ -27,7 +29,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 55] = [
+const TRIES: [(&str, fn()); 64] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -76,6 +78,24 @@ const TRIES: [(&str, fn()); 55] = [
     ("other players share their playlists", lists::hands_on),
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
+    ("another song begins at its start", found::another_start),
+    ("an open list has the keys", found::open_list),
+    ("a key brings the controls back", found::unseen_controls),
+    ("a turned window changes its buttons", found::turned),
+    ("the cover belongs to its song", found::old_cover),
+    (
+        "nothing is announced behind the last song",
+        found::nothing_next,
+    ),
+    (
+        "the key of the search leaves the song",
+        found::search_from_listening,
+    ),
+    (
+        "a cover is read again when it is there",
+        found::unready_cover,
+    ),
+    ("a carried line can be read", found::carried_line),
     (
         "the song from last time goes on where it was",
         person::again,

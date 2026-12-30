@@ -59,12 +59,12 @@
 
 ## Install
 
-There is no package yet. The window plays your music when you build it yourself. [The design](docs/DESIGN.md) says what follows.
+Nothing is released yet. Until then, build it yourself. [The design](docs/DESIGN.md) says what follows.
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
 cd beonux-music
-cargo build --release
+cargo build --release --workspace --bins
 ```
 
 ---
@@ -146,8 +146,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
 | Listen | The cover from edge to edge, the controls, and up to 21 songs that follow | Tested with real songs |
 | Colours | Five sets for the window, one of them from the cover that plays | Tested with real songs |
-| Looks | Ten looks that follow the music: Wordmark, LED Spectrum, Spectrum Bounce, Waveform, Radial, Embers, Aurora, Body, Stereo and Wall | Tested with a song made for it |
-| Looks | Three themes, each for light and dark: Beonux, Vivid and Colour-blind safe | Contrast tested |
+| Visualization | Ten looks that follow the music: Wordmark, LED Spectrum, Spectrum Bounce, Waveform, Radial, Embers, Aurora, Body, Stereo and Wall | Tested with a song made for it |
+| Visualization | Three themes of colours, each for light and dark: Beonux, Vivid and Colour-blind safe | Contrast tested |
 | Equalizer | Ten sliders, the line that the sound follows through them, and four ready settings, by mouse, touch and keyboard | Measured with single tones |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
@@ -196,7 +196,7 @@ Shuffle plays each song once before one comes again, and the present song goes o
 
 ### Never changes your music
 
-The window opens a music file only to hand it to the reader. That process can reach nothing else: no other file, no network and no other program. Each song has one of its own, so a damaged song takes no other along.
+The window opens a music file only to hand it to the reader. That process can reach nothing else: no other file, no network and no other program. Another process, locked in the same way, plays the sound. Each song has one of its own, so a damaged song takes no other along.
 
 ### Waits for nothing
 
@@ -208,11 +208,11 @@ Press the cover in the bar. The cover goes from edge to edge, and beside it stan
 
 ### Everything else behind one symbol
 
-The Beonux symbol at the top left opens the menu, and so does F10. It holds the order of the songs, the equalizer, the looks and the colours of the window: those of Beonux, those of the cover that plays, Amber, Paper and Meadow. The places of the buttons never change with the colours.
+The Beonux symbol at the top left opens the menu, and so does F10. It holds the order of the songs, the equalizer, the visualization and the colours of the window: those of Beonux, those of the cover that plays, Amber, Paper and Meadow. The places of the buttons never change with the colours.
 
 ### Looks that follow the music
 
-Choose one of ten looks in the menu, and it takes the place of the cover. The looks follow the pitches of the song, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
+Choose one of ten looks under Visualization in the menu, and it takes the place of the cover. The looks follow the pitches of the song, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
 
 Each of the three themes has a ground, a quiet colour, a main colour and an accent, and they mean the same in every look. The third theme uses the colours of Okabe and Ito, which people with any kind of colour vision can tell apart. Wall changes at most three times in a second, because large flashes can harm a person. When the computer is set to less motion, the looks leave the beat out.
 
@@ -238,7 +238,7 @@ For the equalizer it shows that no filter can swing by itself, and that a slider
 
 ## Configuration
 
-There is nothing to configure.
+No file has to be written. The app remembers what a person chooses in the menu: the colours, the visualization and the equalizer.
 
 ---
 

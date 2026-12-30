@@ -88,6 +88,7 @@ impl Hands {
             .set_accessible_role(gtk::AccessibleRole::Heading);
         hands.title.set_wrap(true);
         hands.title.set_lines(2);
+        hands.below.set_visible(false);
         hands.below.append(&next);
         hands.below.append(&hands.rows);
         hands.arrange();
@@ -160,6 +161,12 @@ impl Hands {
     pub fn rows(&self) -> Vec<gtk::Button> {
         let rows = std::iter::successors(self.rows.first_child(), WidgetExt::next_sibling);
         rows.filter_map(|row| row.downcast().ok()).collect()
+    }
+
+    /// Whether something is announced under "Next".
+    #[must_use]
+    pub fn has_next(&self) -> bool {
+        self.below.get_visible()
     }
 
     /// Another symbol for the way of repeating, which is on or off.

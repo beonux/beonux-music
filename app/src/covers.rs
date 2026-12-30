@@ -90,11 +90,17 @@ impl Covers {
         let (reader, path) = (self.reader.clone(), song.clone());
         let read = gio::spawn_blocking(move || {
             let file = File::open(path).ok()?;
-            reader.read(file, side).ok()?.1
+            Some(reader.read(file, side).ok()?.1)
         });
-        let cover = read.await.ok().flatten().map(texture);
+        let read = read.await.ok().flatten();
+        let is_read = read.is_some();
+        let cover = read.flatten().map(texture);
         let is_same = *art.song.borrow() == song;
         (is_same && art.is_wanted()).then(|| art.take(cover.as_ref()));
+        if !is_read {
+            // Nobody knows its cover yet, so it is asked for again.
+            return;
+        }
         let mut kept = self.kept.borrow_mut();
         kept.truncate(KEPT - 1);
         kept.push_front(Known { song, side, cover });
