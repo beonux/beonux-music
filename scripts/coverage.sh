@@ -16,7 +16,9 @@ trap 'rm -r "$reports"' EXIT
 export CARGO_TERM_COLOR=never CARGO_TARGET_DIR=$target LLVM_PROFILE_FILE="$reports/%p-%m%c.profraw"
 export RUSTFLAGS="-Cinstrument-coverage -Cllvm-args=-runtime-counter-relocation"
 # The tests start the programs themselves, which must be of the same build.
-cargo build --locked --workspace --bins >"$reports/tests.log" 2>&1 || { cat "$reports/tests.log"; exit 1; }
+parts=(-p "beonux-music-$part")
+[ "$part" != app ] || parts=(--workspace)
+cargo build --locked "${parts[@]}" --bins >"$reports/tests.log" 2>&1 || { cat "$reports/tests.log"; exit 1; }
 cargo test --locked -p "beonux-music-$part" --tests >"$reports/tests.log" 2>&1 || { cat "$reports/tests.log"; exit 1; }
 # The program itself is started by the tests.
 programs=(--object "$target/debug/${name[$part]}")
