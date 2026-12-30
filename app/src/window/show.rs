@@ -24,6 +24,7 @@ impl Window {
     pub(super) fn refresh(&self) {
         let place = self.place();
         let parts = self.parts();
+        self.show_scene(place == Place::Now);
         let entries = self.ask(|session| {
             let maker = Maker {
                 library: session.library(),
@@ -54,7 +55,7 @@ impl Window {
 
     /// What stands in the place of an empty page.
     fn said(&self, place: &Place, entries: &[Entry]) -> Option<Message> {
-        if !entries.is_empty() {
+        if !entries.is_empty() || *place == Place::Now {
             return None;
         }
         let is_looking = self.ask(Session::is_looking).unwrap_or(false);
@@ -77,6 +78,7 @@ impl Window {
             (Place::Artists, _) => "Artists",
             (Place::Songs, _) => "Songs",
             (Place::Search(_), _) => "Search",
+            (Place::Now, _) => "Now playing",
             (Place::Playlist(_), _) if self.is_changing() => "Change this playlist",
             (Place::Playlist(_), _) => "Playlist",
             // The large title says it below.
@@ -110,6 +112,7 @@ impl Window {
         if let Some((_, song)) = &song {
             self.show_names(song);
         }
+        self.follow_the_music(is_playing);
         self.show_order();
         self.show_notice();
         self.tell_the_desktop();
@@ -121,6 +124,7 @@ impl Window {
         parts.bar.title.set_label(&song.name());
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
+        parts.scene.show(&song.name(), artist.unwrap_or_default());
         parts.bar.art.show(&song.path, &parts.covers);
     }
 
@@ -163,9 +167,12 @@ impl Window {
         } else {
             self.add_css_class("low");
         }
-        let is_narrow = room == Room::Narrow;
+        // The full screen belongs to the look.
+        let is_narrow = room == Room::Narrow || self.is_fullscreen();
         parts.side.all.set_visible(!is_narrow);
-        parts.sidebar.set_visible(is_narrow);
+        parts
+            .sidebar
+            .set_visible(is_narrow && !self.is_fullscreen());
         parts.bar.make_room(room);
         parts.page.make_room(room);
     }

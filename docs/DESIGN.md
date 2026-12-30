@@ -95,7 +95,7 @@ The locks are the same as in [beonux-video](https://github.com/beonux/beonux-vid
 
 ### What comes from Reamp
 
-Reamp is the owner's own player. Its rules for finding music files, for fingerprints and for search are used here. Its sound engine, its look and its database are not. The code comes in once Reamp is public.
+Reamp is the owner's own player. Its rules for finding music files, for fingerprints and for search are used here. Its ten looks are drawn anew here, without its code for the graphics chip: GTK paints them. Its sound engine and its database are not used. The code comes in once Reamp is public.
 
 ### The window
 
@@ -104,6 +104,16 @@ The approved drawing holds: on the left search, recently added, albums, artists,
 A playlist begins with the + of a song, of a page or of the sidebar, and with a file from another player. A person changes it on its own page: its name is written, a line is carried by its grip with the mouse or a finger, and a press on the grip asks where the line goes, so nothing needs carrying. Undo takes back what was changed since the page was opened for it, up to 34 steps. A playlist that is deleted can be brought back for a while. Songs that are not on the computer now keep their line and say so. When the same song is in a playlist twice, both lines are marked while it plays. A file from another player is read once every song is known, and the window says how many of its songs are not here.
 
 In a window narrower than 987 pixels the bar has two rows and an album a smaller cover. A new window is 770 wide on a screen of 1280, so this is the usual look there. Below 720 pixels the sidebar goes behind a button, and the volume is that of the computer. Only the covers near the part that is seen are drawn, four at a time: one screen above it to one below. The index is written on a thread of its own, only after something new was read and when the window closes. The window goes from the screen first.
+
+### The looks
+
+The sound that the window plays also goes to an ear, which keeps the last moments and takes the present one apart 60 times a second: 64 fine bands and 19 wide ones, the wave, the beat and how loud each side is. All of it is relative to how loud the song has just been, and what is 34 decibels softer is nothing. A look follows what the ear heard and says what there is to draw as a list of plates, areas, lines and lights. It knows no window and no theme, so the tests can measure it, and GTK paints the list.
+
+A look stands on the largest golden rectangle of its picture, with a margin of 2.8 % on each side, or goes from side to side. What moves is as large as the loudness, raised so that soft music is seen as well. The tests hold that each look fills at least 61.8 % of the picture in both directions while music plays. The wordmark needs clear room, a wave lives from its width, and what is round is as wide as it is high, so these three have limits of their own.
+
+A theme has a ground, a quiet colour, a main colour and an accent. The aim for the whole picture is 60 parts of ground and quiet colour, 30 of the main one, for what moves, and 10 of the accent, for the loudest. Measured over all ten looks at a loud moment it is about 74, 20 and 6, as the wordmark, the bars and the rings leave the ground free. On the ground the main colour and the accent have a contrast of at least 3, and 7 when a person asks the desktop for more. Beonux has the violet and the amber of the icons, Vivid the published blue and pink of macOS with indigo in the dark and cyan in the light, and the third one the colours of Okabe and Ito. The ground lies below the name of the song as well.
+
+The app draws only while the music plays and the page is seen. Wall waits 0.34 seconds between two changes. With less motion the looks hear no beat.
 
 ## What it does not do
 
@@ -118,13 +128,14 @@ Each limit becomes a check. The first comes from a measurement, and `make bench`
 | What | Limit |
 | :--- | :--- |
 | Decoder while it plays | 60 MB, 6 % of one core |
-| Window with 10,000 songs | 170 MB, measured with a cover for each album: 104 MB |
+| Window with 10,000 songs | 170 MB, measured with a cover for each album: 131 MB |
 | From the press to the window, with 10,000 songs | 1 second, measured on a screen that nobody sees: 0.2 seconds |
 | Reading the index of 10,000 songs | 50 ms, measured: 32 ms |
 | Looking for 10,000 files at the start, and comparing them | 250 ms, measured on a busy computer: 37 ms |
 | Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
 | First reading of 1,000 songs | 30 seconds, measured with 4 readers on a busy computer: 4.4 seconds |
 | From the start of a decoder to the first sound | 200 ms, measured: 14 to 50 ms |
+| Hearing one moment, and drawing it | 1.5 ms of the 16.7 ms that a picture has, measured: under 0.4 ms |
 | Silence between two songs of an album | None: FLAC, ALAC, MP3, AAC, Ogg and Opus come out exact |
 
 ## Dependencies
@@ -145,7 +156,7 @@ Each step ends with tests of every line, benchmarks and the proofs that belong t
 4. Done: the reader, locked in. Lean: a cover fits its place and keeps its shape. Fuzzing: the tags.
 5. Done: the decoder, locked in, exact at both ends of a song.
 6. Done: the window, in light and dark, in English and French, wide and narrow. With step 7 came the playlists of the drawing.
-7. Done: MPRIS, playlists and `.m3u8` files.
+7. Done: MPRIS, playlists, `.m3u8` files and the looks.
 8. The image, then real computers.
 
 ## Measurements

@@ -4,6 +4,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use beonux_music::looks::{Kind, Palette};
+use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Place, Row};
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
@@ -42,9 +44,39 @@ pub fn tour() {
         window.go(place);
         shoot(&window, name);
     }
+    tour_of_the_song(&window);
     tour_of_a_list(&window, album);
     drop(window);
     std::fs::remove_dir_all(memory).unwrap();
+}
+
+/// The song that plays, with some looks, their lists and the full screen.
+fn tour_of_the_song(window: &Window) {
+    window.show_now();
+    for (kind, palette) in [
+        (Kind::Wordmark, Palette::Beonux),
+        (Kind::Lights, Palette::Vivid),
+        (Kind::Stereo, Palette::Clear),
+        (Kind::Aurora, Palette::Vivid),
+    ] {
+        window.scene().choose(kind);
+        window.scene().colour(palette);
+        for_a_while(Duration::from_secs(1));
+        shoot(window, &format!("now-{}", kind.name().replace(' ', "-")));
+    }
+    let [looks, colours, _] = window.scene_buttons();
+    looks.emit_clicked();
+    shoot(window, "now-looks");
+    window.open_lines()[0].emit_clicked();
+    colours.emit_clicked();
+    shoot(window, "now-colours");
+    window.open_lines()[0].emit_clicked();
+    window.act(Deed::Full);
+    until("the full screen", || window.is_fullscreen());
+    for_a_while(Duration::from_secs(1));
+    shoot(window, "now-full");
+    window.show_now();
+    until("the window", || !window.is_fullscreen());
 }
 
 /// A playlist, the lists that open on it, and what it looks like while it is changed.
@@ -77,6 +109,7 @@ fn controls(window: &Window) -> Vec<(&'static str, gtk::Widget)> {
     let (bar, side) = (window.bar(), window.side());
     let head = &window.page().head;
     let mut all: Vec<(&str, gtk::Widget)> = vec![
+        ("cover", bar.cover.clone().upcast()),
         ("previous", bar.previous.clone().upcast()),
         ("play", bar.play.clone().upcast()),
         ("next", bar.next.clone().upcast()),
@@ -111,7 +144,7 @@ pub fn finger() {
     let home = Home::filled("finger", 9_000);
     let window = listens(&home, "en_GB.UTF-8", 1165);
     let controls = controls(&window);
-    assert_eq!(controls.len(), 13);
+    assert_eq!(controls.len(), 14);
     for (name, widget) in controls {
         let place = widget.compute_bounds(&window.0).unwrap();
         let is_enough = place.width() >= 44.0 && place.height() >= 44.0;
@@ -187,7 +220,7 @@ pub fn middle() {
     let window = listens(&home, "fr_FR.UTF-8", 770);
     until("a window of the desktop", || window.width() == 770);
     until("two rows", || window.has_css_class("low"));
-    assert_that_all_fits(&window, 13);
+    assert_that_all_fits(&window, 14);
     assert!(window.bar().place.width() >= 144);
     shoot(&window, "middle");
 }
@@ -200,7 +233,7 @@ pub fn narrow() {
     until("a narrow window", || window.width() == 400);
     until("no sidebar", || !window.side().all.is_visible());
     // Without the volume and the sidebar.
-    assert_that_all_fits(&window, 7);
+    assert_that_all_fits(&window, 8);
     shoot(&window, "narrow");
     let sidebar = window.sidebar();
     sidebar.emit_clicked();

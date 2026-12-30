@@ -78,3 +78,10 @@ entry.wording selection { background: var(--bx-accent); color: var(--bx-ink); }
 .plate.now button.round, row:hover > box > .plate.now button.round:hover { color: var(--bx-ink); }
 .plate.now button.round:focus-visible { outline-color: var(--bx-ink); }
 entry image { opacity: 1; color: var(--bx-quiet); }
+
+/* The song that plays. The look has all the room that the words below it leave. */
+.scene { padding: 0 0 89px; }
+.scene > .names { margin: 13px 21px; }
+.low .scene { padding-bottom: 144px; }
+.full .scene { padding: 0 0 89px; }
+button.round.cover { padding: 5px; border-radius: 13px; }

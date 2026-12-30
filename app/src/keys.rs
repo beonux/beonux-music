@@ -16,6 +16,8 @@ pub enum Deed {
     Mute,
     /// Into the search.
     Search,
+    /// The look on the whole screen, or not any more.
+    Full,
     /// To the page before.
     Back,
     /// Close the window.
@@ -49,6 +51,8 @@ pub fn deed(key: Key, held: ModifierType, focus: Focus) -> Option<Deed> {
         Key::Escape => Some(Deed::Back),
         Key::space if focus == Focus::Page => Some(Deed::Toggle),
         Key::m if focus != Focus::Letters => Some(Deed::Mute),
+        Key::f if focus != Focus::Letters => Some(Deed::Full),
+        Key::F11 => Some(Deed::Full),
         _ => None,
     })
 }
@@ -89,6 +93,8 @@ mod tests {
             (Key::AudioPrev, Deed::Previous),
             (Key::M, Deed::Mute),
             (Key::Escape, Deed::Back),
+            (Key::f, Deed::Full),
+            (Key::F11, Deed::Full),
         ];
         for (key, wanted) in keys {
             assert_eq!(deed(key, NONE, Focus::Page), Some(wanted), "{key:?}");
@@ -111,6 +117,7 @@ mod tests {
     fn the_search_and_the_desktop_keep_their_keys() {
         assert_eq!(deed(Key::space, NONE, Focus::Letters), None);
         assert_eq!(deed(Key::m, NONE, Focus::Letters), None);
+        assert_eq!(deed(Key::f, NONE, Focus::Letters), None);
         assert_eq!(deed(Key::space, NONE, Focus::Button), None);
         assert_eq!(
             deed(Key::Left, NONE, Focus::Page),

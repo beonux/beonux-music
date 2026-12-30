@@ -5,11 +5,14 @@
 //! The rest shows it: the sidebar, the pages and the bar with the song that plays.
 
 pub mod bar;
+pub mod canvas;
 pub mod covers;
 pub mod keys;
 pub mod page;
+pub mod paint;
 pub mod play;
 pub mod program;
+pub mod scene;
 pub mod session;
 pub mod side;
 pub mod texts;

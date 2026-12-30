@@ -128,6 +128,7 @@ mod tests {
             include_str!("window/lists.rs"),
             include_str!("window/menu.rs"),
             include_str!("window/notice.rs"),
+            include_str!("window/now.rs"),
             include_str!("page/row.rs"),
         ];
         // A person reads what begins with a capital letter. No other text here does.
@@ -153,6 +154,18 @@ mod tests {
             assert!(has_line || french.say(text) != text, "no French for {text}");
         }
         assert!(count > 40, "the texts are found: {count}");
+    }
+
+    #[test]
+    fn every_look_has_its_french() {
+        use beonux_music::looks::{Kind, Palette};
+        let french = Language::new("fr", FRENCH);
+        // These are the same in both languages.
+        let same = [Kind::Radial.name(), "Beonux"];
+        let names = Kind::ALL.map(Kind::name).into_iter();
+        for name in names.chain(Palette::ALL.map(Palette::name)) {
+            assert_eq!(french.say(name) == name, same.contains(&name), "{name}");
+        }
     }
 
     #[test]

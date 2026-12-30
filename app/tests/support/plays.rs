@@ -290,3 +290,23 @@ pub fn volume() {
     let loudest = values(&file).into_iter().fold(0.0, f64::max);
     assert!((loudest - 0.125 / 8.0).abs() < 0.001, "{loudest}");
 }
+
+/// The sound of the last moments is kept only for somebody who looks at it.
+pub fn watched() {
+    let mut stage = Stage::new("fakesink sync=true");
+    stage.player.play(song("1.flac")).unwrap();
+    stage.for_a_while(Duration::from_millis(150));
+    assert!(stage.player.moment().middle.is_empty(), "nobody looks");
+    stage.player.watch(true);
+    stage.player.jump(0);
+    stage.for_a_while(Duration::from_millis(200));
+    let moment = stage.player.moment();
+    assert_eq!(moment.rate, 44_100);
+    let loudest = moment.middle.iter().copied().fold(0.0, f32::max);
+    assert!((loudest - 0.125).abs() < 0.001, "the tone: {loudest}");
+    stage.player.pause();
+    stage.player.jump(0);
+    assert!(stage.player.moment().middle.is_empty(), "after a jump");
+    stage.player.watch(false);
+    assert!(stage.player.moment().middle.is_empty());
+}

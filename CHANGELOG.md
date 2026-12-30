@@ -15,4 +15,5 @@ All notable changes to this project will be documented in this file.
 - Add the queue: next, previous, repeat, shuffle, and songs put in or taken out.
 - Let the media keys and the lock screen reach the music, with the cover of the song.
 - Add the playlists to the library: add, take out and move songs, read and write `.m3u` and `.m3u8` files.
+- Add the page of the song that plays, with ten looks that follow the music, three themes of colours and the full screen.
 - Add the playlists to the window: make, name, fill, change and delete them, take a change back, and open and save files.
