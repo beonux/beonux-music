@@ -35,6 +35,33 @@ pub fn forgets() {
     );
 }
 
+/// Albums that are found before those on the screen, as in the first look at the music.
+pub fn found() {
+    let home = Home::filled("found", 300);
+    let window = home.open(ENGLISH);
+    window.go(Place::Albums);
+    let tiles = &window.page().tiles;
+    let place = || tiles.vadjustment().unwrap().value();
+    let count = || tiles.model().unwrap().n_items();
+    until("the tiles", || tiles.first_child().is_some());
+    for at in 10..40 {
+        let album = format!("A {at}");
+        home.put(&format!("{at}.wav"), 300, ["Song", "Ana", &album]);
+    }
+    window.look();
+    until("they are there", || count() > 30);
+    for_a_while(Duration::from_millis(200));
+    assert_eq!(place(), 0.0, "the page is still at its top");
+    tiles.scroll_to(count() - 1, gtk::ListScrollFlags::NONE, None);
+    until("the end", || place() > 0.0);
+    let before = count();
+    home.put("9.wav", 300, ["Song", "Ana", "A 9"]);
+    window.look();
+    until("one more", || count() > before);
+    for_a_while(Duration::from_millis(200));
+    assert!(place() > 0.0, "who has gone down stays there");
+}
+
 /// Songs that come and go while the window is open, and a click on one that is gone.
 pub fn gone() {
     let home = Home::filled("gone", 300);
