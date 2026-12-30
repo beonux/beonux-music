@@ -83,6 +83,8 @@ struct Parts {
     sidebar: gtk::Button,
     back: gtk::Button,
     title: gtk::Label,
+    /// Where the title stands: in the top edge, or below it.
+    titles: [gtk::Box; 2],
     /// Puts the songs of the page into a playlist.
     add: gtk::Button,
     /// The Beonux symbol opens it.
@@ -122,6 +124,8 @@ mod imp {
         /// The window looks at the songs a few times a second.
         pub(super) is_awake: Cell<bool>,
         pub(super) room: Cell<Room>,
+        /// The top edge is too short for a title, which would reach the handle in its middle.
+        pub(super) is_title_below: Cell<bool>,
         /// The window is higher than wide.
         pub(super) is_high: Cell<bool>,
         /// The end that the media keys and the lock screen reach.
@@ -151,8 +155,12 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
             let (room, is_high) = (Room::in_width(width), height > width);
-            let is_turned = self.is_high.replace(is_high) != is_high;
-            if self.room.replace(room) != room || is_turned {
+            let is_title_below = width < show::LONG;
+            // Each of them is noted, so none may end the question early.
+            let is_other = (self.is_high.replace(is_high) != is_high)
+                | (self.is_title_below.replace(is_title_below) != is_title_below)
+                | (self.room.replace(room) != room);
+            if is_other {
                 // Not while GTK gives everything its size.
                 let window = self.obj().downgrade();
                 glib::idle_add_local_once(move || {
@@ -228,6 +236,7 @@ impl Window {
             sidebar: button::round("sidebar-show-symbolic", &language.say("Show the sidebar")),
             back: button::round("go-previous-symbolic", &language.say("Back")),
             title: line("heading"),
+            titles: [row(), row()],
             add: button::round("list-add-symbolic", &language.say("Add to a playlist")),
             lines: fill(&menu, &language),
             menu,
@@ -317,6 +326,11 @@ impl Window {
         &self.parts().sidebar
     }
 
+    /// The title of the page.
+    pub fn heading(&self) -> &gtk::Label {
+        &self.parts().title
+    }
+
     /// What is said in the place of a page.
     pub fn message(&self) -> &Message {
         &self.parts().message
@@ -389,13 +403,17 @@ impl Window {
 /// the Listen page over both.
 fn arrange(parts: &Parts) {
     parts.start.append(&parts.sidebar);
-    parts.title.set_hexpand(true);
     parts.end.append(&parts.add);
+    parts.end.set_hexpand(true);
+    parts.end.set_halign(Align::End);
+    let [above, under] = &parts.titles;
+    above.append(&parts.title);
+    under.add_css_class("under");
     let top = row();
     top.add_css_class("upper");
     let ends: [&gtk::Widget; 3] = [
         parts.start.upcast_ref(),
-        parts.title.upcast_ref(),
+        above.upcast_ref(),
         parts.end.upcast_ref(),
     ];
     ends.into_iter().for_each(|widget| top.append(widget));
@@ -410,6 +428,7 @@ fn arrange(parts: &Parts) {
     below.set_hexpand(true);
     let right = gtk::Box::new(Orientation::Vertical, 0);
     right.append(&top);
+    right.append(under);
     right.append(below);
     parts.base.append(&parts.side.all);
     parts.base.append(&right);

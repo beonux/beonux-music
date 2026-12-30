@@ -249,6 +249,57 @@ fn assert_that_a_list_is_for_a_finger(window: &Window) {
     assert!(is_enough(window.adder().upcast_ref()));
 }
 
+/// No title of a page stands under the handle, however wide the window is, and it is whole.
+pub fn titles() {
+    for (locale, width) in ["en_GB.UTF-8", "fr_FR.UTF-8"]
+        .into_iter()
+        .flat_map(|locale| [400, 770, 1164, 1165].map(|width| (locale, width)))
+    {
+        let home = Home::filled("titles", 9_000);
+        let window = listens(&home, locale, width);
+        until(&format!("{width} and not {}", window.width()), || {
+            window.width() == width
+        });
+        for place in [
+            Place::Recent,
+            Place::Albums,
+            Place::Artists,
+            Place::Songs,
+            Place::Search("a".to_owned()),
+            Place::Equalizer,
+        ] {
+            window.go(place);
+            assert_that_the_title_has_room(&window);
+        }
+        window.show_now();
+        window.show_now();
+        window.make_list(&window.page().songs());
+        assert!(window.is_changing());
+        assert_that_the_title_has_room(&window);
+        shoot(&window, &format!("title-{}-{width}", &locale[..2]));
+        window.page().head.done.emit_clicked();
+        assert_that_the_title_has_room(&window);
+    }
+}
+
+/// It ends before the handle, or stands below the reach of a finger that wants the handle.
+fn assert_that_the_title_has_room(window: &Window) {
+    let title = window.heading();
+    until("a title", || title.is_mapped() && title.width() > 0);
+    for_a_while(Duration::from_millis(50));
+    let place = title.compute_bounds(window).unwrap();
+    let is_beside = place.x() + place.width() <= window.width() as f32 / 2.0 - 18.0;
+    assert!(
+        is_beside || place.y() >= 44.0,
+        "{}: {place:?}",
+        title.label()
+    );
+    assert!(!title.layout().is_ellipsized(), "{}", title.label());
+    if std::env::var_os("SAY").is_some() {
+        eprintln!("{} {} {place:?}", window.width(), title.label());
+    }
+}
+
 /// Every control lies in the window, and what a person sees of it lies on no other.
 fn assert_that_all_fits(window: &Window, count: usize) {
     let bounds = |widget: &gtk::Widget| widget.compute_bounds(window).unwrap();
@@ -278,8 +329,6 @@ pub fn middle() {
     shoot(&window, "middle");
 }
 
-/// Every control lies in a window that is as narrow as a phone. The sidebar comes when it is
-/// asked for, and goes with the choice.
 /// In a window that is higher than wide the hands lie below the picture, and nothing is cut off.
 fn assert_that_the_picture_is_on_top(window: &Window) {
     window.show_now();
@@ -299,6 +348,8 @@ fn assert_that_the_picture_is_on_top(window: &Window) {
     window.go_back();
 }
 
+/// Every control lies in a window that is as narrow as a phone. The sidebar comes when it is
+/// asked for, and goes with the choice.
 pub fn narrow() {
     let home = Home::filled("narrow", 9_000);
     let window = listens(&home, "fr_FR.UTF-8", 400);

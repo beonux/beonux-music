@@ -3,7 +3,9 @@
 .side { min-width: 217px; padding-top: 7px; }
 /* Not `.top`: GTK calls the edge of a page that is scrolled so. */
 .upper { min-height: 44px; padding: 7px 7px 7px 13px; }
-.upper .heading { padding: 0 8px; font-size: 21px; font-weight: 700; }
+.upper .heading, .under .heading { padding: 0 8px; font-size: 21px; font-weight: 700; }
+/* It begins where the bar and the rows of a list begin. */
+.under .heading { padding: 0 21px 8px; }
 
 .side .first { margin: 0 0 8px -1px; }
 .side entry.field { min-width: 89px; }
@@ -38,7 +40,7 @@ gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offs
 .display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
 .owner { font-size: 21px; }
 /* Words that change have a ground of their own. Without it a row of the old letters can stay. */
-.message .title, .message .line, .upper .heading { background: var(--bx-page); }
+.message .title, .message .line, .upper .heading, .under .heading { background: var(--bx-page); }
 .clock { font-feature-settings: "tnum"; }
 
 .floating.bar { margin: 13px 21px; padding: 5px 13px; border-radius: 34px; }

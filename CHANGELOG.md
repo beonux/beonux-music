@@ -27,3 +27,9 @@ All notable changes to this project will be documented in this file.
 - Let Rust 1.85 build the library, the version of Debian Stable.
 - Add a manual, a manual page, a threat model, recipes for Arch and Debian, and a release on trial with a list of its parts.
 - Take buttons, fields, the ways of the sidebar and lists from the sheet that all Beonux apps share: words stand in corners of 8, one symbol in a circle, the main button is the last in its row, and what is off or pressed looks so.
+- Show “Play” and “Shuffle” without a symbol beside the word, and write the name of a playlist in a field like any other.
+- Make play in the bar as large as the buttons beside it. On the Listen page and in the small player, which are there for it, it is 55 to see and to touch.
+- Put a line around each ready sound of the equalizer, so that a person sees four buttons. The chosen one has the accent.
+- Keep a little room between a knob at its end and the time beside it, and set small headings in the font of the text.
+- Let the title of a page stand below the top edge in every window that is narrower than a new one. A long title reached the handle in the middle of the edge.
+- Put a whole new playlist file in the place of the old one. A full disk left the old one cut short.

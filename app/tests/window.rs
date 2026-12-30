@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 74] = [
+const TRIES: [(&str, fn()); 75] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -145,11 +145,13 @@ const TRIES: [(&str, fn()); 74] = [
     ("every page has its look", looks::tour),
     ("a narrow window has room for everything", looks::narrow),
     ("a common window has room for everything", looks::middle),
+    ("no title stands under the handle", looks::titles),
     ("every control has room for a finger", looks::finger),
     ("nothing lies over the first song", looks::free),
 ];
 
 fn main() {
+    stage::forget_recent_files();
     gtk::init().expect("a screen, such as that of xvfb-run");
     beonux_music_app::program::install_the_style();
     let wanted = std::env::args().nth(1).unwrap_or_default();
