@@ -232,6 +232,26 @@ pub fn jump_before_another() {
     assert!(shown.contains("clock"), "a report of a fault says the time");
 }
 
+/// The next song is on its way already when a person jumps back just before its start. It plays
+/// whole all the same, after what was asked for.
+pub fn jump_from_the_end() {
+    let mut stage = Stage::new("fakesink sync=true");
+    stage.player.play(song("1.flac")).unwrap();
+    stage.player.follow(Some(song("2.flac"))).unwrap();
+    let start = Instant::now();
+    // Each song lasts half a second, and the next one is on its way a fifth before that.
+    while stage.player.place() < SECOND * 7 / 20 {
+        assert!(start.elapsed() < LONGEST, "it does not play");
+        stage.for_a_while(Duration::from_millis(5));
+    }
+    stage.player.jump(SECOND / 4);
+    assert!(stage.player.place() < SECOND * 7 / 20);
+    stage.until(Event::Next, || None);
+    let next = Instant::now();
+    stage.until(Event::Over, || None);
+    assert!(next.elapsed() > Duration::from_millis(400), "it is whole");
+}
+
 /// Start a song and end its decoder at once. True when it had more to tell.
 fn dies(stage: &mut Stage) -> bool {
     stage.player.play(song("1.flac")).unwrap();

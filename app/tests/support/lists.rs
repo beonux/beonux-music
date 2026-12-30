@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The playlists of a person.
 
+use std::time::{Duration, Instant};
+
 use beonux_music::playlist::Playlist;
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Chosen, Entry, Maker, Place};
@@ -12,7 +14,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib, graphene};
 
 use super::person::{choose, is_playing, listeners, now, titles, ENGLISH};
-use super::stage::{until, Home};
+use super::stage::{for_a_while, until, Home};
 
 /// The name of a playlist and its songs, as they are written down.
 fn lists(window: &Window) -> Vec<(String, usize)> {
@@ -269,6 +271,37 @@ pub fn deletes() {
     window.side().lists()[1].emit_clicked();
     window.change_lists(|session| session.remove_playlist(1));
     assert_eq!(window.place(), Place::Albums);
+}
+
+/// Where no playlist is on the page, there is nothing to change, to delete or to save.
+pub fn has_none() {
+    let home = Home::filled("has-none", 9_000);
+    let window = home.open(ENGLISH);
+    window.make_list(&[]);
+    window.go(Place::Albums);
+    let before = lists(&window);
+    window.begin_changing();
+    assert!(!window.is_changing());
+    window.delete_list();
+    assert_eq!((lists(&window), window.notice()), (before, None));
+    let file = home.music.join("none.m3u8");
+    window.write_list(&file);
+    assert!(!file.exists());
+}
+
+/// What was done is told for a while. Each word has its own while, also after another one.
+pub fn told_for_a_while() {
+    let home = Home::filled("told", 9_000);
+    let window = home.open(ENGLISH);
+    window.make_list(&[]);
+    window.make_list(&[]);
+    window.delete_list();
+    for_a_while(Duration::from_secs(1));
+    window.go(Place::Playlist(0));
+    window.delete_list();
+    let start = Instant::now();
+    until("it goes by itself", || window.notice().is_none());
+    assert!(start.elapsed() > Duration::from_millis(12_500));
 }
 
 /// Playlists from other players, and for them.

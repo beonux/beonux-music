@@ -227,6 +227,8 @@ pub fn wait_for_full(window: &Window, is_full: bool) {
 pub fn full() {
     let home = Home::filled("full", 60_000);
     let window = listens(&home);
+    window.notify("fullscreened");
+    assert!(!window.is_full(), "the desktop has not given it yet");
     let [_, button] = window.edge_buttons();
     button.emit_clicked();
     wait_for_full(&window, true);

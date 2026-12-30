@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 70] = [
+const TRIES: [(&str, fn()); 74] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -42,6 +42,10 @@ const TRIES: [(&str, fn()); 70] = [
     (
         "a jump leaves the song after it alone",
         plays::jump_before_another,
+    ),
+    (
+        "a jump from the end of a song leaves the next one whole",
+        plays::jump_from_the_end,
     ),
     ("a decoder that has died is told", plays::dead),
     ("a file that is no song is told", plays::broken),
@@ -79,6 +83,8 @@ const TRIES: [(&str, fn()); 70] = [
         lists::names_the_unknown,
     ),
     ("a deleted playlist comes back", lists::deletes),
+    ("a page without a playlist changes none", lists::has_none),
+    ("what was done is told for a while", lists::told_for_a_while),
     ("other players share their playlists", lists::hands_on),
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
@@ -109,6 +115,7 @@ const TRIES: [(&str, fn()); 70] = [
         "the song from last time goes on where it was",
         person::again,
     ),
+    ("an album can belong to several artists", trouble::mixed),
     (
         "albums that are found leave the page at its top",
         trouble::found,

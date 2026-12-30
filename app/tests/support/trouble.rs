@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use beonux_music::Song;
 use beonux_music_app::keys::Deed;
-use beonux_music_app::page::Place;
+use beonux_music_app::page::{Entry, Place};
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
@@ -37,6 +37,18 @@ pub fn forgets() {
         window.notice().as_deref(),
         Some("Your list of songs could not be saved.")
     );
+}
+
+/// An album with songs of two people belongs to neither.
+pub fn mixed() {
+    let home = Home::new("mixed");
+    home.put("1.wav", 300, ["Anchor", "Ana", "Best of"]);
+    home.put("2.wav", 300, ["Frost", "Ida", "Best of"]);
+    let window = home.open(ENGLISH);
+    let shown = window.page().shown();
+    let is_shared =
+        matches!(&shown[..], [Entry::Album { artist, .. }] if artist == "Several artists");
+    assert!(is_shared, "{shown:?}");
 }
 
 /// Albums that are found before those on the screen, as in the first look at the music.
@@ -125,6 +137,7 @@ pub fn damaged() {
     until("the last one", || now(&window) == "4");
     assert!(window.notice().unwrap().starts_with("3: "));
     until("the end", || !is_playing(&window));
+    close_the_notice(&window);
     window.open(vec![files[2].clone()]);
     until("it is told", || {
         window.notice().as_deref() == Some("3: This song is damaged.")
