@@ -63,6 +63,11 @@ pub fn keeps() {
     std::fs::write(home.memory.join("equalizer"), [0xFF; 200]).unwrap();
     let window = home.open(ENGLISH);
     assert!(heard(&window).is_flat(), "a damaged file is no sound");
+    // A disk that takes nothing changes nothing for the ear.
+    std::fs::remove_file(home.memory.join("equalizer")).unwrap();
+    std::fs::create_dir(home.memory.join("equalizer")).unwrap();
+    window.sliders().scales[0].set_value(5.0);
+    assert_eq!(heard(&window), Levels::default().moved(0, 5));
 }
 
 /// Each slider is for a finger, and none lies on another one or outside the page.
