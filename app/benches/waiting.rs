@@ -142,7 +142,34 @@ fn weigh(name: &str) {
     let size: usize = line.split_whitespace().nth(1).unwrap().parse().unwrap();
     let size = size / 1024;
     println!("{:<32} {size:>6} MB   limit 170 MB", name);
-    assert!(size <= 170, "the window takes too much memory");
+    assert!(
+        size <= 170,
+        "too much memory, most of it in {:#?}",
+        largest()
+    );
+}
+
+/// The ten files, or memory without a file, that take the most, with their megabytes.
+fn largest() -> Vec<(u64, String)> {
+    let all = std::fs::read_to_string("/proc/self/smaps").unwrap();
+    let (mut sizes, mut name) = (std::collections::BTreeMap::<_, u64>::new(), String::new());
+    for line in all.lines() {
+        let words: Vec<_> = line.split_whitespace().collect();
+        match words[..] {
+            ["Pss:", size, _] => {
+                *sizes.entry(name.clone()).or_default() += size.parse::<u64>().unwrap()
+            }
+            [first, ..] if !first.ends_with(':') => name = words[5..].join(" "),
+            _ => {}
+        }
+    }
+    let mut sizes: Vec<_> = sizes
+        .into_iter()
+        .map(|(name, size)| (size / 1024, name))
+        .collect();
+    sizes.sort_unstable_by(|one, other| other.cmp(one));
+    sizes.truncate(10);
+    sizes
 }
 
 /// The middle of these runs, in milliseconds. The computers of the CI are slow and shared.
