@@ -101,7 +101,7 @@ Reamp is the owner's own player. Its rules for finding music files, for fingerpr
 
 The approved drawing holds: on the left search, recently added, albums, artists, songs and playlists; on the right the chosen album or list; below the song that plays, with its place and the volume. Closing the window stops the music. The media keys, the lock screen and the control centre will reach the app through MPRIS (step 7).
 
-In a window narrower than 720 pixels the sidebar goes behind a button and the bar has two rows. The volume is then that of the computer. Only the covers near the part that is seen are drawn, four at a time: one screen above it to one below. The index is written on a thread of its own, only after something new was read and when the window closes. The window goes from the screen first.
+In a window narrower than 987 pixels the bar has two rows and an album a smaller cover. A new window is 770 wide on a screen of 1280, so this is the usual look there. Below 720 pixels the sidebar goes behind a button, and the volume is that of the computer. Only the covers near the part that is seen are drawn, four at a time: one screen above it to one below. The index is written on a thread of its own, only after something new was read and when the window closes. The window goes from the screen first.
 
 ## What it does not do
 

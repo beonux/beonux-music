@@ -8,7 +8,7 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
 use super::Window;
-use crate::bar::State;
+use crate::bar::{Room, State};
 use crate::page::{Entry, Maker, Place};
 use crate::session::{Said, Session};
 use crate::texts;
@@ -30,13 +30,10 @@ impl Window {
             Maker { library, language }.page(&place)
         });
         let entries = entries.unwrap_or_default();
-        parts
-            .message
-            .say(self.said(&place, &entries), &parts.language);
-        parts
-            .message
-            .open
-            .set_visible(!matches!(place, Place::Search(_)));
+        let said = self.said(&place, &entries);
+        parts.message.say(said, &parts.language);
+        let can_help = [Some(texts::LOOKING), Some(texts::EMPTY)].contains(&said);
+        parts.message.open.set_visible(can_help);
         parts.page.all.set_visible(!entries.is_empty());
         self.show_top(&place, &entries);
         let is_tiled = matches!(place, Place::Recent | Place::Albums);
@@ -49,10 +46,14 @@ impl Window {
             return None;
         }
         let is_looking = self.ask(Session::is_looking).unwrap_or(false);
+        let has_songs = self.ask(|session| !session.library().songs().is_empty());
         Some(match place {
             _ if is_looking => texts::LOOKING,
             Place::Search(_) => texts::NOTHING,
-            _ => texts::EMPTY,
+            _ if has_songs != Some(true) => texts::EMPTY,
+            // Songs that nobody has given a name or an album.
+            Place::Artists => texts::NOBODY,
+            _ => texts::NO_ALBUM,
         })
     }
 
@@ -135,18 +136,19 @@ impl Window {
         parts.notice.all.set_reveal_child(true);
     }
 
-    /// The sidebar makes room in a narrow window.
+    /// The bar and the sidebar make room when the window has less.
     pub(super) fn make_room(&self) {
-        let (parts, is_narrow) = (self.parts(), self.imp().is_narrow.get());
-        if is_narrow {
-            self.add_css_class("narrow");
+        let (parts, room) = (self.parts(), self.imp().room.get());
+        if room == Room::Wide {
+            self.remove_css_class("low");
         } else {
-            self.remove_css_class("narrow");
+            self.add_css_class("low");
         }
+        let is_narrow = room == Room::Narrow;
         parts.side.all.set_visible(!is_narrow);
         parts.sidebar.set_visible(is_narrow);
-        parts.bar.make_room(is_narrow);
-        parts.page.head.make_room(is_narrow);
+        parts.bar.make_room(room);
+        parts.page.head.make_room(room);
     }
 }
 

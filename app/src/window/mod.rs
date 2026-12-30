@@ -14,7 +14,7 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gio, glib, Align, Orientation};
 
-use crate::bar::{line, Bar};
+use crate::bar::{line, Bar, Room};
 use crate::covers::Covers;
 use crate::page::{Page, Place};
 use crate::play::Player;
@@ -28,8 +28,6 @@ mod show;
 
 /// So often the window looks where the song is, while one plays.
 const OFTEN: Duration = Duration::from_millis(200);
-/// Below this width the sidebar makes room for the page, and comes back at the press of a button.
-const NARROW: i32 = 720;
 
 /// What the window needs from outside.
 #[derive(Clone, Debug)]
@@ -97,7 +95,7 @@ mod imp {
         pub(super) places: RefCell<Vec<Place>>,
         /// The window looks at the songs a few times a second.
         pub(super) is_awake: Cell<bool>,
-        pub(super) is_narrow: Cell<bool>,
+        pub(super) room: Cell<Room>,
     }
 
     #[glib::object_subclass]
@@ -111,7 +109,8 @@ mod imp {
     impl WidgetImpl for Window {
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
-            if self.is_narrow.replace(width < NARROW) != (width < NARROW) {
+            let room = Room::in_width(width);
+            if self.room.replace(room) != room {
                 // Not while GTK gives everything its size.
                 let window = self.obj().downgrade();
                 glib::idle_add_local_once(move || {

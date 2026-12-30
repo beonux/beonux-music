@@ -8,6 +8,7 @@ use gtk::prelude::*;
 use gtk::{Align, Orientation};
 
 use crate::bar::line;
+use crate::bar::Room;
 use crate::covers::Art;
 
 /// The cover, the title, and the two ways to play all of it.
@@ -84,12 +85,18 @@ impl Head {
         self.art.set(cover);
     }
 
-    /// In a narrow window the cover is smaller, and stands in the middle above the words.
-    pub fn make_room(&self, is_narrow: bool) {
-        let (way, gap, side, align) = if is_narrow {
-            (Orientation::Vertical, 21, 144, Align::Center)
+    /// With less room the cover is smaller. In a narrow window it stands in the middle above the
+    /// words.
+    pub fn make_room(&self, room: Room) {
+        let is_narrow = room == Room::Narrow;
+        let (way, align) = if is_narrow {
+            (Orientation::Vertical, Align::Center)
         } else {
-            (Orientation::Horizontal, 34, 233, Align::Start)
+            (Orientation::Horizontal, Align::Start)
+        };
+        let (gap, side) = match room {
+            Room::Wide => (34, 233),
+            _ => (21, 144),
         };
         self.all.set_orientation(way);
         self.all.set_spacing(gap);

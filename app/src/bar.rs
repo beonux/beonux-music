@@ -15,6 +15,30 @@ use gtk::{Align, Orientation};
 
 use crate::covers::Art;
 
+/// How much room a window has.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Room {
+    /// The sidebar makes room for the page, and comes back at the press of a button.
+    Narrow,
+    /// The bar needs two rows beside the sidebar.
+    Middle,
+    /// Everything is there in one row.
+    #[default]
+    Wide,
+}
+
+impl Room {
+    /// The room in a window of this width.
+    #[must_use]
+    pub fn in_width(width: i32) -> Self {
+        match width {
+            ..720 => Self::Narrow,
+            720..987 => Self::Middle,
+            _ => Self::Wide,
+        }
+    }
+}
+
 /// What a person sees in the bar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct State {
@@ -140,22 +164,21 @@ impl Bar {
         }
         self.all.append(&self.rows);
         self.all.add_css_class("ground");
-        self.make_room(false);
+        self.make_room(Room::Wide);
     }
 
-    /// A narrow window has the time below the song. Its volume is that of the computer.
-    pub fn make_room(&self, is_narrow: bool) {
-        let way = if is_narrow {
-            Orientation::Vertical
-        } else {
-            Orientation::Horizontal
+    /// With less room the time stands below the song. In a narrow window the volume is that of
+    /// the computer.
+    pub fn make_room(&self, room: Room) {
+        let (way, width) = match room {
+            Room::Wide => (Orientation::Horizontal, 144),
+            _ => (Orientation::Vertical, 55),
         };
         self.rows.set_orientation(way);
         // A long title and the line share what is left.
-        self.names.set_hexpand(is_narrow);
-        self.names
-            .set_size_request(if is_narrow { 55 } else { 144 }, -1);
-        self.volume.set_visible(!is_narrow);
+        self.names.set_hexpand(room != Room::Wide);
+        self.names.set_size_request(width, -1);
+        self.volume.set_visible(room != Room::Narrow);
     }
 
     /// Show this. What is the same as before is left alone.

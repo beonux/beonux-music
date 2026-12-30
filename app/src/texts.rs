@@ -17,6 +17,16 @@ pub const EMPTY: Said = (
     "No music yet",
     "Put your songs into the folder Music. They appear here by themselves.",
 );
+/// There are songs, and none names its album.
+pub const NO_ALBUM: Said = (
+    "No albums yet",
+    "Your songs do not say which album they are from. You find them under Songs.",
+);
+/// There are songs, and none names who plays it.
+pub const NOBODY: Said = (
+    "No artists yet",
+    "Your songs do not say who plays them. You find them under Songs.",
+);
 /// A search without a result.
 pub const NOTHING: Said = ("Nothing found", "Try fewer letters, or another word.");
 
@@ -94,7 +104,7 @@ mod tests {
             Trouble::Large,
             Trouble::Unlocked,
         ];
-        let more = [LOOKING, EMPTY, NOTHING].map(|(title, more)| [title, more]);
+        let more = [LOOKING, EMPTY, NO_ALBUM, NOBODY, NOTHING].map(|(title, more)| [title, more]);
         for text in all
             .map(trouble)
             .into_iter()

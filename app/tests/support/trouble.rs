@@ -188,12 +188,19 @@ pub fn empty() {
     for_a_while(Duration::from_millis(100));
     std::fs::create_dir(&home.music).unwrap();
     let songs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../reader/tests/songs");
-    for name in ["untagged.flac", "half.flac"] {
-        std::fs::copy(songs.join(name), home.music.join(name)).unwrap();
-    }
+    let bring = |name| std::fs::copy(songs.join(name), home.music.join(name)).unwrap();
+    bring("untagged.flac");
     window.look();
+    let says = |words| until(words, || window.message().title().as_deref() == Some(words));
+    says("Pas encore d’albums");
+    assert!(!window.message().open.is_visible(), "the folder has music");
+    window.go(Place::Artists);
+    says("Pas encore d’artistes");
     window.go(Place::Songs);
-    until("it is there", || titles(&window).len() == 2);
+    until("it is there", || titles(&window).len() == 1);
+    bring("half.flac");
+    window.look();
+    until("both are there", || titles(&window).len() == 2);
     choose(&window, "untagged");
     assert!(
         !window.bar().artist.is_visible(),
