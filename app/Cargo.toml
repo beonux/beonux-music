@@ -22,8 +22,8 @@ beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "fe6f93
 beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
 beonux-music = { path = ".." }
 beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
-beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
-beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "8ed0e28" }
+beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "8ed0e28" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_20"] }
