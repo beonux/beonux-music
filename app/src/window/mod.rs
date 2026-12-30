@@ -12,6 +12,7 @@ use beonux_texts::Language;
 use beonux_video_app::dress::Offer;
 use beonux_video_app::menu::Menu;
 use beonux_video_app::message::Message;
+use beonux_video_app::news::passed_on;
 use beonux_video_app::remote::Hold;
 use beonux_video_app::small::{opener, Small};
 use gtk::prelude::*;
@@ -255,13 +256,9 @@ impl Window {
     fn begin(&self) {
         let setup = &self.parts().setup;
         let window = glib::SendWeakRef::from(self.downgrade());
-        let tell = move |news| {
-            let window = window.clone();
-            // On the thread of the window.
-            glib::idle_add_once(move || {
-                window.upgrade().inspect(|window| window.hear(news));
-            });
-        };
+        let tell = passed_on(move |news| {
+            window.upgrade().inspect(|window| window.hear(news));
+        });
         let places = Places {
             memory: setup.memory.clone(),
             music: setup.music.clone(),
