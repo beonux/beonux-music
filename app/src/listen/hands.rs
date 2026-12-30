@@ -54,17 +54,6 @@ pub struct Hands {
     shown: RefCell<Vec<Coming>>,
 }
 
-fn toggle(symbol: &str, name: &str) -> gtk::ToggleButton {
-    let toggle = gtk::ToggleButton::builder()
-        .child(&gtk::Image::from_icon_name(symbol))
-        .tooltip_text(name)
-        .css_classes(["round"])
-        .valign(Align::Center)
-        .build();
-    toggle.update_property(&[Property::Label(name)]);
-    toggle
-}
-
 impl Hands {
     /// With its words in this language.
     #[must_use]
@@ -77,8 +66,8 @@ impl Hands {
             title: line("display"),
             artist: line("owner"),
             deck: Deck::new(Rc::clone(language)),
-            shuffle: toggle("media-playlist-shuffle-symbolic", &language.say("Shuffle")),
-            repeat: toggle("media-playlist-repeat-symbolic", &language.say("Repeat")),
+            shuffle: button::toggle("media-playlist-shuffle-symbolic", &language.say("Shuffle")),
+            repeat: button::toggle("media-playlist-repeat-symbolic", &language.say("Repeat")),
             below: gtk::Box::new(Orientation::Vertical, 8),
             rows: gtk::Box::new(Orientation::Vertical, 0),
             shown: RefCell::default(),

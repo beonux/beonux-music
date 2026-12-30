@@ -5,11 +5,11 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use beonux_look::field;
+use beonux_look::way::{self, Way};
 use beonux_texts::Language;
-use gtk::accessible::Property;
 use gtk::prelude::*;
 
-use crate::bar::line;
 use crate::covers::{Art, Covers};
 use crate::page::Place;
 
@@ -33,7 +33,7 @@ pub struct Side {
     /// The first row: the menu, and the search beside it.
     pub head: gtk::Box,
     /// Finds songs, albums and artists.
-    pub search: gtk::SearchEntry,
+    pub search: gtk::Entry,
     /// One button for each of [`WAYS`].
     pub ways: Vec<gtk::ToggleButton>,
     /// Makes a playlist.
@@ -48,27 +48,21 @@ impl Side {
     /// With its names in this language.
     #[must_use]
     pub fn new(language: &Language) -> Self {
-        let search = language.say("Search");
-        let search = gtk::SearchEntry::builder()
-            .placeholder_text(&search)
-            .css_classes(["find"])
-            .build();
-        search.update_property(&[Property::Label(&language.say("Search"))]);
         let side = Self {
             all: gtk::Box::new(gtk::Orientation::Vertical, 0),
             head: gtk::Box::builder()
                 .spacing(5)
                 .css_classes(["first"])
                 .build(),
-            search,
+            search: field::search(&language.say("Search")),
             ways: WAYS
-                .map(|(_, symbol, name)| way(symbol, &language.say(name)))
+                .map(|(_, symbol, name)| symbol_way(symbol, &language.say(name)).button)
                 .into(),
             new: gtk::Button::builder()
-                .child(&way_child(
-                    &gtk::Image::from_icon_name("list-add-symbolic"),
+                .child(&loose(symbol_way(
+                    "list-add-symbolic",
                     &language.say("New playlist"),
-                ))
+                )))
                 .css_classes(["way"])
                 .build(),
             rows: gtk::Box::new(gtk::Orientation::Vertical, 0),
@@ -125,12 +119,8 @@ impl Side {
         }
         let rows = lists.iter().enumerate().map(|(at, (name, cover))| {
             let art = Art::new(21);
-            let row = gtk::ToggleButton::builder()
-                .child(&way_child(&art.all, name))
-                .css_classes(["way"])
-                .group(&self.ways[0])
-                .build();
-            row.update_property(&[Property::Label(name)]);
+            let row = way(&art.all, name).button;
+            row.set_group(Some(&self.ways[0]));
             self.rows.append(&row);
             art.show_soon(cover, covers);
             let open = Rc::clone(open);
@@ -158,22 +148,22 @@ impl Side {
     }
 }
 
-fn way_child(front: &gtk::Image, name: &str) -> gtk::Box {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let label = line("name");
-    label.set_label(name);
+/// The way of a page or a playlist. A long name is cut, as the sidebar stays as wide as it is.
+fn way(front: &gtk::Image, name: &str) -> Way {
     // As wide as a cover, so that all names begin at one line.
-    front.set_size_request(21, -1);
-    row.append(front);
-    row.append(&label);
-    row
+    front.set_size_request(21, 21);
+    let way = way::side(front, name);
+    let word = way.parts.last_child().and_downcast::<gtk::Label>();
+    word.inspect(|word| word.set_ellipsize(gtk::pango::EllipsizeMode::End));
+    way
 }
 
-fn way(symbol: &str, name: &str) -> gtk::ToggleButton {
-    let way = gtk::ToggleButton::builder()
-        .child(&way_child(&gtk::Image::from_icon_name(symbol), name))
-        .css_classes(["way"])
-        .build();
-    way.update_property(&[Property::Label(name)]);
-    way
+fn symbol_way(symbol: &str, name: &str) -> Way {
+    way(&gtk::Image::from_icon_name(symbol), name)
+}
+
+/// The symbol and the name alone, for a button that does something and leads nowhere.
+fn loose(way: Way) -> gtk::Box {
+    way.button.set_child(gtk::Widget::NONE);
+    way.parts
 }

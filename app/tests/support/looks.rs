@@ -13,7 +13,10 @@ use beonux_video_app::dress::offer;
 use gtk::prelude::*;
 
 use super::now::wait_for_full;
-use super::stage::{for_a_while, made, setup, shoot, shoot_list, until, Home, Stage};
+use super::stage::{
+    are_apart, assert_that_the_handle_has_room, for_a_while, made, setup, shoot, shoot_list, until,
+    Home, Stage,
+};
 
 /// Every page with the music of `LIBRARY`, for somebody who wants to look.
 pub fn tour() {
@@ -246,19 +249,19 @@ fn assert_that_a_list_is_for_a_finger(window: &Window) {
     assert!(is_enough(window.adder().upcast_ref()));
 }
 
-/// Every control lies in the window, and none lies on another.
+/// Every control lies in the window, and what a person sees of it lies on no other.
 fn assert_that_all_fits(window: &Window, count: usize) {
     let bounds = |widget: &gtk::Widget| widget.compute_bounds(window).unwrap();
     let (width, height) = (window.width() as f32, window.height() as f32);
     let whole = gtk::graphene::Rect::new(0.0, 0.0, width, height);
+    assert_that_the_handle_has_room(window);
     let controls = controls(window);
     assert_eq!(controls.len(), count);
     for (at, (name, widget)) in controls.iter().enumerate() {
         let place = bounds(widget);
         assert!(whole.contains_rect(&place), "{name} is outside: {place:?}");
         for (other, beside) in &controls[..at] {
-            let shared = place.intersection(&bounds(beside));
-            assert!(shared.is_none(), "{name} lies on {other}");
+            assert!(are_apart(&place, &bounds(beside)), "{name} lies on {other}");
         }
     }
 }
@@ -288,6 +291,7 @@ fn assert_that_the_picture_is_on_top(window: &Window) {
     assert_eq!(picture.width(), window.width() as f32);
     assert_eq!(picture.height(), below.y());
     let play = place(hands.deck.play.upcast_ref());
+    assert_that_the_handle_has_room(window);
     assert!(
         play.y() + play.height() <= window.height() as f32,
         "{play:?}"

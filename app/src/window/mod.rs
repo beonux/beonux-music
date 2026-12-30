@@ -425,3 +425,14 @@ fn arrange(parts: &Parts) {
 
 /// The rules of this window, after those that every window shares.
 pub const STYLE: &str = include_str!("../style.css");
+
+#[cfg(test)]
+mod tests {
+    /// Its x has four arms, which fall apart in small words.
+    #[test]
+    fn only_large_words_have_the_display_font() {
+        let display = |rule: &&str| rule.contains("Beonux Display");
+        let mut rules = super::STYLE.split('}').filter(display);
+        assert!(rules.all(|rule| rule.contains("font-size: 34px")));
+    }
+}

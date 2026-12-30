@@ -18,12 +18,12 @@ name = "beonux-music"
 path = "src/main.rs"
 
 [dependencies]
-beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "bfec8ca" }
-beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "bfec8ca" }
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "cc77d2d" }
+beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "cc77d2d" }
 beonux-music = { path = ".." }
-beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "bfec8ca" }
-beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "c13cf44" }
-beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "c13cf44" }
+beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "cc77d2d" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "4fbdd8d" }
+beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "4fbdd8d" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_20"] }

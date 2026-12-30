@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use beonux_look::button;
+use beonux_look::button::{self, Weight};
 use beonux_texts::Language;
 use gtk::prelude::*;
 use gtk::{glib, Align, Orientation};
@@ -36,11 +36,7 @@ impl Notice {
             .hexpand(true)
             .accessible_role(gtk::AccessibleRole::Alert)
             .build();
-        let undo = gtk::Button::builder()
-            .label(language.say("Undo"))
-            .css_classes(["plain"])
-            .valign(Align::Center)
-            .build();
+        let undo = button::words(&language.say("Undo"), Weight::Plain);
         let close = button::round("window-close-symbolic", &language.say("Close this message"));
         let row = gtk::Box::new(Orientation::Horizontal, 8);
         row.add_css_class("floating");

@@ -57,7 +57,7 @@ impl Popup {
         let popover = gtk::Popover::builder()
             .child(&all)
             .has_arrow(false)
-            .css_classes(["choices"])
+            .css_classes(["lines"])
             .build();
         popover.set_parent(over);
         Self {
