@@ -2,11 +2,12 @@
 //! Every way in which a person reaches the songs: buttons, knobs, keys, the search and files
 //! that are dropped.
 
-use beonux_music::Repeat;
+use beonux_music::looks::{Kind, Palette};
 use beonux_video::film::{Time, SECOND};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 
+use super::menu::again;
 use super::Window;
 use crate::keys::{deed, Deed, Focus};
 use crate::page::Place;
@@ -18,6 +19,7 @@ impl Window {
         self.listen_to_buttons();
         self.listen_to_the_sidebar();
         self.listen_to_the_menu();
+        self.listen_to_the_order();
         self.listen_to_knobs();
         self.listen_to_keys();
         self.listen_to_files();
@@ -39,10 +41,14 @@ impl Window {
 
     fn listen_to_buttons(&self) {
         let (parts, bar) = (self.parts(), self.bar());
+        let hands = &parts.listen.hands;
         for (button, deed) in [
-            (&bar.play, Deed::Toggle),
-            (&bar.previous, Deed::Previous),
-            (&bar.next, Deed::Next),
+            (&bar.deck.play, Deed::Toggle),
+            (&bar.deck.previous, Deed::Previous),
+            (&bar.deck.next, Deed::Next),
+            (&hands.deck.play, Deed::Toggle),
+            (&hands.deck.previous, Deed::Previous),
+            (&hands.deck.next, Deed::Next),
             (&bar.mute, Deed::Mute),
             (&parts.back, Deed::Back),
         ] {
@@ -53,12 +59,9 @@ impl Window {
         self.on(&parts.notice.undo, Self::undo);
         self.on(&parts.add, Self::add_the_page);
         self.on(&bar.cover, Self::show_now);
-        self.on(&parts.looks, Self::choose_a_look);
-        self.on(&parts.colours, Self::choose_colours);
         self.on(&parts.full, |window| window.act(Deed::Full));
         self.on(&parts.sidebar, |window| {
-            let side = &window.side().all;
-            side.set_visible(!side.is_visible());
+            window.show_the_side(!window.side().all.get_visible());
         });
     }
 
@@ -75,21 +78,52 @@ impl Window {
     }
 
     fn listen_to_the_menu(&self) {
-        let menu = &self.parts().menu;
-        self.on(&menu.change, Self::begin_changing);
-        self.on(&menu.save, Self::ask_for_a_place);
-        self.on(&menu.delete, Self::delete_list);
-        self.on(&menu.open, Self::ask_for_a_file);
-        self.on(&menu.equalizer, Self::show_the_equalizer);
-        self.on(&menu.shuffle, |window| {
-            let is_shuffled = window.parts().menu.shuffle.is_active();
-            window.change(|session| session.set_shuffled(is_shuffled));
+        let lines = self.lines();
+        self.on(&lines.change, Self::begin_changing);
+        self.on(&lines.save, Self::ask_for_a_place);
+        self.on(&lines.delete, Self::delete_list);
+        self.on(&lines.open, Self::ask_for_a_file);
+        self.on(&lines.equalizer, Self::show_the_equalizer);
+        let kinds = std::iter::once(None).chain(Kind::ALL.map(Some));
+        for (button, kind) in lines.kinds.iter().zip(kinds) {
+            self.on(button, move |window| window.choose_a_look(kind));
+        }
+        for (button, palette) in lines.palettes.iter().zip(Palette::ALL) {
+            self.on(button, move |window| window.choose_a_palette(palette));
+        }
+        self.mark_the_looks();
+        let window = self.downgrade();
+        self.menu().opener.connect_active_notify(move |opener| {
+            let window = window.upgrade().filter(|_| opener.is_active());
+            window.inspect(Self::limit_the_menu);
         });
-        for (button, wanted) in menu.repeats.iter().zip([Repeat::All, Repeat::One]) {
-            self.on(button, move |window| {
+    }
+
+    /// The menu is as high as there is room below its symbol on this screen.
+    fn limit_the_menu(&self) {
+        let screen = self.surface().and_then(|surface| {
+            let display = WidgetExt::display(self);
+            display.monitor_at_surface(&surface)
+        });
+        screen.inspect(|screen| self.menu().limit(screen.geometry().height()));
+    }
+
+    /// The order of the songs, in the menu and on the Listen page.
+    fn listen_to_the_order(&self) {
+        let (lines, hands) = (self.lines(), &self.listening().hands);
+        for shuffle in [&lines.shuffle, &hands.shuffle] {
+            self.on(shuffle, |window| {
                 window.change(|session| {
-                    let is_on = session.queue().repeat() == wanted;
-                    session.set_repeat(if is_on { Repeat::Off } else { wanted });
+                    let is_shuffled = session.queue().is_shuffled();
+                    session.set_shuffled(!is_shuffled);
+                });
+            });
+        }
+        for repeat in [&lines.repeat, hands.repeat.upcast_ref()] {
+            self.on(repeat, |window| {
+                window.change(|session| {
+                    let (_, next) = again(session.queue().repeat());
+                    session.set_repeat(next);
                 });
             });
         }
@@ -97,9 +131,11 @@ impl Window {
 
     fn listen_to_knobs(&self) {
         let bar = self.bar();
-        self.listen_to_knob(&bar.place, |session, seconds| {
-            session.jump((seconds.max(0.0) * SECOND as f64) as Time);
-        });
+        for place in [&bar.deck.place, &self.listening().hands.deck.place] {
+            self.listen_to_knob(place, |session, seconds| {
+                session.jump((seconds.max(0.0) * SECOND as f64) as Time);
+            });
+        }
         self.listen_to_knob(&bar.volume, |session, volume| {
             session.set_volume(volume.clamp(0.0, 100.0) as u8);
         });

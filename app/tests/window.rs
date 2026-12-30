@@ -27,7 +27,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 50] = [
+const TRIES: [(&str, fn()); 55] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -49,6 +49,11 @@ const TRIES: [(&str, fn()); 50] = [
     ("the look follows the song on its page", now::follows),
     ("a look and its colours are chosen and kept", now::chooses),
     ("the look has the full screen for itself", now::full),
+    ("a cover keeps its songs on the full screen", now::wide),
+    ("a look is chosen from any page", now::leads),
+    ("the hands reach the song and what follows", now::hands),
+    ("shuffle and repeat are the same in both places", now::order),
+    ("the window wears the colours of a cover", now::wears),
     ("an album plays from one song to the next", person::album),
     ("the bar moves the song and the sound", person::bar),
     ("the keys do what the buttons do", person::keys),

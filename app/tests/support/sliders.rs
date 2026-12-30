@@ -24,7 +24,7 @@ fn chosen(window: &Window) -> Vec<bool> {
 pub fn moves() {
     let home = Home::filled("sliders", 9_000);
     let window = home.open(ENGLISH);
-    window.equalizer().emit_clicked();
+    window.lines().equalizer.emit_clicked();
     window.show_the_equalizer();
     assert_eq!(window.place(), Place::Equalizer);
     let sliders = window.sliders();

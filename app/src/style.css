@@ -1,11 +1,12 @@
 /* Sizes are golden steps: 1 2 3 5 8 13 21 34 55 89 144 233 for space. */
-.side { min-width: 233px; padding: 13px 8px; background: var(--bx-card); border-right: 1px solid var(--bx-rim); }
+.side { min-width: 217px; padding: 7px 8px 13px; background: var(--bx-card); border-right: 1px solid var(--bx-rim); }
 /* Not `.top`: GTK calls the edge of a page that is scrolled so. */
-.upper { min-height: 55px; padding: 0 13px; border-bottom: 1px solid var(--bx-rim); }
-.upper .heading { padding: 0 8px; }
+.upper { min-height: 44px; padding: 7px 7px 7px 13px; }
+.upper .heading { padding: 0 8px; font-family: "Beonux Display", "Beonux Sans"; font-size: 21px; font-weight: 700; }
 
 /* The search and the ways below it: 34 to see, 44 to touch. */
-.find { min-height: 34px; margin: 0 0 8px; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: var(--bx-raised); background-clip: padding-box; color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
+.side .first { margin: 0 0 8px -1px; }
+.find { min-height: 34px; min-width: 89px; margin: 0; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: var(--bx-raised); background-clip: padding-box; color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
 .find:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
 .find placeholder { color: var(--bx-quiet); opacity: 1; }
 button.way { min-height: 34px; margin: 0; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: none; background-clip: padding-box; box-shadow: none; color: var(--bx-text); font-weight: 400; }
@@ -50,16 +51,7 @@ button.spoken { padding: 5px 21px 5px 13px; }
 .ground { background: linear-gradient(to bottom, transparent, var(--bx-page) 55%); }
 button.round.accent { background: var(--bx-accent); color: var(--bx-ink); }
 button.round.accent:hover, button.round.accent:active { background: var(--bx-accent); box-shadow: inset 0 0 0 2px var(--bx-ink); }
-.floating.notice { margin: 13px 21px; padding: 5px 8px 5px 21px; }
-
-menubutton.opener > button { min-width: 34px; min-height: 34px; padding: 5px; border: none; border-radius: 50%; box-shadow: none; background: none; color: var(--bx-text); -gtk-icon-size: 21px; }
-menubutton.opener > button:hover, menubutton.opener > button:checked { background: var(--bx-raised); }
-menubutton.opener > button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
-popover.choices > contents { padding: 5px; border: 1px solid var(--bx-edge); border-radius: 13px; background: var(--bx-card); color: var(--bx-text); box-shadow: 0 8px 21px rgba(4,4,12,.3); }
-popover.choices button { min-width: 144px; min-height: 34px; padding: 5px 13px; border: none; border-radius: 8px; box-shadow: none; background: none; color: var(--bx-text); font-weight: 400; }
-popover.choices button:hover { background: var(--bx-raised); }
-popover.choices button:checked { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
-popover.choices button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 1px; }
+.floating.notice { margin: 58px 21px 13px; padding: 5px 8px 5px 21px; }
 
 .caption { padding: 13px 8px 3px; font-size: 11px; font-weight: 600; color: var(--bx-quiet); }
 popover.choices .caption { padding: 8px 13px 5px; }
@@ -79,15 +71,29 @@ entry.wording selection { background: var(--bx-accent); color: var(--bx-ink); }
 .plate.now button.round:focus-visible { outline-color: var(--bx-ink); }
 entry image { opacity: 1; color: var(--bx-quiet); }
 
-/* The song that plays. The look has all the room that the words below it leave. */
-.scene { padding: 0 0 89px; }
-.scene > .names { margin: 13px 21px; }
-.low .scene { padding-bottom: 144px; }
-.full .scene { padding: 0 0 89px; }
-/* Nothing scrolls below the bar here, so the ground of the look goes on. */
-.now .ground { background: none; }
-.full .upper { border-color: transparent; }
-.full .upper .heading { background: none; }
+/* The Listen page. Its picture goes from edge to edge, and the rest is as in the sidebar. */
+.hands { background: var(--bx-card); }
+.hands .inner { padding: 89px 21px 34px; }
+.hands.low .inner { padding-top: 21px; }
+.hands .owner { margin-top: -8px; color: var(--bx-quiet); font-size: 18px; }
+.hands scale { margin: 0 -8px; }
+.hands .title { margin: 13px 0 0; font-family: "Beonux Display", "Beonux Sans"; font-size: 21px; font-weight: 700; }
+.hands .accent { min-width: 58px; min-height: 58px; }
+.hands .accent > image { -gtk-icon-size: 29px; }
+.hands button.round:checked { background: var(--bx-accent); color: var(--bx-ink); }
+button.coming { min-height: 44px; margin: 0 -8px; padding: 2px 8px; border: none; border-radius: 8px; box-shadow: none; background: none; color: var(--bx-text); font-weight: 400; }
+button.coming:hover { background: var(--bx-raised); }
+button.coming:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+.coming .art { border-radius: 5px; }
+.note { background: var(--bx-raised); color: var(--bx-quiet); }
+/* Below the top edge, so that nothing of a look lies under the symbol. */
+canvas { margin: 58px 0 0; }
+.alone canvas { margin-bottom: 89px; }
+.over button.round, .over menubutton > button { color: #FFFFFF; }
+.over button.round:hover, .over button.round:active { background: rgba(0,0,0,.5); }
+.over button.round:focus-visible { outline-color: #FFFFFF; outline-offset: -2px; }
+/* Where a look has the whole screen, its ground goes on below the bar. */
+.alone .ground { background: none; }
 button.round.cover { padding: 5px; border-radius: 13px; }
 
 /* The equalizer: the knobs stand on the line that the sound follows. */

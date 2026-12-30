@@ -9,6 +9,8 @@ use std::time::Duration;
 use beonux_look::button;
 use beonux_music::Reader;
 use beonux_texts::Language;
+use beonux_video_app::dress::Offer;
+use beonux_video_app::menu::Menu;
 use beonux_video_app::message::Message;
 use beonux_video_app::remote::Hold;
 use gtk::prelude::*;
@@ -16,10 +18,10 @@ use gtk::subclass::prelude::*;
 use gtk::{gio, glib, Align, Orientation};
 
 use crate::bar::{line, Bar, Room};
-use crate::covers::Covers;
+use crate::covers::{points, Covers};
+use crate::listen::{row, Listen, Scene};
 use crate::page::{Page, Place};
 use crate::play::Player;
-use crate::scene::Scene;
 use crate::session::{Places, Session};
 use crate::side::Side;
 use crate::sliders::Sliders;
@@ -37,7 +39,7 @@ mod popup;
 mod show;
 
 use desktop::Sleeve;
-use menu::Menu;
+use menu::{fill, Lines};
 use notice::Notice;
 use now::Controls;
 use popup::Popup;
@@ -80,20 +82,24 @@ struct Parts {
     title: gtk::Label,
     /// Puts the songs of the page into a playlist.
     add: gtk::Button,
+    /// The Beonux symbol opens it.
     menu: Menu,
+    lines: Lines,
     notice: Notice,
     popup: Popup,
-    /// The song that plays.
-    scene: Scene,
+    /// The Listen page.
+    listen: Listen,
     /// The page of the equalizer.
     sliders: Sliders,
-    /// Opens the list of looks, that of their colours, and the full screen.
-    looks: gtk::Button,
-    colours: gtk::Button,
     full: gtk::Button,
-    looks_list: Popup,
-    /// Everything above the page.
-    top: gtk::WindowHandle,
+    /// The two ends of the top edge above a page.
+    start: gtk::Box,
+    end: gtk::Box,
+    /// The page with what floats over it.
+    below: gtk::Overlay,
+    /// The sidebar and the page, and what takes their place while a person listens.
+    base: gtk::Box,
+    all: gtk::Overlay,
 }
 
 mod imp {
@@ -191,15 +197,16 @@ impl Window {
         let message = Message::new(&language);
         message.open.set_label(&language.say("Open the folder"));
         let page = Page::new(Rc::clone(&covers), &language, choose);
-        let scene = Scene::new(setup.memory.clone());
+        let menu = Menu::new(&language.say("Menu"));
         let parts = Parts {
-            looks: button::round("audio-x-generic-symbolic", &language.say("Visualization")),
-            colours: button::round("preferences-color-symbolic", &language.say("Colours")),
             full: button::round("view-fullscreen-symbolic", &language.say("Full screen")),
-            looks_list: Popup::new(&scene.all),
-            scene,
+            listen: Listen::new(setup.memory.clone(), &language),
             sliders: Sliders::new(setup.memory.clone(), &language),
-            top: gtk::WindowHandle::new(),
+            start: row(),
+            end: row(),
+            below: gtk::Overlay::new(),
+            base: gtk::Box::new(Orientation::Horizontal, 0),
+            all: gtk::Overlay::new(),
             side: Side::new(&language),
             popup: Popup::new(&page.all),
             page,
@@ -210,14 +217,16 @@ impl Window {
             back: button::round("go-previous-symbolic", &language.say("Back")),
             title: line("heading"),
             add: button::round("list-add-symbolic", &language.say("Add to a playlist")),
-            menu: Menu::new(&language),
+            lines: fill(&menu, &language),
+            menu,
             notice: Notice::new(&language),
             setup,
             language,
         };
         // Until the window is narrow.
         parts.sidebar.set_visible(false);
-        self.set_child(Some(&arranged(&parts)));
+        arrange(&parts);
+        self.set_child(Some(&parts.all));
         self.imp().parts.set(parts).expect("it is filled once");
         self.listen();
     }
@@ -303,19 +312,27 @@ impl Window {
 
     /// The lines of the list that is open over the page.
     pub fn open_lines(&self) -> Vec<gtk::Button> {
-        let parts = self.parts();
-        [parts.popup.buttons(), parts.looks_list.buttons()].concat()
+        self.parts().popup.buttons()
     }
 
-    /// The page of the song that plays.
+    /// The Listen page.
+    pub fn listening(&self) -> &Listen {
+        &self.parts().listen
+    }
+
+    /// Its picture.
     pub fn scene(&self) -> &Scene {
-        &self.parts().scene
+        &self.listening().scene
     }
 
-    /// Opens the page of the equalizer from the menu.
-    #[must_use]
-    pub fn equalizer(&self) -> &gtk::Button {
-        &self.parts().menu.equalizer
+    /// The menu behind the Beonux symbol.
+    pub fn menu(&self) -> &Menu {
+        &self.parts().menu
+    }
+
+    /// What the menu holds.
+    pub fn lines(&self) -> &Lines {
+        &self.parts().lines
     }
 
     /// The page of the equalizer.
@@ -323,11 +340,19 @@ impl Window {
         &self.parts().sliders
     }
 
-    /// Open the list of looks, that of their colours, and the full screen.
+    /// Goes back to the page before, and gives the window the whole screen.
     #[must_use]
-    pub fn scene_buttons(&self) -> [&gtk::Button; 3] {
+    pub fn edge_buttons(&self) -> [&gtk::Button; 2] {
         let parts = self.parts();
-        [&parts.looks, &parts.colours, &parts.full]
+        [&parts.back, &parts.full]
+    }
+
+    /// Give the colours of each cover to this choice, which may want them.
+    pub fn wear(&self, offer: &Rc<Offer>) {
+        let offer = Rc::clone(offer);
+        self.bar().art.listen(move |cover| {
+            offer.show_cover(cover.map(points).unwrap_or_default());
+        });
     }
 
     /// The button that puts the page into a playlist.
@@ -343,40 +368,41 @@ impl Window {
     }
 }
 
-/// Everything in its place: the sidebar on the left, the page and its bar on the right.
-fn arranged(parts: &Parts) -> gtk::Box {
-    let top = gtk::Box::new(Orientation::Horizontal, 5);
-    top.add_css_class("upper");
+/// Put everything into its place: the sidebar on the left, the page and its bar on the right, and
+/// the Listen page over both.
+fn arrange(parts: &Parts) {
+    parts.start.append(&parts.sidebar);
     parts.title.set_hexpand(true);
-    let widgets: [&gtk::Widget; 8] = [
-        parts.sidebar.upcast_ref(),
-        parts.back.upcast_ref(),
+    parts.end.append(&parts.add);
+    let top = row();
+    top.add_css_class("upper");
+    let ends: [&gtk::Widget; 3] = [
+        parts.start.upcast_ref(),
         parts.title.upcast_ref(),
-        parts.add.upcast_ref(),
-        parts.looks.upcast_ref(),
-        parts.colours.upcast_ref(),
-        parts.full.upcast_ref(),
-        parts.menu.opener.upcast_ref(),
+        parts.end.upcast_ref(),
     ];
-    widgets.into_iter().for_each(|widget| top.append(widget));
-    parts.top.set_child(Some(&top));
-    let below = gtk::Overlay::new();
+    ends.into_iter().for_each(|widget| top.append(widget));
+    let top = gtk::WindowHandle::builder().child(&top).build();
+    let below = &parts.below;
     below.set_child(Some(&parts.page.all));
-    below.add_overlay(&parts.scene.all);
     below.add_overlay(&parts.sliders.all);
     below.add_overlay(&parts.message.all);
-    below.add_overlay(&parts.notice.all);
     parts.bar.all.set_valign(Align::End);
     below.add_overlay(&parts.bar.all);
     below.set_vexpand(true);
     below.set_hexpand(true);
     let right = gtk::Box::new(Orientation::Vertical, 0);
-    right.append(&parts.top);
-    right.append(&below);
-    let all = gtk::Box::new(Orientation::Horizontal, 0);
-    all.append(&parts.side.all);
-    all.append(&right);
-    all
+    right.append(&top);
+    right.append(below);
+    parts.base.append(&parts.side.all);
+    parts.base.append(&right);
+    let all = &parts.all;
+    all.set_child(Some(&parts.base));
+    all.add_overlay(&parts.listen.all);
+    all.set_measure_overlay(&parts.listen.all, true);
+    all.add_overlay(&parts.listen.top);
+    all.add_overlay(&parts.notice.all);
+    parts.listen.set_visible(false);
 }
 
 /// The rules of this window, after those that every window shares.

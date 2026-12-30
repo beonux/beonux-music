@@ -74,7 +74,7 @@ pub fn album() {
     let shown = (bar.title.label(), bar.artist.label());
     assert_eq!((shown.0.as_str(), shown.1.as_str()), ("Beacon", "Ana"));
     until("one row is marked", || window.page().marked() == 1);
-    assert_eq!(bar.play.tooltip_text().as_deref(), Some("Pause"));
+    assert_eq!(bar.deck.play.tooltip_text().as_deref(), Some("Pause"));
     until("the next one", || now(&window) == "Current");
     until("the end", || !is_playing(&window));
     assert!(window
@@ -97,24 +97,25 @@ pub fn bar() {
     window.go(Place::Songs);
     choose(&window, "Beacon");
     until("it is heard", || place(&window) > 0);
-    until("its length", || bar.clocks()[1] == "0:09");
-    bar.place
+    until("its length", || bar.deck.clocks()[1] == "0:09");
+    bar.deck
+        .place
         .emit_by_name::<bool>("change-value", &[&gtk::ScrollType::Jump, &5.0]);
     assert!(place(&window) >= 5 * SECOND);
-    until("the clock", || bar.clocks()[0] == "0:05");
-    bar.previous.emit_clicked();
+    until("the clock", || bar.deck.clocks()[0] == "0:05");
+    bar.deck.previous.emit_clicked();
     assert_eq!(now(&window), "Beacon", "first to its start");
     assert!(place(&window) < SECOND);
-    bar.previous.emit_clicked();
+    bar.deck.previous.emit_clicked();
     assert_eq!(now(&window), "Anchor");
-    bar.previous.emit_clicked();
+    bar.deck.previous.emit_clicked();
     assert_eq!(now(&window), "Anchor", "nothing is before it");
-    bar.next.emit_clicked();
+    bar.deck.next.emit_clicked();
     assert_eq!(now(&window), "Beacon");
-    bar.play.emit_clicked();
+    bar.deck.play.emit_clicked();
     assert!(!is_playing(&window));
-    assert_eq!(bar.play.tooltip_text().as_deref(), Some("Play"));
-    bar.play.emit_clicked();
+    assert_eq!(bar.deck.play.tooltip_text().as_deref(), Some("Play"));
+    bar.deck.play.emit_clicked();
     assert!(is_playing(&window));
     bar.volume
         .emit_by_name::<bool>("change-value", &[&gtk::ScrollType::Jump, &40.0]);
@@ -128,7 +129,7 @@ pub fn bar() {
     assert_eq!(bar.volume.value(), 40.0);
     window.go(Place::Songs);
     choose(&window, "Glass");
-    bar.next.emit_clicked();
+    bar.deck.next.emit_clicked();
     assert!(!is_playing(&window), "nothing comes after the last one");
 }
 
@@ -164,7 +165,7 @@ pub fn keys() {
     assert!(!press(Key::Right, none), "it moves in the page");
     assert!(press(Key::f, command));
     assert!(!press(Key::space, none), "the search takes it");
-    window.bar().play.grab_focus();
+    window.bar().deck.play.grab_focus();
     assert!(!press(Key::space, none), "the button takes it");
     assert!(press(Key::m, none) && window.bar().volume.value() == 0.0);
     choose(&window, "Beacon");
@@ -242,11 +243,6 @@ pub fn named(window: &Window, name: &str) -> gtk::Button {
     look(window.upcast_ref(), name).expect("a button with this name")
 }
 
-/// The button in the menu with this name.
-fn choice(window: &Window, name: &str) -> gtk::ToggleButton {
-    named(window, name).downcast().unwrap()
-}
-
 pub fn order() {
     let home = Home::filled("order", 1_200);
     let window = home.open(ENGLISH);
@@ -254,26 +250,19 @@ pub fn order() {
     let is_shuffled = || window.ask(|session| session.queue().is_shuffled()).unwrap();
     choose(&window, "Winter");
     choose(&window, "Glass");
-    let all = choice(&window, "Repeat all");
-    let one = choice(&window, "Repeat this song");
+    let lines = window.lines();
     // Glass is the last one, and that was said already when the order changes.
     until("its end is near", || {
         window.ask(|session| session.player().is_last()).unwrap()
     });
-    all.emit_clicked();
-    assert_eq!(
-        (repeat(), all.is_active(), one.is_active()),
-        (Repeat::All, true, false)
-    );
+    lines.repeat.emit_clicked();
+    assert_eq!(repeat(), Repeat::All);
     until("the first one again", || now(&window) == "Frost");
-    one.emit_clicked();
-    assert_eq!(
-        (repeat(), all.is_active(), one.is_active()),
-        (Repeat::One, false, true)
-    );
-    one.emit_clicked();
+    lines.repeat.emit_clicked();
+    assert_eq!(repeat(), Repeat::One);
+    lines.repeat.emit_clicked();
     assert_eq!(repeat(), Repeat::Off);
-    let shuffle = choice(&window, "Shuffle");
+    let shuffle = &lines.shuffle;
     shuffle.emit_clicked();
     assert!(is_shuffled() && shuffle.is_active());
     shuffle.emit_clicked();
@@ -296,7 +285,7 @@ pub fn again() {
         (now(&window).as_str(), is_playing(&window)),
         ("Current", false)
     );
-    assert_eq!(window.bar().clocks()[0], "0:04");
+    assert_eq!(window.bar().deck.clocks()[0], "0:04");
     window.act(Deed::Toggle);
     assert!((4 * SECOND..5 * SECOND).contains(&place(&window)));
     until("it goes on", || place(&window) > 9 * SECOND / 2);

@@ -78,6 +78,10 @@ mod imp {
         const NAME: &'static str = "BeonuxMusicCanvas";
         type Type = super::Canvas;
         type ParentType = gtk::Widget;
+
+        fn class_init(class: &mut Self::Class) {
+            class.set_css_name("canvas");
+        }
     }
 
     impl ObjectImpl for Canvas {}

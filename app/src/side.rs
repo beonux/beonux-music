@@ -30,6 +30,8 @@ pub const WAYS: [(Place, &str, &str); 4] = [
 pub struct Side {
     /// All of it.
     pub all: gtk::Box,
+    /// The first row: the menu, and the search beside it.
+    pub head: gtk::Box,
     /// Finds songs, albums and artists.
     pub search: gtk::SearchEntry,
     /// One button for each of [`WAYS`].
@@ -54,6 +56,10 @@ impl Side {
         search.update_property(&[Property::Label(&language.say("Search"))]);
         let side = Self {
             all: gtk::Box::new(gtk::Orientation::Vertical, 0),
+            head: gtk::Box::builder()
+                .spacing(5)
+                .css_classes(["first"])
+                .build(),
             search,
             ways: WAYS
                 .map(|(_, symbol, name)| way(symbol, &language.say(name)))
@@ -70,7 +76,11 @@ impl Side {
             shown: RefCell::default(),
         };
         side.all.add_css_class("side");
-        side.all.append(&side.search);
+        side.search.set_hexpand(true);
+        // The search fills its row, and the sidebar stays as wide as it is.
+        side.all.set_hexpand(false);
+        side.head.append(&side.search);
+        side.all.append(&side.head);
         for way in &side.ways {
             way.set_group(side.ways.first().filter(|first| *first != way));
             side.all.append(way);

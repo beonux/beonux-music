@@ -8,7 +8,8 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
 use super::Window;
-use crate::bar::{Room, State};
+use crate::bar::Room;
+use crate::deck::State;
 use crate::page::{Entry, Maker, Place};
 use crate::session::{Said, Session};
 use crate::texts;
@@ -24,7 +25,7 @@ impl Window {
     pub(super) fn refresh(&self) {
         let place = self.place();
         let parts = self.parts();
-        self.show_scene(place == Place::Now);
+        self.show_listen(place == Place::Now);
         parts.sliders.all.set_visible(place == Place::Equalizer);
         let entries = self.ask(|session| {
             let maker = Maker {
@@ -79,12 +80,11 @@ impl Window {
             (Place::Artists, _) => "Artists",
             (Place::Songs, _) => "Songs",
             (Place::Search(_), _) => "Search",
-            (Place::Now, _) => "Now playing",
             (Place::Equalizer, _) => "Equalizer",
             (Place::Playlist(_), _) if self.is_changing() => "Change this playlist",
             (Place::Playlist(_), _) => "Playlist",
             // The large title says it below.
-            (Place::Album(_) | Place::Artist(_), _) => "",
+            (Place::Album(_) | Place::Artist(_) | Place::Now, _) => "",
         };
         parts.title.set_label(&parts.language.say(name));
         parts.back.set_visible(self.imp().places.borrow().len() > 1);
@@ -93,7 +93,7 @@ impl Window {
             Place::Album(_) | Place::Artist(_) | Place::Playlist(_)
         );
         parts.add.set_visible(has_songs && !self.is_changing());
-        parts.menu.show_own(matches!(place, Place::Playlist(_)));
+        parts.lines.show_own(matches!(place, Place::Playlist(_)));
     }
 
     /// Show the song in the bar, and mark it on the page.
@@ -102,6 +102,7 @@ impl Window {
         let bar = &parts.bar;
         let now = self.ask(|session| {
             bar.show(state(session));
+            parts.listen.hands.deck.show(state(session));
             let player = session.player();
             let song = session.now().map(|(id, song)| (id, song.clone()));
             (song, player.is_playing())
@@ -123,21 +124,25 @@ impl Window {
     fn show_names(&self, song: &Song) {
         let parts = self.parts();
         let artist = song.tags.artist.as_deref().or(song.owner());
+        self.show_hands(song, artist.unwrap_or_default());
         parts.bar.title.set_label(&song.name());
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
-        parts.scene.show(&song.name(), artist.unwrap_or_default());
         parts.bar.art.show(&song.path, &parts.covers);
     }
 
     fn show_order(&self) {
-        let menu = &self.parts().menu;
+        let parts = self.parts();
         let order = self.ask(|session| (session.queue().is_shuffled(), session.queue().repeat()));
         let (is_shuffled, repeat) = order.unwrap_or_default();
-        menu.shuffle.set_active(is_shuffled);
-        for (button, wanted) in menu.repeats.iter().zip([Repeat::All, Repeat::One]) {
-            button.set_active(repeat == wanted);
-        }
+        parts.lines.show_order(is_shuffled, repeat, &parts.language);
+        let hands = &parts.listen.hands;
+        hands.shuffle.set_active(is_shuffled);
+        let (symbol, name) = match repeat {
+            Repeat::One => ("media-playlist-repeat-song-symbolic", "Repeat this song"),
+            _ => ("media-playlist-repeat-symbolic", "Repeat all"),
+        };
+        hands.show_repeat(symbol, &parts.language.say(name), repeat != Repeat::Off);
     }
 
     /// Say what went wrong. It stays until a person closes it, or until the next one.
@@ -161,6 +166,12 @@ impl Window {
         parts.notice.warn(&text);
     }
 
+    /// Show the sidebar, or let the page have its room. The menu goes with it.
+    pub(super) fn show_the_side(&self, is_shown: bool) {
+        self.side().all.set_visible(is_shown);
+        self.settle();
+    }
+
     /// The bar and the sidebar make room when the window has less.
     pub(super) fn make_room(&self) {
         let (parts, room) = (self.parts(), self.imp().room.get());
@@ -169,10 +180,10 @@ impl Window {
         } else {
             self.add_css_class("low");
         }
-        // The full screen belongs to the look.
-        let is_narrow = room == Room::Narrow || self.is_full();
+        let is_narrow = room == Room::Narrow;
         parts.side.all.set_visible(!is_narrow);
-        parts.sidebar.set_visible(is_narrow && !self.is_full());
+        parts.sidebar.set_visible(is_narrow);
+        self.settle();
         parts.bar.make_room(room);
         parts.page.make_room(room);
         parts.sliders.make_room(room);

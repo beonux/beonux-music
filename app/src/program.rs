@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use beonux_texts::Language;
+use beonux_video_app::dress::{offer, Offer};
 use beonux_video_app::remote::{kinds, About, Remote};
 use beonux_video_app::CONTROLS;
 use gtk::prelude::*;
@@ -18,12 +19,19 @@ use crate::window::{Setup, Window, STYLE};
 struct Program {
     setup: Setup,
     remote: OnceCell<Rc<Remote>>,
+    colours: OnceCell<Rc<Offer>>,
 }
 
 impl Program {
     /// Offer the player to the media keys and the lock screen, where there is a desktop.
     fn begin(&self, app: &gtk::Application) {
         install_the_style();
+        let file = self.setup.memory.join("colours");
+        let display = gtk::gdk::Display::default();
+        let offer = display.map(|display| offer(app, &display, file));
+        offer
+            .into_iter()
+            .for_each(|offer| self.colours.set(offer).unwrap_or_default());
         let bus = app.dbus_connection();
         let remote = bus.and_then(|bus| Remote::new(&bus, about(&self.setup.locale)).ok());
         remote
@@ -37,6 +45,7 @@ impl Program {
         there.unwrap_or_else(|| {
             let window = Window::new(app, self.setup.clone());
             self.remote.get().inspect(|remote| window.hold(remote));
+            self.colours.get().inspect(|offer| window.wear(offer));
             window
         })
     }
@@ -62,6 +71,7 @@ pub fn run(setup: Setup) -> glib::ExitCode {
     let program = Rc::new(Program {
         setup,
         remote: OnceCell::new(),
+        colours: OnceCell::new(),
     });
     let own = Rc::clone(&program);
     app.connect_startup(move |app| own.begin(app));

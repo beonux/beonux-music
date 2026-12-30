@@ -9,10 +9,11 @@ use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Place, Row};
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
+use beonux_video_app::dress::offer;
 use gtk::prelude::*;
 
 use super::now::wait_for_full;
-use super::stage::{for_a_while, made, setup, shoot, until, Home, Stage};
+use super::stage::{for_a_while, made, setup, shoot, shoot_list, until, Home, Stage};
 
 /// Every page with the music of `LIBRARY`, for somebody who wants to look.
 pub fn tour() {
@@ -23,6 +24,10 @@ pub fn tour() {
     let locale = std::env::var("LOCALE").unwrap_or_default();
     let width = std::env::var("WIDTH").map_or(1165, |width| width.parse().unwrap());
     let window = made(setup(&locale, &PathBuf::from(music), &memory), (width, 720));
+    let display = WidgetExt::display(&window.0);
+    let colours = memory.join("colours");
+    let offer = offer(&window.application().unwrap(), &display, colours);
+    window.wear(&offer);
     let is_done = || !window.ask(Session::is_looking).unwrap();
     until("every song is there", is_done);
     shoot(&window, "albums");
@@ -67,23 +72,33 @@ fn tour_of_the_song(window: &Window) {
         (Kind::Stereo, Palette::Clear),
         (Kind::Aurora, Palette::Vivid),
     ] {
-        window.scene().choose(kind);
+        window.choose_a_look(Some(kind));
         window.scene().colour(palette);
         for_a_while(Duration::from_secs(1));
         shoot(window, &format!("now-{}", kind.name().replace(' ', "-")));
     }
-    let [looks, colours, _] = window.scene_buttons();
-    looks.emit_clicked();
-    shoot(window, "now-looks");
-    window.open_lines()[0].emit_clicked();
-    colours.emit_clicked();
-    shoot(window, "now-colours");
-    window.open_lines()[0].emit_clicked();
+    let menu = window.menu();
+    menu.opener.popup();
+    shoot_list(&menu.opener, "menu");
+    for (page, name) in [
+        (&window.lines().looks, "looks"),
+        (&window.lines().colours, "colours"),
+    ] {
+        menu.close();
+        for_a_while(Duration::from_millis(300));
+        menu.opener.popup();
+        page.emit_clicked();
+        shoot_list(&menu.opener, &format!("menu-{name}"));
+    }
+    menu.close();
+    window.choose_a_look(None);
+    shoot(window, "now-cover");
+    window.choose_a_look(Some(Kind::Aurora));
     window.act(Deed::Full);
     wait_for_full(window, true);
     for_a_while(Duration::from_secs(1));
     shoot(window, "now-full");
-    window.show_now();
+    window.act(Deed::Full);
     wait_for_full(window, false);
 }
 
@@ -118,10 +133,10 @@ fn controls(window: &Window) -> Vec<(&'static str, gtk::Widget)> {
     let head = &window.page().head;
     let mut all: Vec<(&str, gtk::Widget)> = vec![
         ("cover", bar.cover.clone().upcast()),
-        ("previous", bar.previous.clone().upcast()),
-        ("play", bar.play.clone().upcast()),
-        ("next", bar.next.clone().upcast()),
-        ("place", bar.place.clone().upcast()),
+        ("previous", bar.deck.previous.clone().upcast()),
+        ("play", bar.deck.play.clone().upcast()),
+        ("next", bar.deck.next.clone().upcast()),
+        ("place", bar.deck.place.clone().upcast()),
         ("mute", bar.mute.clone().upcast()),
         ("volume", bar.volume.clone().upcast()),
         ("play all", head.play.clone().upcast()),
@@ -143,7 +158,7 @@ fn listens(home: &Home, locale: &str, width: i32) -> Stage {
     window.go(Place::Album(album.unwrap()));
     until("the album", || window.page().head.play.is_mapped());
     window.page().head.play.emit_clicked();
-    until("the bar", || window.bar().play.is_mapped());
+    until("the bar", || window.bar().deck.play.is_mapped());
     for_a_while(Duration::from_millis(100));
     window
 }
@@ -229,12 +244,30 @@ pub fn middle() {
     until("a window of the desktop", || window.width() == 770);
     until("two rows", || window.has_css_class("low"));
     assert_that_all_fits(&window, 14);
-    assert!(window.bar().place.width() >= 144);
+    assert!(window.bar().deck.place.width() >= 144);
     shoot(&window, "middle");
 }
 
 /// Every control lies in a window that is as narrow as a phone. The sidebar comes when it is
 /// asked for, and goes with the choice.
+/// In a window that is higher than wide the hands lie below the picture, and nothing is cut off.
+fn assert_that_the_picture_is_on_top(window: &Window) {
+    window.show_now();
+    let (scene, hands) = (window.scene(), &window.listening().hands);
+    until("the page", || hands.deck.play.is_mapped());
+    for_a_while(Duration::from_millis(100));
+    let place = |widget: &gtk::Widget| widget.compute_bounds(window).unwrap();
+    let (picture, below) = (place(scene.all.upcast_ref()), place(hands.all.upcast_ref()));
+    assert_eq!(picture.width(), window.width() as f32);
+    assert_eq!(picture.height(), below.y());
+    let play = place(hands.deck.play.upcast_ref());
+    assert!(
+        play.y() + play.height() <= window.height() as f32,
+        "{play:?}"
+    );
+    window.go_back();
+}
+
 pub fn narrow() {
     let home = Home::filled("narrow", 9_000);
     let window = listens(&home, "fr_FR.UTF-8", 400);
@@ -248,6 +281,7 @@ pub fn narrow() {
     assert!(window.side().all.is_visible());
     window.side().ways[3].emit_clicked();
     assert!(!window.side().all.is_visible() && window.place() == Place::Songs);
+    assert_that_the_picture_is_on_top(&window);
     window.set_default_size(1165, 720);
     until("the sidebar comes back", || window.side().all.is_visible());
     assert!(!sidebar.is_visible() && window.bar().volume.is_visible());

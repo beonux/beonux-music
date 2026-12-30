@@ -260,6 +260,15 @@ impl Session {
         }
     }
 
+    /// Go to the song at this place in the order of playing.
+    pub fn go_to(&mut self, turn: usize) {
+        if self.index.queue.jump(turn).is_some() {
+            self.broken = 0;
+            self.index.place = 0;
+            self.begin();
+        }
+    }
+
     /// Go to the start of the song, or to the one before when it has only just begun.
     pub fn previous(&mut self) {
         self.broken = 0;
