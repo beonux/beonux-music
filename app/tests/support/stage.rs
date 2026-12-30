@@ -185,6 +185,25 @@ pub fn made(setup: Setup, size: (i32, i32)) -> Stage {
     window
 }
 
+/// Whether what a person sees of these two is apart. Between two buttons are 8, and each has 5
+/// around it for a finger, so there they share 2.
+pub fn are_apart(one: &gtk::graphene::Rect, other: &gtk::graphene::Rect) -> bool {
+    let shared = one.intersection(other);
+    shared.is_none_or(|shared| shared.width() <= 2.0)
+}
+
+/// The handle of a window stands at the middle of its top edge, and no control lies there.
+pub fn assert_that_the_handle_has_room(window: &Window) {
+    let middle = f64::from(window.width()) / 2.0;
+    for side in [-18.0, 0.0, 18.0] {
+        for depth in [2.0, 22.0, 42.0] {
+            let hit = window.pick(middle + side, depth, gtk::PickFlags::DEFAULT);
+            let button = hit.and_then(|hit| hit.ancestor(gtk::Button::static_type()));
+            assert!(button.is_none(), "{button:?} lies at {side}, {depth}");
+        }
+    }
+}
+
 /// Let the window work until this holds.
 pub fn until(what: &str, holds: impl Fn() -> bool) {
     let start = Instant::now();
@@ -230,6 +249,8 @@ fn draw(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Native>), file: &Path) {
     let paintable = gtk::WidgetPaintable::new(Some(widget));
     let draw = || {
         let snapshot = gtk::Snapshot::new();
+        // Two points for each one of the window, as on a fine screen.
+        snapshot.scale(2.0, 2.0);
         paintable.snapshot(&snapshot, widget.width().into(), widget.height().into());
         snapshot.to_node()
     };

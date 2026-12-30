@@ -26,3 +26,4 @@ All notable changes to this project will be documented in this file.
 - Let a press reach the first song of a list. The hidden notice lay over it.
 - Let Rust 1.85 build the library, the version of Debian Stable.
 - Add a manual, a manual page, a threat model, recipes for Arch and Debian, and a release on trial with a list of its parts.
+- Take buttons, fields, the ways of the sidebar and lists from the sheet that all Beonux apps share: words stand in corners of 8, one symbol in a circle, the main button is the last in its row, and what is off or pressed looks so.

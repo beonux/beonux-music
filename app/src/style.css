@@ -1,18 +1,12 @@
 /* Sizes are golden steps: 1 2 3 5 8 13 21 34 55 89 144 233 for space. */
-.side { min-width: 217px; padding: 7px 8px 13px; background: var(--bx-card); border-right: 1px solid var(--bx-rim); }
+/* Its symbol stands as high as the title beside it. */
+.side { min-width: 217px; padding-top: 7px; }
 /* Not `.top`: GTK calls the edge of a page that is scrolled so. */
 .upper { min-height: 44px; padding: 7px 7px 7px 13px; }
-.upper .heading { padding: 0 8px; font-family: "Beonux Display", "Beonux Sans"; font-size: 21px; font-weight: 700; }
+.upper .heading { padding: 0 8px; font-size: 21px; font-weight: 700; }
 
-/* The search and the ways below it: 34 to see, 44 to touch. */
 .side .first { margin: 0 0 8px -1px; }
-.find { min-height: 34px; min-width: 89px; margin: 0; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: var(--bx-raised); background-clip: padding-box; color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
-.find:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
-.find placeholder { color: var(--bx-quiet); opacity: 1; }
-button.way { min-height: 34px; margin: 0; padding: 0 8px; border: 5px solid transparent; border-width: 5px 0; border-radius: 13px; background: none; background-clip: padding-box; box-shadow: none; color: var(--bx-text); font-weight: 400; }
-button.way:hover { background-color: var(--bx-raised); }
-button.way:checked { background-color: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
-button.way:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -5px; }
+.side entry.field { min-width: 89px; }
 
 listview, gridview { background: none; color: var(--bx-text); }
 /* The last rows can be scrolled out from under the bar. */
@@ -23,6 +17,7 @@ gridview { padding: 21px 21px 89px; }
 listview > row { padding: 0; border-radius: 13px; background: none; outline: none; }
 .plate { min-height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 8px; }
 row:hover > box > .plate { background: var(--bx-raised); }
+row:active > box > .plate { box-shadow: inset 0 0 0 1px var(--bx-edge); }
 row:focus-visible > box > .plate { outline: 2px solid var(--bx-text); outline-offset: -2px; }
 .plate.now, row:hover > box > .plate.now { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
 .plate .name { font-weight: inherit; }
@@ -33,46 +28,42 @@ row:focus-visible > box > .plate { outline: 2px solid var(--bx-text); outline-of
 
 gridview > child { padding: 8px; border-radius: 13px; background: none; outline: none; }
 gridview > child:hover { background: var(--bx-raised); }
+gridview > child:active { box-shadow: inset 0 0 0 1px var(--bx-edge); }
 gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
 
 .art { border-radius: 8px; background: var(--bx-card); color: var(--bx-quiet); }
 .bar .art, .plate .art { border-radius: 5px; }
-.way .art, .choices .art { border-radius: 3px; }
+.way .art, .lines .art { border-radius: 3px; }
 .head { padding: 13px 13px 34px; }
 .display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
 .owner { font-size: 21px; }
 /* Words that change have a ground of their own. Without it a row of the old letters can stay. */
 .message .title, .message .line, .upper .heading { background: var(--bx-page); }
-button.spoken { padding: 5px 21px 5px 13px; }
 .clock { font-feature-settings: "tnum"; }
 
 .floating.bar { margin: 13px 21px; padding: 5px 13px; border-radius: 34px; }
 /* Rows that lie below the bar fade into the page, so that no half line looks out under it. */
 .ground { background: linear-gradient(to bottom, transparent, var(--bx-page) 55%); }
-button.round.accent { background: var(--bx-accent); color: var(--bx-ink); }
-button.round.accent:hover, button.round.accent:active { background: var(--bx-accent); box-shadow: inset 0 0 0 2px var(--bx-ink); }
 .floating.notice { margin: 58px 21px 13px; padding: 5px 8px 5px 21px; }
 
-.caption { padding: 13px 8px 3px; font-size: 11px; font-weight: 600; color: var(--bx-quiet); }
-popover.choices .caption { padding: 8px 13px 5px; }
-popover.choices separator { min-height: 1px; margin: 5px 8px; background: var(--bx-rim); }
+.caption { padding: 13px 13px 3px; font-size: 11px; font-weight: 600; color: var(--bx-quiet); }
+popover.lines .caption { padding: 8px 13px 5px; }
+popover.lines separator { min-height: 1px; margin: 5px 8px; background: var(--bx-rim); }
 /* A button in a row is 44 for a finger, and the row that a person sees stays 34. */
 .plate button.round { margin: -5px 0; }
 .plate button.round:last-child { margin-right: -8px; }
 .plate button.round:first-child { margin-left: -8px; }
 .plate button.round:focus-visible { outline-offset: -7px; }
-row:hover > box > .plate button.round:hover { background: none; box-shadow: inset 0 0 0 5px transparent; }
+row:hover > box > .plate button.round:hover { background: none; box-shadow: inset 0 0 0 1px var(--bx-edge); }
+row:hover > box > .plate button.round:active { box-shadow: inset 0 0 0 2px var(--bx-accent); }
 .plate.gone, row:hover > box > .plate.gone { background: none; color: var(--bx-quiet); }
 .plate.lift, row:hover > box > .plate.lift { background: var(--bx-raised); color: var(--bx-text); box-shadow: 0 0 0 1px var(--bx-edge), 0 8px 21px rgba(4,4,12,.3); }
-entry.wording { min-height: 55px; padding: 0 13px; border: none; border-radius: 8px; background: var(--bx-raised); color: var(--bx-text); box-shadow: inset 0 0 0 1px var(--bx-edge); outline: none; }
-entry.wording:focus-within { box-shadow: inset 0 0 0 2px var(--bx-accent); }
-entry.wording selection { background: var(--bx-accent); color: var(--bx-ink); }
 .plate.now button.round, row:hover > box > .plate.now button.round:hover { color: var(--bx-ink); }
+row:hover > box > .plate.now button.round:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .plate.now button.round:focus-visible { outline-color: var(--bx-ink); }
-.plate.now button.round:active { background: none; }
+row:hover > box > .plate.now button.round:active { background: none; box-shadow: inset 0 0 0 2px currentColor; }
 .plate.lift button.round, row:hover > box > .plate.lift button.round:hover { color: var(--bx-text); }
-row:focus-visible > box > .plate.now, button.way:checked:focus-visible { outline-color: var(--bx-ink); }
-entry image { opacity: 1; color: var(--bx-quiet); }
+row:focus-visible > box > .plate.now { outline-color: var(--bx-ink); }
 
 /* The Listen page. Its picture goes from edge to edge, and the rest is as in the sidebar. */
 .hands { background: var(--bx-card); }
@@ -80,12 +71,10 @@ entry image { opacity: 1; color: var(--bx-quiet); }
 .hands.low .inner { padding-top: 21px; }
 .hands .owner { margin-top: -8px; color: var(--bx-quiet); font-size: 18px; }
 .hands scale { margin: 0 -8px; }
-.hands .title { margin: 13px 0 0; font-family: "Beonux Display", "Beonux Sans"; font-size: 21px; font-weight: 700; }
-.hands .accent { min-width: 58px; min-height: 58px; }
-.hands .accent > image { -gtk-icon-size: 29px; }
-.hands button.round:checked { background: var(--bx-accent); color: var(--bx-ink); }
+.hands .title { margin: 13px 0 0; }
 button.coming { min-height: 44px; margin: 0 -8px; padding: 2px 8px; border: none; border-radius: 8px; box-shadow: none; background: none; color: var(--bx-text); font-weight: 400; }
 button.coming:hover { background: var(--bx-raised); }
+button.coming:active { box-shadow: inset 0 0 0 1px var(--bx-edge); }
 button.coming:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
 .coming .art { border-radius: 5px; }
 .drawn { background: var(--bx-raised); }
@@ -97,11 +86,11 @@ canvas { margin: 58px 0 0; }
 .tiny canvas { margin: 0; }
 .top.shade.plain { background: linear-gradient(color-mix(in srgb, var(--bx-page) 94%, transparent) 50%, transparent); }
 .over button.round, .over menubutton > button { color: #FFFFFF; }
-.over button.round:hover, .over button.round:active { background: rgba(0,0,0,.5); }
+.over button.round:hover, .over button.round:active { background-color: rgba(0,0,0,.5); }
 .over button.round:focus-visible { outline-color: #FFFFFF; outline-offset: -2px; }
 /* Where a look has the whole screen, its ground goes on below the bar. */
 .alone .ground { background: none; }
-button.round.cover { padding: 5px; border-radius: 13px; }
+button.round.cover { border-radius: 13px; }
 
 /* The equalizer: the knobs stand on the line that the sound follows. */
 .sliders { padding: 21px 0 89px; }
@@ -116,7 +105,6 @@ wave { color: var(--bx-accent); }
 .sliders scale.vertical slider { min-width: 15px; min-height: 15px; margin: 0 -10px; background: var(--bx-page); }
 .sliders scale.horizontal { margin: 0 21px 0 5px; }
 .sliders .ready { margin: 13px 21px; }
-.ready button { min-height: 34px; padding: 5px 13px; border: none; border-radius: 13px; box-shadow: none; background: var(--bx-raised); color: var(--bx-text); font-weight: 400; }
-.ready button:hover { box-shadow: inset 0 0 0 1px var(--bx-edge); }
-.ready button:checked { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
-.ready button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
+/* One of a few words, side by side. */
+.ready button:checked { background-color: var(--bx-accent); box-shadow: none; color: var(--bx-ink); font-weight: 600; }
+.ready button:checked:hover, .ready button:checked:active { box-shadow: inset 0 0 0 2px var(--bx-ink); }

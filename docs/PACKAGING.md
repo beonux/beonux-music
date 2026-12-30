@@ -71,6 +71,10 @@ Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are
 
 The menu entry names the icon `beonux-music-player`. It is not in this repository: it belongs to [beonux-icons](https://github.com/beonux/beonux-icons), with a licence of its own.
 
+Four symbols in the window come from the same theme, and one such as Adwaita has none of them: `emblem-music-symbolic` in
+the place of a missing cover, `audio-equalizer-symbolic` in the menu, and `pip-in-symbolic` and `pip-out-symbolic` for the
+small player. Without them a person sees the sign for a missing picture there.
+
 ## Tests
 
 - `cargo test --frozen` tests the library, with nothing but Rust.

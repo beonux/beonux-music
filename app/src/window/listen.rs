@@ -75,7 +75,7 @@ impl Window {
         }
         self.on(&self.side().new, |window| window.make_list(&[]));
         let window = self.downgrade();
-        self.side().search.connect_search_changed(move |search| {
+        self.side().search.connect_changed(move |search| {
             let typed = search.text();
             window.upgrade().inspect(|window| window.search(&typed));
         });

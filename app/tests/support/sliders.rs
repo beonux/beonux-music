@@ -7,7 +7,7 @@ use beonux_music_app::page::Place;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
 
-use super::stage::{made, setup, until, Home};
+use super::stage::{are_apart, made, setup, until, Home};
 
 const ENGLISH: &str = "en_GB.UTF-8";
 
@@ -92,9 +92,7 @@ pub fn fits() {
         for (at, one) in places.iter().enumerate() {
             assert!(one.width() >= 44.0 && one.height() >= 44.0, "{at}: {one:?}");
             assert!(one.x() >= 0.0, "{at}: {one:?}");
-            let is_alone = places[..at]
-                .iter()
-                .all(|other| one.intersection(other).is_none());
+            let is_alone = places[..at].iter().all(|other| are_apart(one, other));
             assert!(is_alone, "{at} lies on another one at {width}");
         }
         let is_upright = sliders.scales[0].orientation() == gtk::Orientation::Vertical;

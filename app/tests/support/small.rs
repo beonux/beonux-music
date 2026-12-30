@@ -11,7 +11,7 @@ use gtk::gdk::{Key, ModifierType};
 use gtk::prelude::*;
 
 use crate::person::{choose, now, ENGLISH};
-use crate::stage::{for_a_while, shoot, until, Home, Stage};
+use crate::stage::{assert_that_the_handle_has_room, for_a_while, shoot, until, Home, Stage};
 
 fn plays(home: &Home, song: &str) -> Stage {
     let window = home.open(ENGLISH);
@@ -44,6 +44,7 @@ pub fn shrinks() {
     let parts = [&small.back, &small.play, &small.on, opener];
     until("its controls", || parts.iter().all(|part| part.width() > 0));
     until("the cover", || window.scene().is_drawn());
+    assert_that_the_handle_has_room(&window);
     shoot(&window, "small");
     for part in parts {
         let place = part.compute_bounds(&window.0).unwrap();
