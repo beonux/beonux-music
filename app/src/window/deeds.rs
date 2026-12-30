@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What the window does when it is asked to.
+
+use std::fs::{self, File};
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
+
+use beonux_music::{Reader, Seen, Tags};
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
+use gtk::{gio, glib};
+
+use super::{Window, OFTEN};
+use crate::keys::Deed;
+use crate::page::{Chosen, Place};
+use crate::play::News;
+use crate::session::Session;
+
+impl Window {
+    /// Do what a key or a button asks for.
+    pub fn act(&self, deed: Deed) {
+        match deed {
+            Deed::Toggle => self.change(Session::toggle),
+            Deed::Next => self.change(Session::next),
+            Deed::Previous => self.change(Session::previous),
+            Deed::Mute => self.change(|session| {
+                let (_, is_muted) = session.player().volume();
+                session.set_muted(!is_muted);
+            }),
+            Deed::Search => {
+                self.side().all.set_visible(true);
+                self.side().search.grab_focus();
+            }
+            Deed::Back => self.go_back(),
+            Deed::Close => self.close(),
+        }
+    }
+
+    pub(super) fn choose(&self, chosen: &Chosen) {
+        let songs = self.page().songs();
+        match chosen {
+            Chosen::Place(place) => self.go(place.clone()),
+            Chosen::Song(id) => {
+                let start = songs.iter().position(|song| song == id);
+                self.change(|session| session.play(songs, start.unwrap_or(0)));
+            }
+            Chosen::All => self.change(|session| session.play(songs, 0)),
+            Chosen::Shuffled => self.change(|session| session.play_shuffled(songs)),
+        }
+    }
+
+    /// Open a page. The way back leads to the present one.
+    pub fn go(&self, place: Place) {
+        self.imp().places.borrow_mut().push(place);
+        self.arrive();
+    }
+
+    /// Open one of the four pages in the sidebar. From there no way leads back.
+    pub(super) fn start_at(&self, place: Place) {
+        self.imp().places.replace(vec![place]);
+        self.side().search.set_text("");
+        if self.imp().is_narrow.get() {
+            self.side().all.set_visible(false);
+        }
+        self.arrive();
+    }
+
+    pub(super) fn leave(&self) {
+        self.imp().places.borrow_mut().pop();
+    }
+
+    /// Go to the page before.
+    pub fn go_back(&self) {
+        if self.imp().places.borrow().len() > 1 {
+            self.leave();
+            self.arrive();
+        }
+        if !matches!(self.place(), Place::Search(_)) {
+            self.side().search.set_text("");
+        }
+    }
+
+    fn arrive(&self) {
+        self.refresh();
+        self.page().go_to_the_top();
+        self.show_song();
+    }
+
+    /// Look for new songs.
+    pub fn look(&self) {
+        if let Some(session) = self.imp().session.borrow_mut().as_mut() {
+            session.look();
+        }
+        self.wake();
+    }
+
+    /// Look at the songs a few times a second, as long as something goes on.
+    pub(super) fn wake(&self) {
+        if self.imp().is_awake.replace(true) {
+            return;
+        }
+        let window = self.downgrade();
+        glib::timeout_add_local(OFTEN, move || {
+            let is_busy = window.upgrade().is_some_and(|window| window.tick());
+            if is_busy {
+                glib::ControlFlow::Continue
+            } else {
+                glib::ControlFlow::Break
+            }
+        });
+    }
+
+    /// Show what has changed. False when nothing goes on any more.
+    fn tick(&self) -> bool {
+        let told = self.imp().session.borrow_mut().as_mut().map(|session| {
+            let songs = session.tick();
+            (songs, session.is_busy())
+        });
+        self.show_what(told.unwrap_or_default())
+    }
+
+    fn show_what(&self, (songs, is_busy): (bool, bool)) -> bool {
+        if songs {
+            self.refresh();
+        }
+        self.show_song();
+        self.imp().is_awake.set(is_busy);
+        is_busy
+    }
+
+    pub(super) fn hear(&self, news: News) {
+        if let Some(session) = self.imp().session.borrow_mut().as_mut() {
+            session.hear(news);
+        }
+        self.show_song();
+        self.wake();
+    }
+
+    /// Play these files, wherever they are.
+    pub fn open(&self, paths: Vec<PathBuf>) {
+        let (window, reader) = (self.downgrade(), self.parts().setup.reader.clone());
+        glib::spawn_future_local(async move {
+            let reader = Reader::new(reader);
+            let read = move || {
+                paths
+                    .iter()
+                    .filter_map(|path| read(path, &reader))
+                    .collect()
+            };
+            let songs: Vec<(Seen, Tags)> = gio::spawn_blocking(read).await.unwrap_or_default();
+            window.upgrade().inspect(|window| {
+                window.change(|session| session.play_files(songs));
+                window.refresh();
+            });
+        });
+    }
+
+    /// Show the folder with music in the file manager.
+    pub(super) fn open_the_folder(&self) {
+        let folder = self.parts().setup.music.first();
+        folder.inspect(|folder| {
+            let file = gio::File::for_path(folder);
+            let done = |_| ();
+            gtk::FileLauncher::new(Some(&file)).launch(Some(self), gio::Cancellable::NONE, done);
+        });
+    }
+
+    /// Write down what the app must know next time, and end the decoders.
+    pub(super) fn put_away(&self) {
+        let session = self.imp().session.take();
+        session.into_iter().for_each(Session::close);
+    }
+}
+
+/// What this file says about itself. A file that nobody can read is told when it should play.
+fn read(path: &Path, reader: &Reader) -> Option<(Seen, Tags)> {
+    let about = fs::metadata(path).ok().filter(fs::Metadata::is_file)?;
+    let tags = reader.read(File::open(path).ok()?, 0);
+    let seen = Seen {
+        path: path.to_owned(),
+        size: about.size(),
+        changed: about.mtime(),
+    };
+    Some((seen, tags.map(|(tags, _)| tags).unwrap_or_default()))
+}

@@ -99,7 +99,9 @@ Reamp is the owner's own player. Its rules for finding music files, for fingerpr
 
 ### The window
 
-The approved drawing holds: on the left search, recently added, albums, artists, songs and playlists; on the right the chosen album or list; below the song that plays, with its place and the volume. Closing the window stops the music. The media keys, the lock screen and the control centre reach the app through MPRIS.
+The approved drawing holds: on the left search, recently added, albums, artists, songs and playlists; on the right the chosen album or list; below the song that plays, with its place and the volume. Closing the window stops the music. The media keys, the lock screen and the control centre will reach the app through MPRIS (step 7).
+
+In a window narrower than 720 pixels the sidebar goes behind a button and the bar has two rows. The volume is then that of the computer. Only the covers near the part that is seen are drawn, four at a time: one screen above it to one below. The index is written on a thread of its own, only after something new was read and when the window closes. The window goes from the screen first.
 
 ## What it does not do
 
@@ -114,8 +116,8 @@ Each limit becomes a check. The first comes from a measurement, and `make bench`
 | What | Limit |
 | :--- | :--- |
 | Decoder while it plays | 60 MB, 6 % of one core |
-| Window with 10,000 songs | 170 MB |
-| From the press to the window, with 10,000 songs | 1 second |
+| Window with 10,000 songs | 170 MB, measured with a cover for each album: 104 MB |
+| From the press to the window, with 10,000 songs | 1 second, measured on a screen that nobody sees: 0.2 seconds |
 | Reading the index of 10,000 songs | 50 ms, measured: 32 ms |
 | Looking for 10,000 files at the start, and comparing them | 250 ms, measured on a busy computer: 37 ms |
 | Search in 10,000 songs, for each letter | 10 ms, measured: 4 ms |
@@ -140,7 +142,7 @@ Each step ends with tests of every line, benchmarks and the proofs that belong t
 3. Done: finding the files, and naming those that must be read again. Lean: a song goes only when its file was not found and every way to it was open.
 4. Done: the reader, locked in. Lean: a cover fits its place and keeps its shape. Fuzzing: the tags.
 5. Done: the decoder, locked in, exact at both ends of a song.
-6. The window, in light and dark, in English and French.
+6. Done: the window, in light and dark, in English and French, wide and narrow. The playlists of the drawing come with step 7.
 7. Playlists, `.m3u8` files and MPRIS.
 8. The image, then real computers.
 

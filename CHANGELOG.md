@@ -10,4 +10,6 @@ All notable changes to this project will be documented in this file.
 - Add the search for music files. Only new and changed files are read, and a song whose disk was away comes back by itself.
 - Add the reader: a locked process that reads the tags and the cover of one song, and hands them over.
 - Add the decoder: a locked process that turns a song into sound. An album plays without a gap.
+- Add the window: albums, artists, songs, search, the bar that plays them and the menu for the order, in light and dark, in English and French.
+- Add `make install`, the menu entry and the types of files that the player opens.
 - Add the queue: next, previous, repeat, shuffle, and songs put in or taken out.

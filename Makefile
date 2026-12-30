@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # make test      everything that must pass before a push; CI runs the same
+# make app       the window and its two locked programs, fast
+# make install   put them, the menu entry and the licences under DESTDIR
+# make window    the window: lint, every line reached by a test, and how long a person waits. It
+#                needs GTK 4.20, and xvfb for a screen that nobody sees
 # make coverage  every line, function and region is reached by a test; of the locked programs every line
 # make bench     how long each public step takes
 # make fuzz      random contents for the index and for the tags (nightly)
@@ -9,13 +13,37 @@
 # make anneal    what is proved about the compiled Rust, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-# The library builds without GStreamer. The two locked programs need it.
-ALL := --workspace
+# The library builds without GStreamer and GTK. `make window` is for the window.
+CORE := -p beonux-music -p beonux-music-reader -p beonux-music-decoder
+SCREEN := GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GTK_A11Y=none \
+	GSETTINGS_SCHEMA_DIR=$(CURDIR)/target/schemas xvfb-run -a
 
-.PHONY: check test fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
+.PHONY: check test app install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
 
 test: check
-	@cargo test --locked $(ALL)
+	@cargo test --locked $(CORE)
+
+app:
+	@cargo build --release --locked --workspace --bins
+
+# The window looks for the two others in /usr/lib/beonux-music, so there is no other prefix.
+install: app
+	@install -Dm0755 target/release/beonux-music "$(DESTDIR)/usr/bin/beonux-music"
+	@install -Dm0755 -t "$(DESTDIR)/usr/lib/beonux-music" target/release/beonux-music-reader target/release/beonux-music-decoder
+	@install -Dm0644 app/data/org.beonux.Music.desktop "$(DESTDIR)/usr/share/applications/org.beonux.Music.desktop"
+	@install -Dm0644 -t "$(DESTDIR)/usr/share/licenses/beonux-music" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+
+verify-install:
+	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage"
+	@python3 -I scripts/check_install.py target/stage
+
+window:
+	@cargo clippy -p beonux-music-app --all-targets --locked -- -D warnings
+	@RUSTDOCFLAGS='-D warnings' cargo doc -p beonux-music-app --no-deps --locked
+	@mkdir -p target/schemas && glib-compile-schemas --strict --targetdir=target/schemas app/tests/schemas
+	@$(SCREEN) bash scripts/coverage.sh app
+	@cargo build --release --locked $(CORE) --bins
+	@$(SCREEN) cargo bench --locked -p beonux-music-app
 
 check: fmt lint doc deny complexity dependencies names pages
 
@@ -24,11 +52,11 @@ fmt:
 	@cargo fmt --manifest-path fuzz/Cargo.toml -- --check
 
 lint:
-	@cargo clippy $(ALL) --all-targets --locked -- -D warnings
+	@cargo clippy $(CORE) --all-targets --locked -- -D warnings
 	@cargo clippy --manifest-path fuzz/Cargo.toml --locked -- -D warnings
 
 doc:
-	@RUSTDOCFLAGS='-D warnings' cargo doc $(ALL) --no-deps --locked
+	@RUSTDOCFLAGS='-D warnings' cargo doc $(CORE) --no-deps --locked
 
 deny:
 	@cargo deny --locked --workspace check
@@ -53,7 +81,7 @@ coverage:
 	@bash scripts/coverage.sh decoder
 
 bench:
-	@cargo bench --locked $(ALL)
+	@cargo bench --locked $(CORE)
 
 fuzz:
 	@for target in index tags; do \

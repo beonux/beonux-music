@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! What a person reads.
+
+use beonux_texts::Language;
+use beonux_video::ask::Trouble;
+
+/// The French of every text, `English = French`.
+pub const FRENCH: &str = include_str!("fr.txt");
+
+/// A title, and a line that says more.
+pub type Said = (&'static str, &'static str);
+
+/// While the app looks for songs for the first time.
+pub const LOOKING: Said = ("Looking for your music", "This takes a moment.");
+/// No song was found.
+pub const EMPTY: Said = (
+    "No music yet",
+    "Put your songs into the folder Music. They appear here by themselves.",
+);
+/// A search without a result.
+pub const NOTHING: Said = ("Nothing found", "Try fewer letters, or another word.");
+
+/// Why a song does not play. It comes after the name of the song.
+#[must_use]
+pub fn trouble(why: Trouble) -> &'static str {
+    match why {
+        Trouble::Broken => "This song is damaged.",
+        Trouble::Unknown => "Nothing on this computer can read this kind of song.",
+        Trouble::Empty | Trouble::Large => "There is nothing to hear in this file.",
+        Trouble::Protected => "This song is protected, so other players cannot read it.",
+        Trouble::Unlocked => "This computer cannot open songs safely.",
+    }
+}
+
+/// How many songs there are.
+#[must_use]
+pub fn songs(count: usize, language: &Language) -> String {
+    let word = if count == 1 { "song" } else { "songs" };
+    language.say(&format!("{count} {word}"))
+}
+
+/// A length in thousandths of a second, as a person would say it.
+#[must_use]
+pub fn length(length: u64, language: &Language) -> String {
+    match (length + 30_000) / 60_000 {
+        0 => language.say("under a minute"),
+        1 => language.say("1 minute"),
+        minutes @ 2..60 => language.say(&format!("{minutes} minutes")),
+        minutes => format!("{} h {} min", minutes / 60, minutes % 60),
+    }
+}
+
+/// A length in thousandths of a second as a clock shows it. Nothing when it is not known.
+#[must_use]
+pub fn clock(length: u32) -> String {
+    if length == 0 {
+        return String::new();
+    }
+    beonux_video::words::clock(u64::from(length) * 1_000_000)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lengths_and_counts_are_said_in_both_languages() {
+        let (english, french) = (Language::default(), Language::new("fr", FRENCH));
+        let all = [0, 60_000, 1_620_000, 5_220_000].map(|time| length(time, &english));
+        assert_eq!(
+            all,
+            ["under a minute", "1 minute", "27 minutes", "1 h 27 min"]
+        );
+        assert_eq!(length(1_620_000, &french), "27 minutes");
+        assert_eq!(
+            [1, 6].map(|count| songs(count, &english)),
+            ["1 song", "6 songs"]
+        );
+        assert_eq!(
+            [1, 6].map(|count| songs(count, &french)),
+            ["1 morceau", "6 morceaux"]
+        );
+        assert_eq!([0, 252_000].map(clock), ["", "4:12"]);
+    }
+
+    #[test]
+    fn everything_that_can_go_wrong_has_its_french() {
+        let french = Language::new("fr_FR.UTF-8", FRENCH);
+        let all = [
+            Trouble::Broken,
+            Trouble::Unknown,
+            Trouble::Empty,
+            Trouble::Protected,
+            Trouble::Large,
+            Trouble::Unlocked,
+        ];
+        let more = [LOOKING, EMPTY, NOTHING].map(|(title, more)| [title, more]);
+        for text in all
+            .map(trouble)
+            .into_iter()
+            .chain(more.into_iter().flatten())
+        {
+            assert_ne!(french.say(text), text);
+        }
+    }
+
+    #[test]
+    fn no_text_of_the_app_lacks_its_french() {
+        let french = Language::new("fr", FRENCH);
+        let sources = [
+            include_str!("bar.rs"),
+            include_str!("side.rs"),
+            include_str!("page/entry.rs"),
+            include_str!("page/head.rs"),
+            include_str!("window/mod.rs"),
+            include_str!("window/deeds.rs"),
+            include_str!("window/show.rs"),
+        ];
+        let texts = sources
+            .iter()
+            .flat_map(|source| source.split("say(\"").skip(1));
+        let mut count = 0;
+        for text in texts.filter_map(|rest| rest.split('"').next()) {
+            count += 1;
+            assert!(
+                FRENCH.contains(&format!("\n{text} = ")),
+                "no French for {text}"
+            );
+            assert!(!french.say(text).is_empty());
+        }
+        assert!(count > 10, "the texts are found");
+    }
+
+    #[test]
+    fn the_menu_calls_the_app_as_its_window_does() {
+        let entry = include_str!("../data/org.beonux.Music.desktop");
+        let french = Language::new("fr", FRENCH).say("Audio Player");
+        for line in [
+            "Name=Audio Player".to_owned(),
+            format!("Name[fr]={french}"),
+            "Exec=beonux-music %F".to_owned(),
+        ] {
+            assert!(entry.lines().any(|found| found == line), "no line {line}");
+        }
+    }
+}

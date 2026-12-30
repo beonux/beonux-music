@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! The window of Audio Player.
+//!
+//! [`play`] plays songs one after the other, and [`session`] knows which. Both need no widget.
+//! The rest shows it: the sidebar, the pages and the bar with the song that plays.
+
+pub mod bar;
+pub mod covers;
+pub mod keys;
+pub mod page;
+pub mod play;
+pub mod program;
+pub mod session;
+pub mod side;
+pub mod texts;
+pub mod window;
