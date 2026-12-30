@@ -316,6 +316,14 @@ pub fn hands_on() {
         text.contains("\n0.wav\n#EXTINF:9,Ana - Beacon\n1.wav\n"),
         "{text}"
     );
+    // A file that is there gets a new one in its place, so a full disk cannot cut it short.
+    let mut old = std::fs::File::open(&file).unwrap();
+    std::fs::write(&file, "the old list").unwrap();
+    window.write_list(&file);
+    let mut kept = String::new();
+    std::io::Read::read_to_string(&mut old, &mut kept).unwrap();
+    assert_eq!(kept, "the old list");
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
     window.write_list(&home.music.join("no/folder.m3u8"));
     let said = "The playlist could not be saved.";
     assert_eq!(window.notice().as_deref(), Some(said));
