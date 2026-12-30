@@ -5,7 +5,7 @@
 use std::cell::{Cell, RefCell};
 
 use beonux_music::listen::{Ear, Heard, Moment, STEPS};
-use beonux_music::looks::{Kind, Look, Page, Palette, Pen};
+use beonux_music::looks::{Colour, Colours, Kind, Look, Page, Palette, Pen};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene};
@@ -173,12 +173,15 @@ impl Canvas {
 
     /// Take one step at this time, in millionths of a second.
     fn follow(&self, now: i64) {
+        let passed = passed(self.imp().last.get(), now);
+        passed.inspect(|&seconds| {
+            self.imp().last.set(now);
+            self.hear(seconds);
+        });
+    }
+
+    fn hear(&self, seconds: f32) {
         let state = self.imp();
-        let seconds = (now - state.last.get()) as f32 / 1e6;
-        if seconds < SOONEST {
-            return;
-        }
-        state.last.set(now);
         state.steps.set(state.steps.get() + 1);
         let moment = state.source.borrow().as_ref().map(|source| source());
         let mut ear = state.ear.borrow_mut();
@@ -195,7 +198,7 @@ impl Canvas {
     fn paint(&self, snapshot: &gtk::Snapshot) {
         let state = self.imp();
         let size = [self.width() as f32, self.height() as f32];
-        let colours = state.palette.get().colours(self.page());
+        let colours = self.colours();
         let mut pen = Pen::new(size, colours);
         let shown = state.shown.borrow();
         if let Some(before) = &shown.before {
@@ -213,6 +216,16 @@ impl Canvas {
         snapshot.pop();
     }
 
+    fn colours(&self) -> Colours {
+        self.palette().colours(self.page())
+    }
+
+    /// What the look lies on.
+    #[must_use]
+    pub fn ground(&self) -> Colour {
+        self.colours().ground
+    }
+
     /// The ground also lies below what stands beside the look, such as the name of the song.
     fn surroundings(&self) -> graphene::Rect {
         let around = self.parent().and_then(|parent| parent.compute_bounds(self));
@@ -228,6 +241,12 @@ impl Canvas {
     }
 }
 
+/// The seconds between these two times, unless it is too soon for another step.
+fn passed(last: i64, now: i64) -> Option<f32> {
+    let seconds = (now - last) as f32 / 1e6;
+    (seconds >= SOONEST).then_some(seconds)
+}
+
 fn is_bright(colour: gdk::RGBA) -> bool {
     colour.red() + colour.green() + colour.blue() > 1.5
 }
@@ -240,6 +259,12 @@ fn wants_contrast(settings: &gtk::Settings) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fast_screen_shows_some_steps_twice() {
+        assert_eq!(passed(1_000_000, 1_004_167), None);
+        assert_eq!(passed(1_000_000, 1_500_000), Some(0.5));
+    }
 
     #[test]
     fn light_words_mean_a_dark_page() {

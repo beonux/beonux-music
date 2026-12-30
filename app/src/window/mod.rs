@@ -124,6 +124,11 @@ mod imp {
 
     impl ObjectImpl for Window {}
     impl WidgetImpl for Window {
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            self.obj().lay_the_ground(snapshot);
+            self.parent_snapshot(snapshot);
+        }
+
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
             let room = Room::in_width(width);

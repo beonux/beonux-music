@@ -34,7 +34,7 @@ impl Window {
                 self.side().search.grab_focus();
             }
             Deed::Full => self.toggle_full(),
-            Deed::Back if self.is_fullscreen() => self.set_fullscreened(false),
+            Deed::Back if self.is_full() => self.set_fullscreened(false),
             Deed::Back if self.is_changing() => self.end_changing(),
             Deed::Back => self.go_back(),
             Deed::Close => self.close(),

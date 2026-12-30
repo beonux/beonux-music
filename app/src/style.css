@@ -84,4 +84,8 @@ entry image { opacity: 1; color: var(--bx-quiet); }
 .scene > .names { margin: 13px 21px; }
 .low .scene { padding-bottom: 144px; }
 .full .scene { padding: 0 0 89px; }
+/* Nothing scrolls below the bar here, so the ground of the look goes on. */
+.now .ground { background: none; }
+.full .upper { border-color: transparent; }
+.full .upper .heading { background: none; }
 button.round.cover { padding: 5px; border-radius: 13px; }

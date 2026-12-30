@@ -11,6 +11,7 @@ use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
 
+use super::now::wait_for_full;
 use super::stage::{for_a_while, made, setup, shoot, until, Home, Stage};
 
 /// Every page with the music of `LIBRARY`, for somebody who wants to look.
@@ -72,11 +73,11 @@ fn tour_of_the_song(window: &Window) {
     shoot(window, "now-colours");
     window.open_lines()[0].emit_clicked();
     window.act(Deed::Full);
-    until("the full screen", || window.is_fullscreen());
+    wait_for_full(window, true);
     for_a_while(Duration::from_secs(1));
     shoot(window, "now-full");
     window.show_now();
-    until("the window", || !window.is_fullscreen());
+    wait_for_full(window, false);
 }
 
 /// A playlist, the lists that open on it, and what it looks like while it is changed.
