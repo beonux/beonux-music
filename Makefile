@@ -8,6 +8,7 @@
 #                needs GTK 4.20, and xvfb for a screen that nobody sees
 # make coverage  every line, function and region is reached by a test; of the locked programs every line
 # make bench     how long each public step takes
+# make seeds     every kept input once through its fuzz target, with normal Rust
 # make fuzz      random contents for the index and for the tags (nightly)
 # make lean      what is proved about the rules, checked by Lean
 # make anneal    what is proved about the compiled Rust, checked by Anneal
@@ -18,9 +19,9 @@ CORE := -p beonux-music -p beonux-music-reader -p beonux-music-decoder
 SCREEN := GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GTK_A11Y=none \
 	GSETTINGS_SCHEMA_DIR=$(CURDIR)/target/schemas xvfb-run -a
 
-.PHONY: check test app install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench fuzz lean anneal licences clean
+.PHONY: check test app install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
 
-test: check
+test: check seeds
 	@cargo test --locked $(CORE)
 
 app:
@@ -88,9 +89,14 @@ coverage:
 bench:
 	@cargo bench --locked $(CORE)
 
+seeds:
+	@bash scripts/check_seeds.sh
+
 fuzz:
 	@for target in index m3u tags; do \
-		cargo +nightly fuzz run $$target -- -max_total_time=20 -max_len=4000 || exit 1; \
+		mkdir -p fuzz/found/$$target; \
+		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
+			-max_total_time=20 -max_len=4000 || exit 1; \
 	done
 
 anneal:
