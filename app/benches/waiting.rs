@@ -11,8 +11,11 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use beonux_music::finder::MOST;
+use beonux_music::listen::{Heard, BANDS, BARS};
+use beonux_music::looks::{Kind, Page, Palette, Pen};
 use beonux_music::{Found, Index, Store, Tags};
 use beonux_music_app::page::Place;
+use beonux_music_app::paint::Painter;
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
@@ -51,6 +54,7 @@ fn main() {
         for_a_while(Duration::from_millis(90));
     }
     weigh("memory, after every album");
+    paint(&window);
     drop(window);
     let home = Home::filled("sound", 9_000);
     let window = home.open("en");
@@ -97,6 +101,30 @@ fn opened(home: &Home) -> Stage {
         window.page().shown().len() == SONGS / 10 && window.page().tiles.is_mapped()
     });
     window
+}
+
+/// What GTK gets to show for all ten looks. A screen has 16.7 ms for one of them.
+fn paint(window: &Window) {
+    let mut painter = Painter::new(window);
+    let heard = Heard {
+        bars: [0.6; BARS],
+        bands: [0.6; BANDS],
+        loudness: 1.0,
+        beat: Some(1.0),
+        ..Heard::default()
+    };
+    let mut looks = Kind::ALL.map(Kind::look);
+    let colours = Palette::default().colours(Page::default());
+    time("paint every look once", 10, 31, || {
+        for look in &mut looks {
+            let mut pen = Pen::new([1_165.0, 720.0], colours);
+            look.follow(&heard, 0.016);
+            look.draw(&mut pen);
+            let snapshot = gtk::Snapshot::new();
+            painter.paint(&snapshot, pen.shapes());
+            assert!(snapshot.to_node().is_some());
+        }
+    });
 }
 
 /// Go there, and let GTK put the rows into their places.

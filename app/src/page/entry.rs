@@ -31,6 +31,8 @@ pub enum Place {
     Playlist(usize),
     /// What has these letters.
     Search(String),
+    /// The song that plays, as a picture of its sound.
+    Now,
 }
 
 /// One line of a page, or one album among others.
@@ -136,6 +138,7 @@ impl Maker<'_> {
                 list.map(|list| self.playlist(list)).unwrap_or_default()
             }
             Place::Search(typed) => self.found(typed),
+            Place::Now => Vec::new(),
         }
     }
 

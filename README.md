@@ -144,6 +144,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Window | Light and dark, English and French, wide and narrow | Tested with real songs |
 | Window | The media keys and the lock screen reach the music (MPRIS), with the cover | Seen in a test machine |
 | Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
+| Looks | Ten looks that follow the music: Wordmark, LED Spectrum, Spectrum Bounce, Waveform, Radial, Embers, Aurora, Body, Stereo and Wall | Tested with a song made for it |
+| Looks | Three themes, each for light and dark: Beonux, Vivid and Colour-blind safe | Contrast tested |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
 
@@ -169,7 +171,7 @@ See [the comparison](docs/COMPARISON.md) for more projects.
 | Read the index of 10,000 songs | 32 ms | Ryzen AI 9 HX 370, 29 December 2026 |
 | Read the tags of 1,000 songs, 4 together | 4.4 s | Ryzen AI 9 HX 370, 29 December 2026 |
 | Open the window with 10,000 songs | 0.2 s | The same, 30 December 2026 |
-| Memory of that window, after every album was seen | 104 MB | The same |
+| Memory of that window, after every album was seen | 131 MB | The same |
 
 See [every step](docs/BENCHMARKS.md).
 
@@ -197,6 +199,12 @@ The window opens a music file only to hand it to the reader. That process can re
 
 The window opens with the songs it remembers and looks for new ones meanwhile. Covers are drawn near the part that is seen, four at a time, and give their memory back when they are far away. What must be remembered is written beside the window, so a slow disk does not hold it up.
 
+### Looks that follow the music
+
+Press the cover in the bar, and the song has the whole page. Ten looks follow its pitches, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
+
+Each of the three themes has a ground, a quiet colour, a main colour and an accent, and they mean the same in every look. The third theme uses the colours of Okabe and Ito, which people with any kind of colour vision can tell apart. Wall changes at most three times in a second, because large flashes can harm a person. When the computer is set to less motion, the looks leave the beat out.
+
 ### Remembers through a power cut
 
 Songs, playlists and the queue are in one file of the person, and nobody else can read it. A new file is written beside the old one and takes its name only when the disk has it. The index before the last one stays as well, so damage does not cost the playlists. An index from a newer app is never overwritten.
@@ -204,6 +212,8 @@ Songs, playlists and the queue are in one file of the person, and nobody else ca
 ### Rules with a proof
 
 [Lean](proofs/MusicProofs/) shows on a model that the queue holds every song once, also after songs were put in, taken out or shuffled, that a place never names another song than before, and that the songs play one after the other to the end. The tests compare the real queue with a simple list for 100,000 steps. For the index it shows, on a model, that after a stop at any moment the old one or the new one is found. The model trusts the disk to keep what it said it has. For covers it shows that a drawn one is never larger than asked for and keeps its shape.
+
+For the look Wall it shows that four changes never fall into one second.
 
 [Anneal](proofs/anneal/) checks the compiled Rust of one question: bytes are read only when that many are left.
 

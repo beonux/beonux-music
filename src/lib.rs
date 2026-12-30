@@ -10,6 +10,8 @@ pub mod chance;
 pub mod finder;
 pub mod index;
 pub mod library;
+pub mod listen;
+pub mod looks;
 pub mod playlist;
 pub mod queue;
 pub mod reader;

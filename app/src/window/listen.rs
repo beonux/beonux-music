@@ -21,6 +21,7 @@ impl Window {
         self.listen_to_knobs();
         self.listen_to_keys();
         self.listen_to_files();
+        self.listen_to_the_scene();
         // Songs may have come while the person was elsewhere.
         self.connect_is_active_notify(|window| {
             window.is_active().then(|| window.look());
@@ -50,6 +51,10 @@ impl Window {
         self.on(&parts.notice.close, |window| window.parts().notice.hide());
         self.on(&parts.notice.undo, Self::undo);
         self.on(&parts.add, Self::add_the_page);
+        self.on(&bar.cover, Self::show_now);
+        self.on(&parts.looks, Self::choose_a_look);
+        self.on(&parts.colours, Self::choose_colours);
+        self.on(&parts.full, |window| window.act(Deed::Full));
         self.on(&parts.sidebar, |window| {
             let side = &window.side().all;
             side.set_visible(!side.is_visible());

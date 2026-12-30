@@ -61,6 +61,8 @@ pub struct Bar {
     names: gtk::Box,
     /// The cover of the album.
     pub art: Art,
+    /// Opens the page of the song.
+    pub cover: gtk::Button,
     /// The title of the song.
     pub title: gtk::Label,
     /// Who plays it.
@@ -107,6 +109,7 @@ impl Bar {
             rows: gtk::Box::new(Orientation::Horizontal, 5),
             names: gtk::Box::new(Orientation::Vertical, 0),
             art: Art::new(34),
+            cover: round("", language.say("Now playing")),
             title: line("name"),
             artist: line("quiet"),
             previous: round(
@@ -129,6 +132,8 @@ impl Bar {
 
     /// Put the controls into their places: the song on the left, the volume on the right.
     fn arrange(&self) {
+        self.cover.set_child(Some(&self.art.all));
+        self.cover.add_css_class("cover");
         let names = &self.names;
         names.set_valign(Align::Center);
         names.set_margin_start(3);
@@ -139,7 +144,7 @@ impl Bar {
         self.volume.set_valign(Align::Center);
         self.place.set_hexpand(true);
         let song: [&gtk::Widget; 5] = [
-            self.art.all.upcast_ref(),
+            self.cover.upcast_ref(),
             names.upcast_ref(),
             self.previous.upcast_ref(),
             self.play.upcast_ref(),

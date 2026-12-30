@@ -11,6 +11,8 @@ mod desk;
 mod lists;
 #[path = "support/looks.rs"]
 mod looks;
+#[path = "support/now.rs"]
+mod now;
 #[path = "support/person.rs"]
 mod person;
 #[path = "support/plays.rs"]
@@ -23,7 +25,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 42] = [
+const TRIES: [(&str, fn()); 46] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -37,6 +39,10 @@ const TRIES: [(&str, fn()); 42] = [
     ("a file that is no song is told", plays::broken),
     ("a computer without sound is told", plays::deaf),
     ("the volume is as loud as an ear hears it", plays::volume),
+    ("somebody who looks sees what is heard", plays::watched),
+    ("the look follows the song on its page", now::follows),
+    ("a look and its colours are chosen and kept", now::chooses),
+    ("the look has the full screen for itself", now::full),
     ("an album plays from one song to the next", person::album),
     ("the bar moves the song and the sound", person::bar),
     ("the keys do what the buttons do", person::keys),

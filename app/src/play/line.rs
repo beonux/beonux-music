@@ -8,8 +8,9 @@ use std::collections::VecDeque;
 use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use beonux_common::handover::words::Sound;
+use beonux_common::handover::words::{Samples, Sound};
 use beonux_common::handover::{Held, Remote};
+use beonux_music::listen::{Moment, Recent};
 use beonux_video::ask::Wish;
 use beonux_video::film::{Time, SECOND};
 use beonux_video_app::line::sample;
@@ -112,6 +113,8 @@ struct Waiting {
     is_deaf: bool,
     /// The sound knows that nothing more comes.
     is_told: bool,
+    /// The sound of the last moments, while somebody looks at it.
+    recent: Option<Recent>,
 }
 
 /// What the [`Line`] says.
@@ -237,6 +240,20 @@ impl Line {
         waiting.pump(&self.source);
     }
 
+    /// Keep the sound of the last moments, or forget it.
+    pub fn watch(&self, is_watched: bool) {
+        self.waiting().recent = is_watched.then(Recent::default);
+    }
+
+    /// What is heard after so much sound. Nothing unless somebody watches.
+    pub fn moment(&self, heard: Time) -> Moment {
+        let waiting = self.waiting();
+        let recent = waiting.recent.as_ref();
+        recent
+            .map(|recent| recent.moment(heard))
+            .unwrap_or_default()
+    }
+
     /// The song that is heard after so much sound, and the place in it.
     pub fn place(&self, heard: Time) -> Option<(u32, Time)> {
         let mut waiting = self.waiting();
@@ -289,6 +306,7 @@ impl Waiting {
     /// The time that was heard begins at 0 again.
     fn stop(&mut self) {
         self.clock = Clock::default();
+        self.recent.iter_mut().for_each(Recent::clear);
         (self.is_open, self.is_told) = (false, false);
     }
 
@@ -319,8 +337,22 @@ impl Waiting {
         let at = self.clock.now();
         part.begins.get_or_insert(at);
         self.clock.count(sound.frames, sound.rate);
-        source.push_sample(&sample(&held, &sound, at)).is_ok()
+        let sample = sample(&held, &sound, at);
+        if let Some(recent) = &mut self.recent {
+            keep(recent, &sample, at, &sound);
+        }
+        source.push_sample(&sample).is_ok()
     }
+}
+
+/// Keep what the sound server gets. The decoder of songs sends values of 32 bits.
+fn keep(recent: &mut Recent, sample: &gst::Sample, at: Time, sound: &Sound) {
+    let bytes = sample
+        .buffer()
+        .and_then(|buffer| buffer.map_readable().ok());
+    let bytes = bytes.filter(|_| sound.samples == Samples::F32);
+    let channels = usize::from(sound.channels);
+    bytes.inspect(|bytes| recent.add(at, bytes, channels, sound.rate));
 }
 
 /// How long the sound has run. Nothing unless it runs now: on the way there the source has a

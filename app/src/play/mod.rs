@@ -12,6 +12,7 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use beonux_music::listen::Moment;
 use beonux_video::ask::Trouble;
 use beonux_video::film::{Time, SECOND};
 use beonux_video_app::sound::Sound;
@@ -225,6 +226,16 @@ impl Player {
         let place = self.line.place(self.sound.heard());
         let place = place.map_or(0, |(_, place)| place);
         self.length().map_or(place, |length| place.min(length))
+    }
+
+    /// Keep the sound of the last moments for [`Player::moment`], or forget it.
+    pub fn watch(&self, is_watched: bool) {
+        self.line.watch(is_watched);
+    }
+
+    /// The sound that a person hears now.
+    pub fn moment(&self) -> Moment {
+        self.line.moment(self.sound.heard())
     }
 
     /// How long the song is, when that is known.

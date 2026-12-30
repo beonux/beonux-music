@@ -33,6 +33,8 @@ impl Window {
                 self.side().all.set_visible(true);
                 self.side().search.grab_focus();
             }
+            Deed::Full => self.toggle_full(),
+            Deed::Back if self.is_fullscreen() => self.set_fullscreened(false),
             Deed::Back if self.is_changing() => self.end_changing(),
             Deed::Back => self.go_back(),
             Deed::Close => self.close(),
@@ -180,6 +182,8 @@ impl Window {
     pub(super) fn put_away(&self) {
         self.end_changing();
         self.parts().popup.leave();
+        self.parts().looks_list.leave();
+        self.scene().canvas.set_drawing(false);
         drop(self.imp().hold.take());
         self.imp().sleeve.clear();
         let session = self.imp().session.take();

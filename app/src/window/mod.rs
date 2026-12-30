@@ -19,6 +19,7 @@ use crate::bar::{line, Bar, Room};
 use crate::covers::Covers;
 use crate::page::{Page, Place};
 use crate::play::Player;
+use crate::scene::Scene;
 use crate::session::{Places, Session};
 use crate::side::Side;
 use crate::texts;
@@ -29,12 +30,14 @@ mod listen;
 mod lists;
 mod menu;
 mod notice;
+mod now;
 mod popup;
 mod show;
 
 use desktop::Sleeve;
 use menu::Menu;
 use notice::Notice;
+use now::Controls;
 use popup::Popup;
 
 /// So often the window looks where the song is, while one plays.
@@ -78,6 +81,15 @@ struct Parts {
     menu: Menu,
     notice: Notice,
     popup: Popup,
+    /// The song that plays.
+    scene: Scene,
+    /// Opens the list of looks, that of their colours, and the full screen.
+    looks: gtk::Button,
+    colours: gtk::Button,
+    full: gtk::Button,
+    looks_list: Popup,
+    /// Everything above the page.
+    top: gtk::WindowHandle,
 }
 
 mod imp {
@@ -96,6 +108,7 @@ mod imp {
         /// The end that the media keys and the lock screen reach.
         pub(super) hold: RefCell<Option<Hold>>,
         pub(super) sleeve: Sleeve,
+        pub(super) controls: Controls,
         /// The playlist that a person changes.
         pub(super) changing: Cell<Option<usize>>,
         /// Playlists to read as soon as every song is known.
@@ -169,7 +182,14 @@ impl Window {
         let message = Message::new(&language);
         message.open.set_label(&language.say("Open the folder"));
         let page = Page::new(Rc::clone(&covers), &language, choose);
+        let scene = Scene::new(setup.memory.clone());
         let parts = Parts {
+            looks: button::round("audio-x-generic-symbolic", &language.say("Visualization")),
+            colours: button::round("preferences-color-symbolic", &language.say("Colours")),
+            full: button::round("view-fullscreen-symbolic", &language.say("Full screen")),
+            looks_list: Popup::new(&scene.all),
+            scene,
+            top: gtk::WindowHandle::new(),
             side: Side::new(&language),
             popup: Popup::new(&page.all),
             page,
@@ -272,7 +292,20 @@ impl Window {
 
     /// The lines of the list that is open over the page.
     pub fn open_lines(&self) -> Vec<gtk::Button> {
-        self.parts().popup.buttons()
+        let parts = self.parts();
+        [parts.popup.buttons(), parts.looks_list.buttons()].concat()
+    }
+
+    /// The page of the song that plays.
+    pub fn scene(&self) -> &Scene {
+        &self.parts().scene
+    }
+
+    /// Open the list of looks, that of their colours, and the full screen.
+    #[must_use]
+    pub fn scene_buttons(&self) -> [&gtk::Button; 3] {
+        let parts = self.parts();
+        [&parts.looks, &parts.colours, &parts.full]
     }
 
     /// The button that puts the page into a playlist.
@@ -293,18 +326,21 @@ fn arranged(parts: &Parts) -> gtk::Box {
     let top = gtk::Box::new(Orientation::Horizontal, 5);
     top.add_css_class("upper");
     parts.title.set_hexpand(true);
-    let widgets: [&gtk::Widget; 5] = [
+    let widgets: [&gtk::Widget; 8] = [
         parts.sidebar.upcast_ref(),
         parts.back.upcast_ref(),
         parts.title.upcast_ref(),
         parts.add.upcast_ref(),
+        parts.looks.upcast_ref(),
+        parts.colours.upcast_ref(),
+        parts.full.upcast_ref(),
         parts.menu.opener.upcast_ref(),
     ];
     widgets.into_iter().for_each(|widget| top.append(widget));
-    let handle = gtk::WindowHandle::new();
-    handle.set_child(Some(&top));
+    parts.top.set_child(Some(&top));
     let below = gtk::Overlay::new();
     below.set_child(Some(&parts.page.all));
+    below.add_overlay(&parts.scene.all);
     below.add_overlay(&parts.message.all);
     below.add_overlay(&parts.notice.all);
     parts.bar.all.set_valign(Align::End);
@@ -312,7 +348,7 @@ fn arranged(parts: &Parts) -> gtk::Box {
     below.set_vexpand(true);
     below.set_hexpand(true);
     let right = gtk::Box::new(Orientation::Vertical, 0);
-    right.append(&handle);
+    right.append(&parts.top);
     right.append(&below);
     let all = gtk::Box::new(Orientation::Horizontal, 0);
     all.append(&parts.side.all);

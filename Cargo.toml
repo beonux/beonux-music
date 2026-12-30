@@ -37,3 +37,7 @@ harness = false
 name = "songs"
 harness = false
 
+[[bench]]
+name = "looks"
+harness = false
+
