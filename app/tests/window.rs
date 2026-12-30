@@ -19,7 +19,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 29] = [
+const TRIES: [(&str, fn()); 30] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -63,6 +63,7 @@ const TRIES: [(&str, fn()); 29] = [
     ("the program plays what it is started with", program::run),
     ("every page has its look", looks::tour),
     ("a narrow window has room for everything", looks::narrow),
+    ("a common window has room for everything", looks::middle),
     ("every control has room for a finger", looks::finger),
 ];
 

@@ -11,6 +11,7 @@ use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
 
 use super::{Window, OFTEN};
+use crate::bar::Room;
 use crate::keys::Deed;
 use crate::page::{Chosen, Place};
 use crate::play::News;
@@ -59,7 +60,7 @@ impl Window {
     pub(super) fn start_at(&self, place: Place) {
         self.imp().places.replace(vec![place]);
         self.side().search.set_text("");
-        if self.imp().is_narrow.get() {
+        if self.imp().room.get() == Room::Narrow {
             self.side().all.set_visible(false);
         }
         self.arrive();

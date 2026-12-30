@@ -93,17 +93,13 @@ pub fn finger() {
     }
 }
 
-/// Every control lies in a window that is as narrow as a phone, and none lies on another. The
-/// sidebar comes when it is asked for, and goes with the choice.
-pub fn narrow() {
-    let home = Home::filled("narrow", 9_000);
-    let window = listens(&home, "fr_FR.UTF-8", 400);
-    until("a narrow window", || window.width() == 400);
-    until("no sidebar", || !window.side().all.is_visible());
-    let bounds = |widget: &gtk::Widget| widget.compute_bounds(&window.0).unwrap();
-    let whole = gtk::graphene::Rect::new(0.0, 0.0, 400.0, window.height() as f32);
-    let controls = controls(&window);
-    assert_eq!(controls.len(), 7, "without the volume and the sidebar");
+/// Every control lies in the window, and none lies on another.
+fn assert_that_all_fits(window: &Window, count: usize) {
+    let bounds = |widget: &gtk::Widget| widget.compute_bounds(window).unwrap();
+    let (width, height) = (window.width() as f32, window.height() as f32);
+    let whole = gtk::graphene::Rect::new(0.0, 0.0, width, height);
+    let controls = controls(window);
+    assert_eq!(controls.len(), count);
     for (at, (name, widget)) in controls.iter().enumerate() {
         let place = bounds(widget);
         assert!(whole.contains_rect(&place), "{name} is outside: {place:?}");
@@ -112,6 +108,29 @@ pub fn narrow() {
             assert!(shared.is_none(), "{name} lies on {other}");
         }
     }
+}
+
+/// A new window of the desktop is 770 wide on a small screen. Everything is there, and the line
+/// of the song is long enough for a finger.
+pub fn middle() {
+    let home = Home::filled("middle", 9_000);
+    let window = listens(&home, "fr_FR.UTF-8", 770);
+    until("a window of the desktop", || window.width() == 770);
+    until("two rows", || window.has_css_class("low"));
+    assert_that_all_fits(&window, 13);
+    assert!(window.bar().place.width() >= 144);
+    shoot(&window, "middle");
+}
+
+/// Every control lies in a window that is as narrow as a phone. The sidebar comes when it is
+/// asked for, and goes with the choice.
+pub fn narrow() {
+    let home = Home::filled("narrow", 9_000);
+    let window = listens(&home, "fr_FR.UTF-8", 400);
+    until("a narrow window", || window.width() == 400);
+    until("no sidebar", || !window.side().all.is_visible());
+    // Without the volume and the sidebar.
+    assert_that_all_fits(&window, 7);
     shoot(&window, "narrow");
     let sidebar = window.sidebar();
     sidebar.emit_clicked();

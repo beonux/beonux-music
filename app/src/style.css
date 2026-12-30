@@ -18,7 +18,7 @@ listview, gridview { background: none; color: var(--bx-text); }
 listview { padding: 13px 21px 89px; }
 gridview { padding: 21px 21px 89px; }
 /* There the bar has two rows. */
-.narrow listview, .narrow gridview { padding-bottom: 144px; }
+.low listview, .low gridview { padding-bottom: 144px; }
 listview > row { padding: 0; border-radius: 13px; background: none; outline: none; }
 .plate { min-height: 34px; margin: 5px 0; padding: 0 13px; border-radius: 8px; }
 row:hover > box > .plate { background: var(--bx-raised); }
@@ -39,6 +39,8 @@ gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offs
 .head { padding: 13px 13px 34px; }
 .display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
 .owner { font-size: 21px; }
+/* Words that change have a ground of their own. Without it a row of the old letters can stay. */
+.message .title, .message .line, .upper .heading { background: var(--bx-page); }
 button.spoken { padding: 5px 21px 5px 13px; }
 .clock { font-feature-settings: "tnum"; }
 
