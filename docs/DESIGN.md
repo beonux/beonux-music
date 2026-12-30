@@ -13,7 +13,7 @@ This page says what will be built. Steps 1 to 5 exist: the songs in memory, the 
 3. The index is either the old one or the new one, never half of one, also when the power goes.
 4. Shuffle plays each song once before one comes again.
 5. Everything works by mouse, by touch and by keyboard. Each control is at least 44 by 44 pixels.
-6. The app sends nothing to the internet: no covers, no words of songs, no count of what was heard.
+6. The app sends nothing to the internet: no covers, no words of songs, no count of what was heard. The desktop learns the title, the artist and the album for its lock screen. On Beonux they stay on the computer unless a person turns lyrics or moving covers on.
 
 ## How it is built
 

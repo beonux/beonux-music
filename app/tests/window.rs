@@ -21,7 +21,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 33] = [
+const TRIES: [(&str, fn()); 34] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -43,6 +43,10 @@ const TRIES: [(&str, fn()); 33] = [
     (
         "the song from last time goes on where it was",
         person::again,
+    ),
+    (
+        "albums that are found leave the page at its top",
+        trouble::found,
     ),
     ("songs come and go while the window is open", trouble::gone),
     ("a list that is lost is made again", trouble::forgets),

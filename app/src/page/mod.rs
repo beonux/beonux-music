@@ -283,9 +283,22 @@ impl Page {
             .skip(ahead)
             .map(BoxedAnyObject::new);
         let new: Vec<BoxedAnyObject> = new.collect();
+        let is_at_the_top = self.is_at_the_top();
         self.entries
             .splice(ahead as u32, (old - ahead - behind) as u32, &new);
+        // GTK would keep the first one in its place, and leave out of sight what comes before.
+        if is_at_the_top {
+            self.go_to_the_top();
+        }
         look_for_covers(&Rc::downgrade(self));
+    }
+
+    fn is_at_the_top(&self) -> bool {
+        let places = [self.tiles.vadjustment(), self.list.vadjustment()];
+        places
+            .into_iter()
+            .flatten()
+            .all(|place| place.value() == 0.0)
     }
 
     /// Go to the top, as on every other page.
