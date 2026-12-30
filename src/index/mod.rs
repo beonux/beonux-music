@@ -15,6 +15,7 @@ pub use store::{Origin, Store};
 
 use crate::finder::Seen;
 use crate::library::Library;
+use crate::playlist::Playlist;
 use crate::queue::Queue;
 
 /// Everything the app remembers.
@@ -31,16 +32,6 @@ pub struct Index {
     pub queue: Queue,
     /// Where the song was that played, in thousandths of a second.
     pub place: u32,
-}
-
-/// Songs that a person put together.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct Playlist {
-    /// Its name.
-    pub name: String,
-    /// The [`crate::Song::print`] of each song. It finds the song again when its file has
-    /// moved, or after the app has forgotten every song.
-    pub prints: Vec<String>,
 }
 
 /// Why a file is not an index for this app.

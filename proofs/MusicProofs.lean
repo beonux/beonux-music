@@ -3,6 +3,7 @@
 
 import MusicProofs.Cover
 import MusicProofs.Finder
+import MusicProofs.Playlist
 import MusicProofs.Queue
 import MusicProofs.Step
 import MusicProofs.Store

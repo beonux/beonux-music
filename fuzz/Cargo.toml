@@ -22,6 +22,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "m3u"
+path = "fuzz_targets/m3u.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "tags"
 path = "fuzz_targets/tags.rs"
 test = false

@@ -3,11 +3,13 @@
 #![allow(missing_docs)]
 
 use std::hint::black_box;
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use beonux_music::chance::Chance;
 use beonux_music::finder::MOST;
-use beonux_music::{Found, Index, Library, Queue, Song, Store, Tags};
+use beonux_music::playlist::{read, write};
+use beonux_music::{Found, Index, Library, Playlist, Queue, Song, Store, Tags};
 
 const SONGS: usize = 10_000;
 const WORDS: [&str; 16] = [
@@ -97,7 +99,30 @@ fn main() {
         queue.add_next(library.songs()[0]);
         queue
     });
+    hand_on(&library);
     keep(library, queue);
+}
+
+/// A list of all songs, as a file for another player and back.
+fn hand_on(library: &Library) {
+    let ms = Duration::from_millis;
+    let folder = Path::new("/music");
+    let mut list = Playlist::default();
+    time("remember 10,000 songs in a list", ms(50), || {
+        list.prints.clear();
+        list.add(library.songs(), library);
+    });
+    time("write a list of 10,000 songs", ms(50), || {
+        write(&list, folder, library)
+    });
+    let text = write(&list, folder, library);
+    time("read it", ms(100), || {
+        read(text.as_bytes(), folder, library)
+    });
+    let other = Path::new("/another/computer");
+    time("read it from another computer", ms(200), || {
+        read(text.as_bytes(), other, library)
+    });
 }
 
 /// The index of the same songs, in memory and on the disk of this computer.

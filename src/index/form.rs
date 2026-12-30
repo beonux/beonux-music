@@ -8,9 +8,10 @@ use std::path::Path;
 
 use super::bytes::{write_len, write_row, Reader};
 use super::sum::sum;
-use super::{Index, Playlist, Trouble};
+use super::{Index, Trouble};
 use crate::finder::Seen;
 use crate::library::{Id, Library};
+use crate::playlist::Playlist;
 use crate::queue::{Queue, Repeat};
 use crate::song::{Song, Tags};
 
