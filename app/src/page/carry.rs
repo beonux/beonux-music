@@ -37,6 +37,13 @@ pub struct Carry {
     has_moved: bool,
 }
 
+/// How far the list goes on by itself while the finger is here, in a list so high.
+fn push(finger: f64, high: f64) -> f64 {
+    let is_low = finger > high - EDGE - BAR;
+    let ways = [(finger < EDGE, -STEP), (is_low, STEP)];
+    ways.iter().find(|way| way.0).map_or(0.0, |way| way.1)
+}
+
 /// Where a line lands that is moved so far. The first entry is the top of the page.
 #[must_use]
 pub fn landing(from: u32, way: f64, count: u32) -> u32 {
@@ -149,12 +156,7 @@ impl Page {
         let Some(carry) = self.carried.get() else {
             return false;
         };
-        let high = f64::from(self.list.height());
-        let step = match carry.finger {
-            finger if finger < EDGE => -STEP,
-            finger if finger > high - EDGE - BAR => STEP,
-            _ => 0.0,
-        };
+        let step = push(carry.finger, f64::from(self.list.height()));
         let place = self
             .list
             .vadjustment()
@@ -190,7 +192,15 @@ impl Page {
 
 #[cfg(test)]
 mod tests {
-    use super::landing;
+    use super::*;
+
+    #[test]
+    fn only_a_finger_near_an_end_moves_the_list() {
+        let high = 500.0;
+        assert_eq!(push(EDGE - 1.0, high), -STEP);
+        assert_eq!(push(high / 2.0, high), 0.0);
+        assert_eq!(push(high - EDGE, high), STEP);
+    }
 
     #[test]
     fn a_line_lands_where_the_finger_is() {
