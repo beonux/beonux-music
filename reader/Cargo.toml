@@ -7,6 +7,9 @@ rust-version = "1.92"
 description = "The locked process of Audio Player that reads the tags and the cover of a song"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-music"
+readme = "../README.md"
+keywords = ["beonux", "cover", "sandbox", "tags"]
+categories = ["multimedia::audio"]
 publish = false
 
 [dependencies]

@@ -7,6 +7,9 @@ rust-version = "1.92"
 description = "The locked process of Audio Player that turns a song into sound"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-music"
+readme = "../README.md"
+keywords = ["audio", "beonux", "decoder", "sandbox"]
+categories = ["multimedia::audio"]
 publish = false
 
 [dependencies]

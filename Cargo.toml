@@ -11,6 +11,9 @@ rust-version = "1.85"
 description = "Listen to your music, in Beonux and on other Linux desktops"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-music"
+readme = "README.md"
+keywords = ["beonux", "music", "player", "playlist"]
+categories = ["multimedia::audio"]
 publish = false
 
 [lib]
