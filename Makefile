@@ -3,7 +3,7 @@
 
 # make test      everything that must pass before a push; CI runs the same
 # make app       the window and its two locked programs, fast
-# make install   put them, the menu entry and the licences under DESTDIR
+# make install   put them, the menu entry, the manual page and the licences under DESTDIR
 # make window    the window: lint, every line and region reached by a test, and how long a person
 #                waits. It needs GTK 4.20, and xvfb for a screen that nobody sees
 # make coverage  every line, function and region is reached by a test, in the locked programs too
@@ -19,10 +19,13 @@ CORE := -p beonux-music -p beonux-music-reader -p beonux-music-decoder
 SCREEN := GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GTK_A11Y=none \
 	GSETTINGS_SCHEMA_DIR=$(CURDIR)/target/schemas xvfb-run -a
 
-.PHONY: check test app install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+.PHONY: check test app build install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
 
 test: check seeds
 	@cargo test --locked $(CORE)
+
+# Recipes for packages call it like this in every repository.
+build: app
 
 app:
 	@cargo build --release --locked --workspace --bins
@@ -32,11 +35,13 @@ install: app
 	@install -Dm0755 target/release/beonux-music "$(DESTDIR)/usr/bin/beonux-music"
 	@install -Dm0755 -t "$(DESTDIR)/usr/lib/beonux-music" target/release/beonux-music-reader target/release/beonux-music-decoder
 	@install -Dm0644 app/data/org.beonux.Music.desktop "$(DESTDIR)/usr/share/applications/org.beonux.Music.desktop"
+	@install -Dm0644 man/beonux-music.1 "$(DESTDIR)/usr/share/man/man1/beonux-music.1"
 	@install -Dm0644 -t "$(DESTDIR)/usr/share/licenses/beonux-music" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
 
 verify-install:
 	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage"
 	@python3 -I scripts/check_install.py target/stage
+	@python3 -I scripts/check_manual.py man/beonux-music.1 target/stage/usr/bin/beonux-music --help-all
 
 window:
 	@cargo clippy -p beonux-music-app --all-targets --locked -- -D warnings
@@ -77,8 +82,8 @@ pages:
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
 	@python3 scripts/check-diagrams.py
-	@grep -qx "version: $$(sed -n 's/^version = "\(.*\)"$$/\1/p' Cargo.toml | head -1)" CITATION.cff \
-		|| { echo "CITATION.cff names another version than Cargo.toml"; exit 1; }
+	@python3 -I scripts/check_links.py
+	@python3 -I scripts/check_versions.py
 
 # A test ends some programs on purpose, and their reports can be half written.
 coverage:
