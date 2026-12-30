@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use beonux_music::listen::Moment;
+use beonux_music::Levels;
 use beonux_video::ask::Trouble;
 use beonux_video::film::{Time, SECOND};
 use beonux_video_app::sound::Sound;
@@ -273,6 +274,17 @@ impl Player {
         self.is_muted = is_muted;
         self.sound
             .set_volume(if is_muted { 0 } else { self.volume });
+    }
+
+    /// Put the ten sliders there. It is heard within a moment.
+    pub fn equalize(&mut self, levels: Levels) {
+        self.line.equalize(levels);
+    }
+
+    /// Where the ten sliders stand.
+    #[must_use]
+    pub fn levels(&self) -> Levels {
+        self.line.levels()
     }
 
     /// See whether the next song is heard by now. Ask a few times a second.

@@ -11,6 +11,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use beonux_common::handover::words::{Samples, Sound};
 use beonux_common::handover::{Held, Remote};
 use beonux_music::listen::{Moment, Recent};
+use beonux_music::{Equalizer, Levels};
 use beonux_video::ask::Wish;
 use beonux_video::film::{Time, SECOND};
 use beonux_video_app::line::sample;
@@ -115,6 +116,7 @@ struct Waiting {
     is_told: bool,
     /// The sound of the last moments, while somebody looks at it.
     recent: Option<Recent>,
+    equalizer: Equalizer,
 }
 
 /// What the [`Line`] says.
@@ -245,6 +247,16 @@ impl Line {
         self.waiting().recent = is_watched.then(Recent::default);
     }
 
+    /// Change the sound from the next piece on.
+    pub fn equalize(&self, levels: Levels) {
+        self.waiting().equalizer.set(levels);
+    }
+
+    /// Where the ten sliders stand.
+    pub fn levels(&self) -> Levels {
+        self.waiting().equalizer.levels()
+    }
+
     /// What is heard after so much sound. Nothing unless somebody watches.
     pub fn moment(&self, heard: Time) -> Moment {
         let waiting = self.waiting();
@@ -337,12 +349,30 @@ impl Waiting {
         let at = self.clock.now();
         part.begins.get_or_insert(at);
         self.clock.count(sound.frames, sound.rate);
-        let sample = sample(&held, &sound, at);
+        let mut sample = sample(&held, &sound, at);
+        if sound.samples == Samples::F32 && !self.equalizer.is_idle() {
+            equalize(&mut self.equalizer, &mut sample, &sound);
+        }
         if let Some(recent) = &mut self.recent {
             keep(recent, &sample, at, &sound);
         }
         source.push_sample(&sample).is_ok()
     }
+}
+
+/// Change the values in this sample, which nobody else has yet.
+fn equalize(equalizer: &mut Equalizer, sample: &mut gst::Sample, sound: &Sound) {
+    let sample = sample.make_mut();
+    let buffer = sample.buffer_owned();
+    // The buffer must belong to nobody else while it changes.
+    sample.set_buffer(None);
+    buffer.into_iter().for_each(|mut buffer| {
+        let bytes = buffer.make_mut().map_writable();
+        bytes.into_iter().for_each(|mut bytes| {
+            equalizer.pass(&mut bytes, sound.channels.into(), sound.rate);
+        });
+        sample.set_buffer(Some(&buffer));
+    });
 }
 
 /// Keep what the sound server gets. The decoder of songs sends values of 32 bits.

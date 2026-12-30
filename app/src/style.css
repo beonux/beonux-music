@@ -89,3 +89,20 @@ entry image { opacity: 1; color: var(--bx-quiet); }
 .full .upper { border-color: transparent; }
 .full .upper .heading { background: none; }
 button.round.cover { padding: 5px; border-radius: 13px; }
+
+/* The equalizer: the knobs stand on the line that the sound follows. */
+.sliders { padding: 21px 0 89px; }
+.low .sliders { padding-bottom: 144px; }
+wave { color: var(--bx-accent); }
+.sliders label.quiet { min-height: 34px; min-width: 34px; }
+.sliders scale { min-width: 44px; padding: 0; }
+.sliders scale.vertical { min-height: 144px; }
+.sliders scale.vertical trough { min-width: 1px; background: var(--bx-edge); }
+.sliders scale highlight { background: none; }
+.sliders scale.vertical slider { min-width: 15px; min-height: 15px; margin: 0 -10px; background: var(--bx-page); }
+.sliders scale.horizontal { margin: 0 21px 0 5px; }
+.sliders .ready { margin: 13px 21px; }
+.ready button { min-height: 34px; padding: 5px 13px; border: none; border-radius: 13px; box-shadow: none; background: var(--bx-raised); color: var(--bx-text); font-weight: 400; }
+.ready button:hover { box-shadow: inset 0 0 0 1px var(--bx-edge); }
+.ready button:checked { background: var(--bx-accent); color: var(--bx-ink); font-weight: 600; }
+.ready button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! How long the ear and each look take for one picture. A screen shows 60 in a second, so there
-//! are 16.7 ms for all of it.
+//! are 16.7 ms for all of it. And how long the equalizer takes for one second of sound.
 #![allow(missing_docs)]
 
 use std::f32::consts::TAU;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
+use beonux_music::equalizer::{Equalizer, Levels, Preset, SLIDERS};
 use beonux_music::listen::{Ear, Heard, Recent, STEPS};
 use beonux_music::looks::{Kind, Page, Palette, Pen};
 
@@ -50,7 +51,36 @@ fn song(number: usize) -> Vec<u8> {
     values.flat_map(f32::to_le_bytes).collect()
 }
 
+/// One second of a song, with every slider in use.
+fn equalize() {
+    let mut equalizer = Equalizer::default();
+    let still = Preset::Voices.levels();
+    let mut second: Vec<u8> = (0..STEPS).flat_map(song).collect();
+    let mut pass = |levels| {
+        equalizer.set(levels);
+        time(|| equalizer.pass(black_box(&mut second), 2, RATE as u32))
+    };
+    pass(still);
+    let runs = (0..31).map(|_| pass(still)).collect();
+    tell("equalize one second", Duration::from_millis(20), runs);
+    let ends = [Levels::new([12; SLIDERS]), Levels::new([-12; SLIDERS])];
+    let runs = (0..31).map(|at| pass(ends[at % 2])).collect();
+    tell(
+        "the same, while sliders move",
+        Duration::from_millis(20),
+        runs,
+    );
+    let mut flat = Equalizer::default();
+    let runs = (0..31).map(|_| time(|| flat.pass(&mut second, 2, RATE as u32)));
+    tell(
+        "the same, with flat sliders",
+        Duration::from_micros(1),
+        runs.collect(),
+    );
+}
+
 fn main() {
+    equalize();
     let (mut recent, mut ear) = (Recent::default(), Ear::default());
     let mut runs = Vec::new();
     let mut all: Vec<Heard> = Vec::new();

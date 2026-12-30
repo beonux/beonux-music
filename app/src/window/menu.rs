@@ -18,6 +18,7 @@ pub struct Menu {
     pub delete: gtk::Button,
     /// Opens the playlist of another player.
     pub open: gtk::Button,
+    pub equalizer: gtk::Button,
     pub shuffle: gtk::ToggleButton,
     /// Repeats all songs, and repeats this one.
     pub repeats: [gtk::ToggleButton; 2],
@@ -64,6 +65,7 @@ impl Menu {
             save: button(&own, "document-save-symbolic", "Save as a file"),
             delete: button(&own, "user-trash-symbolic", "Delete this playlist"),
             open: button(&list, "document-open-symbolic", "Open a playlist file"),
+            equalizer: button(&list, "audio-equalizer-symbolic", "Equalizer"),
             shuffle: choice("media-playlist-shuffle-symbolic", "Shuffle"),
             repeats: [
                 choice("media-playlist-repeat-symbolic", "Repeat all"),
@@ -75,7 +77,13 @@ impl Menu {
             .append(&gtk::Separator::new(Orientation::Horizontal));
         menu.own.set_visible(false);
         popover.set_child(Some(&list));
-        for button in [&menu.change, &menu.save, &menu.delete, &menu.open] {
+        for button in [
+            &menu.change,
+            &menu.save,
+            &menu.delete,
+            &menu.open,
+            &menu.equalizer,
+        ] {
             let popover = popover.downgrade();
             button.connect_clicked(move |_| {
                 popover.upgrade().inspect(gtk::Popover::popdown);

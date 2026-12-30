@@ -146,6 +146,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
 | Looks | Ten looks that follow the music: Wordmark, LED Spectrum, Spectrum Bounce, Waveform, Radial, Embers, Aurora, Body, Stereo and Wall | Tested with a song made for it |
 | Looks | Three themes, each for light and dark: Beonux, Vivid and Colour-blind safe | Contrast tested |
+| Equalizer | Ten sliders, the line that the sound follows through them, and four ready settings, by mouse, touch and keyboard | Measured with single tones |
 
 It will not play Windows Media files (`.wma`), bought songs with copy protection, or music services from the internet.
 
@@ -205,6 +206,10 @@ Press the cover in the bar, and the song has the whole page. Ten looks follow it
 
 Each of the three themes has a ground, a quiet colour, a main colour and an accent, and they mean the same in every look. The third theme uses the colours of Okabe and Ito, which people with any kind of colour vision can tell apart. Wall changes at most three times in a second, because large flashes can harm a person. When the computer is set to less motion, the looks leave the beat out.
 
+### An equalizer that never tears the sound
+
+Ten sliders, one for each octave, are on a page of the menu. The line through them is what the song really gets, not a drawing of it. When a tone gets louder than the rest, the whole song goes down by as much, so nothing is cut off at the top. With flat sliders not one bit of a song changes. The app remembers the sliders.
+
 ### Remembers through a power cut
 
 Songs, playlists and the queue are in one file of the person, and nobody else can read it. A new file is written beside the old one and takes its name only when the disk has it. The index before the last one stays as well, so damage does not cost the playlists. An index from a newer app is never overwritten.
@@ -214,6 +219,8 @@ Songs, playlists and the queue are in one file of the person, and nobody else ca
 [Lean](proofs/MusicProofs/) shows on a model that the queue holds every song once, also after songs were put in, taken out or shuffled, that a place never names another song than before, and that the songs play one after the other to the end. The tests compare the real queue with a simple list for 100,000 steps. For the index it shows, on a model, that after a stop at any moment the old one or the new one is found. The model trusts the disk to keep what it said it has. For covers it shows that a drawn one is never larger than asked for and keeps its shape.
 
 For the look Wall it shows that four changes never fall into one second.
+
+For the equalizer it shows that no filter can swing by itself, and that a slider arrives after at most 240 steps, a third of a second.
 
 [Anneal](proofs/anneal/) checks the compiled Rust of one question: bytes are read only when that many are left.
 

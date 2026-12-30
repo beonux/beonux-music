@@ -19,13 +19,15 @@ mod person;
 mod plays;
 #[path = "support/program.rs"]
 mod program;
+#[path = "support/sliders.rs"]
+mod sliders;
 #[path = "support/stage.rs"]
 mod stage;
 #[path = "support/trouble.rs"]
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 46] = [
+const TRIES: [(&str, fn()); 50] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -40,6 +42,10 @@ const TRIES: [(&str, fn()); 46] = [
     ("a computer without sound is told", plays::deaf),
     ("the volume is as loud as an ear hears it", plays::volume),
     ("somebody who looks sees what is heard", plays::watched),
+    ("the sliders change what is heard", plays::equalized),
+    ("the sliders of the page change the sound", sliders::moves),
+    ("the sliders stand where a person left them", sliders::keeps),
+    ("every slider has room for a finger", sliders::fits),
     ("the look follows the song on its page", now::follows),
     ("a look and its colours are chosen and kept", now::chooses),
     ("the look has the full screen for itself", now::full),

@@ -7,6 +7,7 @@
 //! person. [`Store`] keeps what the app knows on the disk.
 
 pub mod chance;
+pub mod equalizer;
 pub mod finder;
 pub mod index;
 pub mod library;
@@ -18,6 +19,7 @@ pub mod reader;
 pub mod song;
 pub mod words;
 
+pub use equalizer::{Equalizer, Levels, Preset};
 pub use finder::{Found, Seen};
 pub use index::{Index, Store};
 pub use library::{Album, Artist, Id, Library};

@@ -16,7 +16,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use beonux_music::chance::Chance;
 use beonux_music::playlist::Playlist;
-use beonux_music::{Id, Index, Library, Queue, Reader, Repeat, Seen, Song, Tags};
+use beonux_music::{Id, Index, Levels, Library, Queue, Reader, Repeat, Seen, Song, Tags};
 use beonux_video::ask::Trouble;
 use beonux_video::film::{Time, SECOND};
 
@@ -291,6 +291,11 @@ impl Session {
     /// Make it louder or quieter, from 0 to 100. This ends muting.
     pub fn set_volume(&mut self, volume: u8) {
         self.player.set_volume(volume);
+    }
+
+    /// Put the ten sliders for the sound there.
+    pub fn equalize(&mut self, levels: Levels) {
+        self.player.equalize(levels);
     }
 
     /// Mute it, or let it be as loud as before.

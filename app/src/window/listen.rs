@@ -22,6 +22,7 @@ impl Window {
         self.listen_to_keys();
         self.listen_to_files();
         self.listen_to_the_scene();
+        self.listen_to_the_sliders();
         // Songs may have come while the person was elsewhere.
         self.connect_is_active_notify(|window| {
             window.is_active().then(|| window.look());
@@ -79,6 +80,7 @@ impl Window {
         self.on(&menu.save, Self::ask_for_a_place);
         self.on(&menu.delete, Self::delete_list);
         self.on(&menu.open, Self::ask_for_a_file);
+        self.on(&menu.equalizer, Self::show_the_equalizer);
         self.on(&menu.shuffle, |window| {
             let is_shuffled = window.parts().menu.shuffle.is_active();
             window.change(|session| session.set_shuffled(is_shuffled));

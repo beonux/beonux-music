@@ -15,5 +15,6 @@ pub mod program;
 pub mod scene;
 pub mod session;
 pub mod side;
+pub mod sliders;
 pub mod texts;
 pub mod window;

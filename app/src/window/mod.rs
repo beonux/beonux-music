@@ -22,10 +22,12 @@ use crate::play::Player;
 use crate::scene::Scene;
 use crate::session::{Places, Session};
 use crate::side::Side;
+use crate::sliders::Sliders;
 use crate::texts;
 
 mod deeds;
 mod desktop;
+mod equalize;
 mod listen;
 mod lists;
 mod menu;
@@ -83,6 +85,8 @@ struct Parts {
     popup: Popup,
     /// The song that plays.
     scene: Scene,
+    /// The page of the equalizer.
+    sliders: Sliders,
     /// Opens the list of looks, that of their colours, and the full screen.
     looks: gtk::Button,
     colours: gtk::Button,
@@ -194,6 +198,7 @@ impl Window {
             full: button::round("view-fullscreen-symbolic", &language.say("Full screen")),
             looks_list: Popup::new(&scene.all),
             scene,
+            sliders: Sliders::new(setup.memory.clone(), &language),
             top: gtk::WindowHandle::new(),
             side: Side::new(&language),
             popup: Popup::new(&page.all),
@@ -238,6 +243,7 @@ impl Window {
                 self.imp()
                     .session
                     .replace(Some(Session::new(places, player)));
+                self.equalize();
                 self.look();
             }
             Err(error) => eprintln!("beonux-music: {error}"),
@@ -306,6 +312,17 @@ impl Window {
         &self.parts().scene
     }
 
+    /// Opens the page of the equalizer from the menu.
+    #[must_use]
+    pub fn equalizer(&self) -> &gtk::Button {
+        &self.parts().menu.equalizer
+    }
+
+    /// The page of the equalizer.
+    pub fn sliders(&self) -> &Sliders {
+        &self.parts().sliders
+    }
+
     /// Open the list of looks, that of their colours, and the full screen.
     #[must_use]
     pub fn scene_buttons(&self) -> [&gtk::Button; 3] {
@@ -346,6 +363,7 @@ fn arranged(parts: &Parts) -> gtk::Box {
     let below = gtk::Overlay::new();
     below.set_child(Some(&parts.page.all));
     below.add_overlay(&parts.scene.all);
+    below.add_overlay(&parts.sliders.all);
     below.add_overlay(&parts.message.all);
     below.add_overlay(&parts.notice.all);
     parts.bar.all.set_valign(Align::End);
