@@ -43,7 +43,8 @@ window:
 	@mkdir -p target/schemas && glib-compile-schemas --strict --targetdir=target/schemas app/tests/schemas
 	@$(SCREEN) bash scripts/coverage.sh app
 	@cargo build --release --locked $(CORE) --bins
-	@$(SCREEN) cargo bench --locked -p beonux-music-app
+	@# A graphics driver in software would be the largest part of the memory.
+	@GDK_DISABLE=gl,vulkan $(SCREEN) cargo bench --locked -p beonux-music-app
 
 check: fmt lint doc deny complexity dependencies names pages
 
