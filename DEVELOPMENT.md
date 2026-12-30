@@ -14,4 +14,6 @@
 
 All of them but `make lean`, `make anneal`, `make fuzz` and `make licences` need GStreamer 1.24 or later with its base, good and libav plugins, for the locked programs in `reader/` and `decoder/`. Only `decoder/tests/songs/make.sh` and `reader/tests/songs/make.sh` need ffmpeg, LAME and metaflac, and the songs they make are in the repository. `cargo build` builds the library alone and needs Rust only.
 
+`pre-commit install --hook-type pre-commit --hook-type pre-push` runs the quick checks before each commit and `make test` before each push.
+
 See `AGENTS.md` for repository rules and versioning (`0.0.1` increments).
