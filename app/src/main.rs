@@ -4,14 +4,14 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use beonux_music_app::program::run;
 use beonux_music_app::window::Setup;
 use gtk::glib;
 
-/// Where a distribution puts the programs that read songs.
-const INSTALLED: &str = "/usr/lib/beonux-music";
+/// Where a distribution puts the programs that read songs, seen from this one.
+const INSTALLED: &str = "../lib/beonux-music";
 
 /// The locked programs lie beside this one after a build, and in a folder of their own on a
 /// computer where they are installed.
@@ -21,7 +21,7 @@ fn program_beside(name: &str) -> PathBuf {
     if beside.is_file() {
         beside
     } else {
-        Path::new(INSTALLED).join(name)
+        here.with_file_name(INSTALLED).join(name)
     }
 }
 

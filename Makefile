@@ -19,7 +19,9 @@ CORE := -p beonux-music -p beonux-music-reader -p beonux-music-decoder
 SCREEN := GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GTK_A11Y=none \
 	GSETTINGS_SCHEMA_DIR=$(CURDIR)/target/schemas xvfb-run -a
 
-.PHONY: check test app build install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+.PHONY: uninstall check test app build install verify-install window fmt lint doc deny complexity dependencies names pages coverage bench seeds fuzz lean anneal licences clean
+PREFIX ?= /usr
+DESTDIR ?=
 
 test: check seeds
 	@cargo test --locked $(CORE)
@@ -32,16 +34,32 @@ app:
 
 # The window looks for the two others in /usr/lib/beonux-music, so there is no other prefix.
 install: app
-	@install -Dm0755 target/release/beonux-music "$(DESTDIR)/usr/bin/beonux-music"
-	@install -Dm0755 -t "$(DESTDIR)/usr/lib/beonux-music" target/release/beonux-music-reader target/release/beonux-music-decoder
-	@install -Dm0644 app/data/org.beonux.Music.desktop "$(DESTDIR)/usr/share/applications/org.beonux.Music.desktop"
-	@install -Dm0644 man/beonux-music.1 "$(DESTDIR)/usr/share/man/man1/beonux-music.1"
-	@install -Dm0644 -t "$(DESTDIR)/usr/share/licenses/beonux-music" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+	@install -Dm0755 target/release/beonux-music "$(DESTDIR)$(PREFIX)/bin/beonux-music"
+	@install -Dm0755 -t "$(DESTDIR)$(PREFIX)/lib/beonux-music" target/release/beonux-music-reader target/release/beonux-music-decoder
+	@install -Dm0644 app/data/org.beonux.Music.desktop "$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Music.desktop"
+	@install -Dm0644 man/beonux-music.1 "$(DESTDIR)$(PREFIX)/share/man/man1/beonux-music.1"
+	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+	@install -Dm0644 completions/beonux-music.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/beonux-music"
+	@install -Dm0644 completions/beonux-music.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-music.fish"
+	@install -Dm0644 completions/_beonux-music "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-music"
+
+uninstall:
+	@rm -f "$(DESTDIR)$(PREFIX)/bin/beonux-music" \
+		"$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Music.desktop" \
+		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions/beonux-music" \
+		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-music.fish" \
+		"$(DESTDIR)$(PREFIX)/share/man/man1/beonux-music.1" \
+		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-music"
+	@rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" "$(DESTDIR)$(PREFIX)/lib/beonux-music"
 
 verify-install:
-	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage"
+	@rm -rf target/stage
+	@$(MAKE) --no-print-directory install PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	@python3 -I scripts/check_install.py target/stage
 	@python3 -I scripts/check_manual.py man/beonux-music.1 target/stage/usr/bin/beonux-music --help-all
+	@python3 -I scripts/check_completions.py target/stage/usr/bin/beonux-music
+	@$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	@python3 -I scripts/check_install.py target/stage --gone
 
 window:
 	@cargo clippy -p beonux-music-app --all-targets --locked -- -D warnings

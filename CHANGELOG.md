@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+### Highlights
+
+* **Your songs, on your computer**: albums, artists, playlists and a search, and nothing leaves the computer unless you ask for lyrics or moving covers.
+* **No gap between songs**: an album plays as it was made.
+* **Locked readers**: processes of their own read each song, and give up your files and the network first.
+
+### Changes
+
+- `make install` takes a `PREFIX`, and `make uninstall` takes everything away again.
+- A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
+  used and taken away on Ubuntu, Fedora and Arch Linux before a release.
+- `KEYS.asc` has the owner's keys, and `docs/VERIFYING.md` says how to check a commit, a tag and a file with them.
+- bash, fish and zsh offer the options on Tab.
 - `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
   report gets an answer within 14 days.
 - The check for functions that are hard to read measures every Rust and Python file that git knows. Its list of folders left

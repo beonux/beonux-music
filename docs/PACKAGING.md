@@ -2,7 +2,7 @@
 
 # Packaging beonux-music
 
-For people who make a package for a distribution. Nothing is released yet; the addresses below are those that a release will have. [`pkg/`](../pkg/) has a recipe for Arch and one for Debian and Ubuntu.
+For people who make a package for a distribution. Nothing is released yet; the addresses below are those that a release will have. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
 
 ## What you take
 
@@ -52,7 +52,7 @@ tar xf beonux-music-0.0.1.tar.gz
 tar xf beonux-music-0.0.1-crates.tar.gz
 cd beonux-music-0.0.1
 CARGO_NET_OFFLINE=true make build
-make install DESTDIR=/the/folder/of/your/package
+make install PREFIX=/usr DESTDIR=/the/folder/of/your/package
 ```
 
 Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are tested.
@@ -62,9 +62,10 @@ Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are
 | File | Why there |
 | :--- | :--- |
 | `/usr/bin/beonux-music` | The program |
-| `/usr/lib/beonux-music/beonux-music-reader`, `beonux-music-decoder` | The two locked programs. The window looks here, so the prefix is always `/usr` |
+| `/usr/lib/beonux-music/beonux-music-reader`, `beonux-music-decoder` | The two locked programs. The window looks for them in `../lib` beside its own folder, so any `PREFIX` works |
 | `/usr/share/applications/org.beonux.Music.desktop` | The entry in the menu |
 | `/usr/share/man/man1/beonux-music.1` | The manual page |
+| `/usr/share/bash-completion/completions/`, `/usr/share/fish/vendor_completions.d/`, `/usr/share/zsh/site-functions/` | What each shell offers on Tab |
 | `/usr/share/licenses/beonux-music/` | The licences |
 
 `make verify-install` compares an installation with this list.
