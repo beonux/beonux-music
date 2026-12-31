@@ -64,7 +64,8 @@ fn side() -> Result<u32> {
         .ok_or_else(|| Error::other("the largest side of the cover is needed"))
 }
 
-/// Close everything but these files and the parts of GStreamer. The graphics chip is closed too.
+/// Close everything but these files and the parts of GStreamer, which Fedora keeps in `lib64`. The graphics chip is
+/// closed too.
 ///
 /// # Errors
 ///
@@ -73,7 +74,7 @@ pub fn close(files: &[&OwnedFd]) -> Result<()> {
     let keep: Vec<RawFd> = files.iter().map(|file| file.as_raw_fd()).collect();
     lock(&Rules {
         keep: &keep,
-        read: &[Path::new("/usr/lib")],
+        read: &["/usr/lib", "/usr/lib64"].map(Path::new),
         devices: &[],
     })
 }
