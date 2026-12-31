@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `make uninstall` takes away each file by its name, and a folder only when it is empty.
+- The title of the window is a heading for a screen reader.
 - A song whose file gets another cover shows it at once, in the bar, on the page and in the list. Before, the old one stayed until the next start.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - The tests also pass when root runs them, as in the containers that build a package.

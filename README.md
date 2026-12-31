@@ -63,7 +63,7 @@
 Nothing is released yet. Until then, build it yourself. [The plan](docs/IMPLEMENTATION-PLAN.md) says what is left, and [the page for packagers](docs/PACKAGING.md) how it gets into a distribution.
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-music.git
+git clone https://github.com/beonux/beonux-music.git
 cd beonux-music
 cargo build --release --workspace --bins
 ```
@@ -292,7 +292,7 @@ The library refuses `unsafe` and uses no network. It reads no file but its own i
 
 ## Documentation
 
-- [User manual](docs/USER-MANUAL.md)
+- [User manual](docs/USER-MANUAL.md). Also [in the Beonux handbook](https://docs.beonux.com/manuals/music/) from release 0.0.1 on
 - [Architecture](docs/ARCHITECTURE.md), and why there is [one file and no database](docs/adr/0001-one-file.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why

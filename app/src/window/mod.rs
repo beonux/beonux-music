@@ -260,6 +260,9 @@ impl Window {
             setup,
             language,
         };
+        parts
+            .title
+            .set_accessible_role(gtk::AccessibleRole::Heading);
         // Until the window is narrow.
         parts.sidebar.set_visible(false);
         arrange(&parts);

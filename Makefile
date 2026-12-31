@@ -50,7 +50,12 @@ uninstall:
 		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-music.fish" \
 		"$(DESTDIR)$(PREFIX)/share/man/man1/beonux-music.1" \
 		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-music"
-	@rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" "$(DESTDIR)$(PREFIX)/lib/beonux-music"
+	@rm -f "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/MIT.txt" \
+		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/Apache-2.0.txt" \
+		"$(DESTDIR)$(PREFIX)/lib/beonux-music/beonux-music-reader" \
+		"$(DESTDIR)$(PREFIX)/lib/beonux-music/beonux-music-decoder"
+	@# A folder goes only when it is empty: what somebody else put there stays.
+	@rmdir "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" "$(DESTDIR)$(PREFIX)/lib/beonux-music" 2>/dev/null || true
 
 verify-install:
 	@rm -rf target/stage
@@ -58,8 +63,12 @@ verify-install:
 	@python3 -I scripts/check_install.py target/stage
 	@python3 -I scripts/check_manual.py man/beonux-music.1 target/stage/usr/bin/beonux-music --help-all
 	@python3 -I scripts/check_completions.py target/stage/usr/bin/beonux-music
+	@touch target/stage/usr/share/licenses/beonux-music/of-somebody-else
+	@$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	@rm target/stage/usr/share/licenses/beonux-music/of-somebody-else # it stayed, or this fails
 	@$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	@python3 -I scripts/check_install.py target/stage --gone
+	@test ! -e target/stage/usr/share/licenses/beonux-music -a ! -e target/stage/usr/lib/beonux-music
 
 window:
 	@cargo clippy -p beonux-music-app --all-targets --locked -- -D warnings

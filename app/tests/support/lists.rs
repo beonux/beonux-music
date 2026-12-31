@@ -100,8 +100,20 @@ pub fn makes() {
     let window = home.open(ENGLISH);
     let kept = [("Sea".to_owned(), 3), ("New playlist".to_owned(), 0)];
     assert_eq!(lists(&window), kept);
-    window.side().lists()[0].emit_clicked();
+    let list = window.side().lists()[0].clone();
+    let art = list.child().and_then(|parts| parts.first_child()).unwrap();
+    let place = || {
+        art.compute_bounds(&art)
+            .map(|place| (place.width(), place.height()))
+    };
+    until("the picture of the playlist", || {
+        place() == Some((21.0, 21.0))
+    });
+    list.emit_clicked();
     assert_eq!(titles(&window), ["Sea", "Anchor", "Beacon", "Current"]);
+    until("its picture as large while it is chosen", || {
+        list.is_active() && place() == Some((21.0, 21.0))
+    });
 }
 
 /// Songs are carried, moved with the list, taken out and brought back.

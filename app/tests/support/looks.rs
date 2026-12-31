@@ -287,6 +287,7 @@ pub fn titles() {
 /// It ends before the handle, or stands below the reach of a finger that wants the handle.
 fn assert_that_the_title_has_room(window: &Window) {
     let title = window.heading();
+    assert_eq!(title.accessible_role(), gtk::AccessibleRole::Heading);
     until("a title", || title.is_mapped() && title.width() > 0);
     for_a_while(Duration::from_millis(50));
     let place = title.compute_bounds(window).unwrap();
