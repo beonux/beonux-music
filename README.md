@@ -300,6 +300,7 @@ The library refuses `unsafe` and uses no network. It reads no file but its own i
 ## Documentation
 
 - [User manual](docs/USER-MANUAL.md). Also in [the Beonux handbook](https://docs.beonux.com/manuals/music/)
+- [On a Mac](docs/MAC.md): what differs there
 - [Architecture](docs/ARCHITECTURE.md), and why there is [one file and no database](docs/adr/0001-one-file.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
