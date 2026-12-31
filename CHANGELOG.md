@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The end of a song is told even when the part that says so was missed once, so the next song begins.
 - Every page fits a quarter of a small screen, 304 wide: an album, all songs, the song that plays, the equalizer. The bar touched the edge
   there. On an album page the way back stands in the place of the button for the sidebar.
 - Audio Player runs on a Mac with an Apple processor, as an app with everything inside. We build GTK, GStreamer and two decoders of FFmpeg for it from their own sources. The media keys reach it, the control centre shows the song with its cover, and the window follows light and dark. Its two locked programs run in the App Sandbox.
