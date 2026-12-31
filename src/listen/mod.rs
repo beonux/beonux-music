@@ -3,7 +3,7 @@
 //!
 //! [`Recent`] keeps the last moments, and [`Ear`] takes one of them apart, sixty times a
 //! second. All of it is relative to how loud the song has just been, so a quiet song shows as
-//! much as a loud one. It follows the player Reamp of the same author.
+//! much as a loud one.
 
 mod bands;
 mod beat;

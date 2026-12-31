@@ -93,9 +93,9 @@ The decoder sends finished sound, and the window plays it, because the sound ser
 
 The locks are the same as in [beonux-video](https://github.com/beonux/beonux-video), and are written once, in [beonux-common](https://github.com/beonux/beonux-common).
 
-### What comes from Reamp
+### The ten looks
 
-Reamp is the owner's own player. Its rules for finding music files, for fingerprints and for search are used here. Its ten looks are drawn anew here, without its code for the graphics chip: GTK paints them. Its sound engine and its database are not used. The code comes in once Reamp is public.
+`src/listen` takes a moment of the sound apart into pitches, beat and two sides. `src/looks` says what there is to draw, as a list of shapes, and knows no window and no theme. `app/src/canvas.rs` paints that list with GTK, in the colours of the chosen theme.
 
 ### The window
 

@@ -29,4 +29,3 @@ As of 30 December 2026, for version 0.0.1. Nothing is released yet. A step is do
 
 - The release. [release.yml](../.github/workflows/release.yml) builds one on trial; a signed tag makes a draft.
 - crates.io. `publish = false` stays in Cargo.toml until the whole family is released together. beonux-common goes first, as crates.io takes no dependency from Git, and then beonux-video, whose code this one uses.
-- The code of Reamp, which comes in once Reamp is public.

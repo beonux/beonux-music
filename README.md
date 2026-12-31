@@ -220,7 +220,7 @@ The Beonux symbol at the top left opens the menu, and so does F10. It holds the 
 
 ### Looks that follow the music
 
-Choose one of ten looks under Visualization in the menu, and it takes the place of the cover. The looks follow the pitches of the song, its beat and its two sides, and F gives them the full screen. They come from Reamp, a player by the same author. The app draws them only while the music plays and somebody can see them.
+Choose one of ten looks under Visualization in the menu, and it takes the place of the cover. The looks follow the pitches of the song, its beat and its two sides, and F gives them the full screen. The app draws them only while the music plays and somebody can see them.
 
 Each of the three themes has a ground, a quiet colour, a main colour and an accent, and they mean the same in every look. The third theme uses the colours of Okabe and Ito, which people with any kind of colour vision can tell apart. Wall changes at most three times in a second, because large flashes can harm a person. When the computer is set to less motion, the looks leave the beat out.
 
