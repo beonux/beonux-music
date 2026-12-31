@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
+  report gets an answer within 14 days.
 - The check for functions that are hard to read measures every Rust and Python file that git knows. Its list of folders left
   out the window, where 14 functions were over a limit. They are split now, and do the same as before.
 - Add the design.

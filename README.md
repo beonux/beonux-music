@@ -293,6 +293,7 @@ The library refuses `unsafe` and uses no network. It reads no file but its own i
 - [User manual](docs/USER-MANUAL.md)
 - [Architecture](docs/ARCHITECTURE.md), and why there is [one file and no database](docs/adr/0001-one-file.md)
 - [Threat model](docs/THREAT_MODEL.md)
+- [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
 - [Packaging](docs/PACKAGING.md)
 - [Plan](docs/IMPLEMENTATION-PLAN.md): what is done and what is left
 - [Benchmarks](docs/BENCHMARKS.md)
