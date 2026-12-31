@@ -43,7 +43,7 @@ A song keeps its playlists when you move its file.
 
 ## Order, equalizer and colours
 
-The menu has the rest: shuffle and repeat, an equalizer with ten sliders and four ready settings, and the colours of the window. One set of colours comes from the cover of the album that plays.
+The menu has the rest: shuffle, repeat, an equalizer and the colours of the window. The equalizer has ten sliders and four ready settings. One set of colours comes from the cover of the album that plays.
 
 ## When something does not work
 

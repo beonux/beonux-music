@@ -137,6 +137,12 @@ impl Scene {
             .unwrap_or_default();
     }
 
+    /// These files have changed. If the song is one of them, its cover is drawn again.
+    pub fn forget(&self, songs: &[PathBuf]) {
+        let is_old = songs.contains(&self.song.borrow());
+        is_old.then(|| self.song.take());
+    }
+
     /// The cover is that of this song. The small one is shown until the large one is drawn.
     pub fn show(&self, song: &Path, small: Option<gdk::Paintable>, reader: &Reader) {
         if self.song.replace(song.to_owned()) == song {

@@ -24,6 +24,10 @@ pub struct Covers {
     waiting: RefCell<VecDeque<Art>>,
     /// How many are drawn now.
     count: Cell<usize>,
+    /// The songs whose covers are drawn now, and whose files have not changed since.
+    drawing: RefCell<Vec<PathBuf>>,
+    /// The places that a person may see. They hear when a file has another cover.
+    places: RefCell<Vec<Art>>,
 }
 
 #[derive(Debug)]
@@ -42,7 +46,27 @@ impl Covers {
             kept: RefCell::default(),
             waiting: RefCell::default(),
             count: Cell::new(0),
+            drawing: RefCell::default(),
+            places: RefCell::default(),
         }
+    }
+
+    /// These files have changed: their covers are drawn again, also where one is seen.
+    pub fn forget(self: &Rc<Self>, songs: &[PathBuf]) {
+        let is_kept = |song: &PathBuf| !songs.contains(song);
+        self.kept.borrow_mut().retain(|known| is_kept(&known.song));
+        self.drawing.borrow_mut().retain(is_kept);
+        self.places.borrow_mut().retain(Art::is_wanted);
+        let places = self.places.borrow().clone();
+        let old = places.iter().filter(|art| !is_kept(&art.song.borrow()));
+        old.for_each(|art| self.ask(art.clone()));
+    }
+
+    /// Remember a place that has just come into sight.
+    fn meet(&self, art: &Art) {
+        let mut places = self.places.borrow_mut();
+        places.retain(|known| known.is_wanted() && known.all != art.all);
+        places.push(art.clone());
     }
 
     /// What draws them.
@@ -76,23 +100,35 @@ impl Covers {
                 return;
             };
             self.count.set(self.count.get() + 1);
-            let covers = Rc::clone(self);
+            let (covers, song) = (Rc::clone(self), art.song.borrow().clone());
+            self.drawing.borrow_mut().push(song.clone());
             glib::spawn_future_local(async move {
-                covers.draw(&art).await;
+                covers.draw(&art, song).await;
                 covers.count.set(covers.count.get() - 1);
                 covers.go_on();
             });
         }
     }
 
-    async fn draw(&self, art: &Art) {
-        let (song, side) = (art.song.borrow().clone(), art.points());
+    /// One of the covers of this song is done. False when its file has changed since.
+    fn has_drawn(&self, song: &Path) -> bool {
+        let mut drawing = self.drawing.borrow_mut();
+        let at = drawing.iter().position(|one| one == song);
+        at.map(|at| drawing.swap_remove(at)).is_some()
+    }
+
+    async fn draw(&self, art: &Art, song: PathBuf) {
+        let side = art.points();
         let (reader, path) = (self.reader.clone(), song.clone());
         let read = gio::spawn_blocking(move || {
             let file = File::open(path).ok()?;
             Some(reader.read(file, side).ok()?.1)
         });
         let read = read.await.ok().flatten();
+        if !self.has_drawn(&song) {
+            // The file changed meanwhile, and its new cover waits for its turn.
+            return;
+        }
         let is_read = read.is_some();
         let cover = read.flatten().map(texture);
         let is_same = *art.song.borrow() == song;
@@ -215,6 +251,7 @@ impl Art {
         if self.is_asked.replace(is_near) == is_near {
             return;
         }
+        is_near.then(|| covers.meet(self));
         let known = is_near.then(|| covers.known(&self.song.borrow(), self.points()));
         if let Some(known) = known.flatten() {
             self.take(known.as_ref());

@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- A song whose file gets another cover shows it at once, in the bar, on the page and in the list. Before, the old one stayed until the next start.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - The tests also pass when root runs them, as in the containers that build a package.
 - Songs also play on Fedora, which keeps the parts of GStreamer in `/usr/lib64`: the locked process may read that folder.

@@ -145,9 +145,12 @@ impl Window {
     fn tick(&self) -> bool {
         let told = self.imp().session.borrow_mut().as_mut().map(|session| {
             let songs = session.tick();
-            (songs, session.is_busy())
+            (songs, session.is_busy(), session.take_read())
         });
-        self.show_what(told.unwrap_or_default())
+        let (songs, is_busy, read) = told.unwrap_or_default();
+        self.parts().covers.forget(&read);
+        self.scene().forget(&read);
+        self.show_what((songs, is_busy))
     }
 
     fn show_what(&self, (songs, is_busy): (bool, bool)) -> bool {

@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 75] = [
+const TRIES: [(&str, fn()); 76] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -109,6 +109,10 @@ const TRIES: [(&str, fn()); 75] = [
     (
         "a cover is read again when it is there",
         found::unready_cover,
+    ),
+    (
+        "a new cover takes the place of the old one",
+        found::new_cover,
     ),
     ("a carried line can be read", found::carried_line),
     (
