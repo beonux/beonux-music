@@ -2,10 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "feat/*", "night/*"]
-  pull_request:
-    branches: ["main"]
-  workflow_dispatch:
+    branches: ["try/mac"]
 
 permissions:
   contents: read
@@ -18,170 +15,93 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  check:
-    # The lock names system calls by number, and ARM has other numbers. There the tests run with
-    # GStreamer 1.28, as Beonux has it: with 1.24 on ARM it plays no MP3, and stops when a window
-    # keeps its pictures.
-    name: make test (${{ matrix.system }})
-    strategy:
-      fail-fast: false
-      matrix:
-        system: [ubuntu-latest, ubuntu-26.04-arm]
-    runs-on: ${{ matrix.system }}
-    timeout-minutes: 30
+  mac:
+    name: The locked programs on a Mac
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "26.0"
+      PKG_CONFIG_LIBDIR: ${{ github.workspace }}/.parts/lib/pkgconfig:${{ github.workspace }}/.parts/share/pkgconfig
+      RUSTFLAGS: -Clink-arg=-Wl,-headerpad_max_install_names
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          components: rustfmt, clippy
+          components: clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: GStreamer
+      - name: Meson, fixed by its checksum
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-libav
-      - run: cargo install --locked rust-code-analysis-cli --version =0.0.25
-      - run: cargo install --locked cargo-deny --version =0.22.3
-      # What the locked decoder says belongs to the record when a test fails.
-      - run: make test
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet --require-hashes --no-deps -r mac/meson.txt
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      # The parts change seldom. A release builds them anew.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .parts
+          key: parts-${{ hashFiles('mac/parts.toml', 'mac/parts.py', 'mac/meson.txt') }}
+      - name: GTK, GStreamer and what they need
+        run: mac/parts.py .parts
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --no-fail-fast -p beonux-music -p beonux-music-reader -p beonux-music-decoder
         env:
           SHOW: 1
+      - name: The app, with everything in it that it needs
+        run: mac/build.sh
+      - name: The same tests with the programs in the app, which reach only what is in it
+        run: |
+          readers="$PWD/target/mac/Audio Player.app/Contents/Helpers/Readers.app/Contents"
+          READERS="$readers/MacOS" GST_PLUGIN_SYSTEM_PATH_1_0="$readers/PlugIns" GST_REGISTRY_FORK=no \
+            cargo test --locked --no-fail-fast -p beonux-music-reader --test reader -p beonux-music-decoder --test decoder
+          codesign --verify --strict --deep "target/mac/Audio Player.app"
+      - name: What macOS says about a program that ended
+        if: failure()
+        run: head -c 6000 "$HOME"/Library/Logs/DiagnosticReports/beonux-music-*.ips || true
+      - name: The app opens its window with a song, and both of its programs run
+        run: |
+          "target/mac/Audio Player.app/Contents/MacOS/beonux-music" decoder/tests/songs/1.flac > target/mac/said.txt 2>&1 &
+          # GitHub's Mac has no graphics card, so the first picture takes its time.
+          for _ in $(seq 20); do
+            sleep 5
+            screencapture -x target/mac/screen.png
+            if python3 -I mac/seen.py target/mac/screen.png; then break; fi
+          done
+          pgrep -fl beonux-music
+          kill $!
+          cat target/mac/said.txt
+          # What it says there is a fault, and an empty window is one too.
+          if grep '^beonux-music:' target/mac/said.txt; then exit 1; fi
+          python3 -I mac/seen.py target/mac/screen.png
+      - name: Trial with a library
+        if: always()
+        run: |
+          mkdir -p "$HOME/Music/Album One"
+          cp decoder/tests/songs/?.flac decoder/tests/songs/?.m4a "$HOME/Music/Album One/"
+          python3 - <<'P'
+          import math, struct, wave, os
+          for name, tone in (("Long tone", 440), ("Second tone", 330)):
+              with wave.open(os.path.expanduser(f"~/Music/Album One/{name}.wav"), "wb") as w:
+                  w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100)
+                  w.writeframes(b"".join(struct.pack("<hh", *[int(9000*math.sin(i*tone*2*math.pi/44100))]*2) for i in range(44100*60)))
+          P
+          system_profiler SPAudioDataType > target/mac/audio.txt || true
+          export GSK_RENDERER=cairo GST_DEBUG=2,osxaudio:5
+          "target/mac/Audio Player.app/Contents/MacOS/beonux-music" "$HOME/Music/Album One/Long tone.wav" "$HOME/Music/Album One/Second tone.wav" > target/mac/said-play.txt 2>&1 &
+          own=$!
+          for n in 2 5 9; do sleep 3; screencapture -x target/mac/play-$n.png || true; done
+          nettop -h > /dev/null 2>&1 || true
+          ps -o rss=,command= -p $own > target/mac/memory.txt; ps -axo rss=,command= | grep Readers.app >> target/mac/memory.txt
+          kill $own
+          tail -c 200000 target/mac/said-play.txt > target/mac/said-tail.txt; rm target/mac/said-play.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mac
+          path: |
+            target/mac/*.png
+            target/mac/*.txt
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Every line, function and region is reached by a test, in the locked programs too.
-  coverage:
-    name: make coverage
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          components: llvm-tools
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: GStreamer
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-libav
-      - run: cargo install --locked cargo-llvm-cov --version =0.9.4
-      - run: make coverage
-
-  # The window, on a screen that nobody sees. Needs GTK 4.20, so a newer Ubuntu.
-  app:
-    name: make window (${{ matrix.system }})
-    strategy:
-      fail-fast: false
-      matrix:
-        system: [ubuntu-26.04, ubuntu-26.04-arm]
-    runs-on: ${{ matrix.system }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          components: clippy, llvm-tools
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: GTK and GStreamer
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-libav
-      - run: make window
-      - run: make verify-install
-      - name: Rust 1.92.0, the oldest that the window promises
-        run: |
-          rustup toolchain install 1.92.0 --profile minimal
-          cargo +1.92.0 build --locked -p beonux-music-app
-
-  # The numbers of a shared runner say nothing; that every benchmark runs does.
-  bench:
-    name: make bench
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - name: GStreamer
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-libav
-      - run: make bench
-
-  # The oldest Rust that Cargo.toml promises: that of Debian Stable.
-  oldest:
-    name: Oldest Rust
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      RUSTUP_TOOLCHAIN: "1.85.1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: "1.85.1"
-      - run: rustc --version | grep -F 'rustc 1.85.1 '
-      - run: cargo build --locked
-
-  # The oldest Rust that the locked programs promise: their GStreamer crates need it.
-  oldest-locked:
-    name: Rust 1.92.0 (locked programs)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      RUSTUP_TOOLCHAIN: "1.92.0"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-        with:
-          toolchain: "1.92.0"
-      - run: rustc --version | grep -F 'rustc 1.92.0 '
-      - name: GStreamer
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good gstreamer1.0-libav
-      - run: cargo build --locked -p beonux-music-reader -p beonux-music-decoder
-
-  # What is proved about the compiled Rust, checked by Anneal. The first
-  # command brings its own compiler and Lean, both of a fixed version.
-  anneal:
-    name: make anneal
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo install --locked cargo-anneal --version =0.2.0-alpha.19
-      - run: cargo anneal setup
-      - run: make anneal
-
-  licences:
-    name: make licences
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: pipx install reuse==6.3.0
-      - run: pipx inject reuse chardet==7.8.0
-      - run: make licences

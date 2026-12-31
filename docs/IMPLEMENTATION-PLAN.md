@@ -16,11 +16,14 @@ As of 30 December 2026, for version 0.0.1. Nothing is released yet. A step is do
 | 6 | The window, in light and dark, in English and French | `make window` |
 | 7 | Playlists, `.m3u8` files, looks, equalizer, media keys | [playlist.rs](../tests/playlist.rs), [looks.rs](../tests/looks.rs), [Equalizer.lean](../proofs/MusicProofs/Equalizer.lean); the media keys were seen in a test machine |
 | 8 | `make install`, recipes for Arch and Debian, a manual page | `make verify-install`, [PACKAGING.md](PACKAGING.md) |
+| 9 | The app for macOS | the job for the Mac in [ci.yml](../.github/workflows/ci.yml), [test_bundle.py](../tests/test_bundle.py) |
 
 ## Left
 
 | What | Why it is open |
 | :--- | :--- |
+| Media keys on a real Mac keyboard | GitHub's Mac has none: somebody presses them by hand |
+| A Mac with an Intel processor | not for 0.0.1, by the owner's decision |
 | The player in the image of Beonux | needs an image that contains it |
 | Real computers and real loudspeakers | the tests end at the sound server |
 | A gap in albums of MP3 files from old programs | such files do not say where the song ends |

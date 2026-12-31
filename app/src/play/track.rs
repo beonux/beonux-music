@@ -63,17 +63,10 @@ impl Track {
             });
             child.map(|child| (child, window))
         });
-        let (child, mut window) = started?;
+        let (child, window) = started?;
         line.add_song(number, window.remote());
         let line = Arc::clone(line);
-        std::thread::spawn(move || {
-            while let Ok(event) = window.hear() {
-                hear(&window, event, number, &line, &tell);
-            }
-            // Its sound may be whole all the same. Then the line knows it, and nobody asks.
-            line.give_up(number);
-            tell(News::Trouble(Trouble::Broken));
-        });
+        std::thread::spawn(move || listen(window, number, &line, &tell));
         Ok(Self { child })
     }
 
@@ -89,6 +82,16 @@ impl Drop for Track {
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
+}
+
+/// Hear all that the decoder says, until it is gone or breaks a rule.
+fn listen(mut window: Window, number: u32, line: &Line, tell: &impl Fn(News)) {
+    while let Ok(event) = window.hear() {
+        hear(&window, event, number, line, tell);
+    }
+    // Its sound may be whole all the same. Then the line knows it, and nobody asks.
+    line.lose(number);
+    tell(News::Trouble(Trouble::Broken));
 }
 
 fn hear(window: &Window, event: Event, number: u32, line: &Line, tell: &impl Fn(News)) {
@@ -135,6 +138,8 @@ mod tests {
     use beonux_video::Film;
 
     use super::*;
+    use crate::play::line::Word;
+    use beonux_video_app::sound::Waits;
 
     fn give(reader: &Reader, piece: Piece, bytes: &[u8]) {
         let mut room = reader.room(0, 0).unwrap().expect("no jump came");
@@ -192,5 +197,26 @@ mod tests {
             wanted,
             "the end was that of another song"
         );
+    }
+
+    /// A decoder lives, but it broke a rule after its song. Whoever goes back in the song then
+    /// hears that it is over, and does not wait for ever.
+    #[test]
+    fn a_decoder_that_nobody_hears_holds_nobody_up() {
+        gst::init().unwrap();
+        let (say, words) = std::sync::mpsc::channel();
+        let source = gst_app::AppSrc::builder().build();
+        let line = Line::new(source, Box::new(move |word| say.send(word).unwrap()));
+        let Handover { window, files } = Handover::new(4, 4096).unwrap();
+        let (reader, _orders) = Reader::new(files, 4, 4096).unwrap();
+        line.add_song(3, window.remote());
+        line.set_last(true);
+        reader.end(0).unwrap();
+        give(&reader, bytes(FILM, &[7; 3]), &[7; 3]);
+        listen(window, 3, &line, &|_| ());
+        line.jump(0);
+        line.open();
+        line.finish();
+        assert_eq!(words.try_recv(), Ok(Word::Over));
     }
 }

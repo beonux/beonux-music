@@ -45,6 +45,16 @@ The last line asks GitHub whether our release workflow built the file.
 - The library alone builds with Rust 1.85, that of Debian Stable. The window does not build on Debian Stable, which has GTK 4.18. [Video Player](https://github.com/beonux/beonux-video/blob/main/docs/adr/0001-two-oldest-rusts.md) says more.
 - The oldest Rust goes up only when a release says so in the changelog.
 
+## The app for macOS
+
+`mac/build.sh` builds `Audio Player.app` in `target/mac`. The window, both locked programs, GStreamer, GTK and the libraries they need are inside, each with the text of its licence in `Contents/Resources/Licences`. Of FFmpeg it takes the decoders for AAC and Apple Lossless only.
+
+We build GTK, GStreamer and what they need from their own sources ([parts.py](../mac/parts.py)). The script opens no source before its SHA-256 is right. It turns off what the player does not use, and it takes no library from Homebrew. The app is refused when a library in it was not built by us. The libraries stay separate files that anybody can replace. The app needs macOS 26 and a Mac with an Apple processor.
+
+The symbols of its buttons come along too ([mac/symbols](../mac/symbols)), as GTK has only a few. They and the icon are art of [beonux-icons](https://github.com/beonux/beonux-icons), under its licence and not under that of the code. A test fails when a symbol is missing.
+
+Without a certificate the app is signed for the Mac that built it. The release workflow signs a tag with the owner's Developer ID and has Apple look at it ([notarise.sh](../mac/notarise.sh)).
+
 ## Build without a network
 
 ```sh

@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 76] = [
+const TRIES: [(&str, fn()); 77] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -48,6 +48,10 @@ const TRIES: [(&str, fn()); 76] = [
         plays::jump_from_the_end,
     ),
     ("a decoder that has died is told", plays::dead),
+    (
+        "a decoder that dies after its song holds nobody up",
+        plays::dead_after_the_end,
+    ),
     ("a file that is no song is told", plays::broken),
     ("a computer without sound is told", plays::deaf),
     ("the volume is as loud as an ear hears it", plays::volume),

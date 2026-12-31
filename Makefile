@@ -63,6 +63,7 @@ verify-install:
 	@python3 -I scripts/check_install.py target/stage
 	@python3 -I scripts/check_manual.py man/beonux-music.1 target/stage/usr/bin/beonux-music --help-all
 	@python3 -I scripts/check_completions.py target/stage/usr/bin/beonux-music
+	@python3 -I scripts/check_snippets.py "beonux-music=target/stage/usr/bin/beonux-music --help-all"
 	@touch target/stage/usr/share/licenses/beonux-music/of-somebody-else
 	@$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	@rm target/stage/usr/share/licenses/beonux-music/of-somebody-else # it stayed, or this fails
