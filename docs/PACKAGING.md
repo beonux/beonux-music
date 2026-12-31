@@ -45,6 +45,14 @@ The last line asks GitHub whether our release workflow built the file.
 - The library alone builds with Rust 1.85, that of Debian Stable. The window does not build on Debian Stable, which has GTK 4.18. [Video Player](https://github.com/beonux/beonux-video/blob/main/docs/adr/0001-two-oldest-rusts.md) says more.
 - The oldest Rust goes up only when a release says so in the changelog.
 
+## The app for macOS
+
+`mac/bundle.py app FOLDER` puts `Audio Player.app` together from a release build. The window, both locked programs, GStreamer, GTK and the libraries they need are inside, each with the text of its licence in `Contents/Resources/Licences`. It takes no part of FFmpeg: macOS itself decodes AAC and ALAC.
+
+The libraries come from Homebrew, unchanged but for the places they are looked for, and stay separate files that anybody can replace. The app asks for the macOS version that the youngest of them needs.
+
+Without a certificate the app is signed for the Mac that built it. The release workflow signs a tag with the owner's Developer ID and has Apple look at it ([notarise.sh](../mac/notarise.sh)).
+
 ## Build without a network
 
 ```sh

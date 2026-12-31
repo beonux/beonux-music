@@ -40,6 +40,8 @@ Libraries that the distribution installs and keeps up to date. The names are tho
 | GStreamer 1.24 or later, with its base, good and libav plug-ins | `libgstreamer1.0-dev`, `libgstreamer-plugins-base1.0-dev` |
 | GTK 4 | `libgtk-4-dev` |
 
+The app for macOS has these two inside, from the Homebrew packages `gstreamer` and `gtk4`, with the libraries that they need.
+
 ## Something new
 
 A new package needs the maintainer's yes by name, before it is added. The questions are: does the standard library do it, does a package that is already here do it, and how much would it take to write it here?

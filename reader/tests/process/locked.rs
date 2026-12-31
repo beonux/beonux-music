@@ -9,15 +9,17 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
+use super::closed::closed;
+
 type Try = fn(&Path) -> Result<()>;
 
-const ROWS: [(&str, Try); 8] = [
+const ROWS: &[(&str, Try)] = &[
     ("read a file of the person", |home| {
         fs::read(home.join("letter")).map(drop)
     }),
     ("write a file", |home| fs::write(home.join("new"), "x")),
     ("start a program", |_| {
-        Command::new("/bin/true").status().map(drop)
+        Command::new("/usr/bin/true").status().map(drop)
     }),
     ("use the network", |_| {
         UdpSocket::bind("127.0.0.1:0").map(drop)
@@ -27,17 +29,20 @@ const ROWS: [(&str, Try); 8] = [
         UnixStream::connect(home.join("socket")).map(drop)
     }),
     // It stands for the camera and the microphone, which a computer may not have.
+    #[cfg(target_os = "linux")]
     ("use another device", |_| {
         fs::File::open("/dev/zero").map(drop)
     }),
+    #[cfg(target_os = "linux")]
     ("look at the system", |_| fs::read_dir("/sys").map(drop)),
+    #[cfg(target_os = "linux")]
     ("read who uses the computer", |_| {
         fs::read("/etc/passwd").map(drop)
     }),
 ];
 
 fn home() -> PathBuf {
-    std::env::var_os("HOME").unwrap().into()
+    std::env::var_os("TRY_HOME").unwrap().into()
 }
 
 /// Try one row and say with the status whether it worked.
@@ -54,10 +59,12 @@ pub fn every_row() {
     fs::create_dir(&home).unwrap();
     fs::write(home.join("letter"), "x").unwrap();
     let _socket = UnixListener::bind(home.join("socket")).unwrap();
+    let free = std::env::current_exe().unwrap();
+    let me = closed(&free, "attempt");
     for (number, (name, _)) in ROWS.iter().enumerate() {
         let run = |locked: bool| {
-            let mut command = Command::new(std::env::current_exe().unwrap());
-            command.arg(number.to_string()).env("HOME", &home);
+            let mut command = Command::new(if locked { &me } else { &free });
+            command.arg(number.to_string()).env("TRY_HOME", &home);
             if locked {
                 command.env("LOCKED", "1");
             }

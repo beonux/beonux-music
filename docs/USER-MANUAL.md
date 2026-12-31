@@ -24,7 +24,7 @@ Press a song to play it. The songs after it on the page follow. A few letters in
 | F10 | Menu |
 | Control + W or Control + Q | Close the window, and stop the music |
 
-On Beonux you can use Super in place of Control. The media keys of your keyboard work too, and so do the controls on the lock screen.
+On Beonux you can use Super in place of Control, and on a Mac Command. On Linux the media keys of your keyboard work too, and so do the controls on the lock screen. On a Mac they do not reach Audio Player yet.
 
 ## The page to listen
 
@@ -53,8 +53,8 @@ The menu has the rest: shuffle, repeat, an equalizer and the colours of the wind
 | This song is damaged | A part of the file is broken. The next song plays |
 | Nothing on this computer can read this kind of song | The kind of file is not known here |
 | This song is not there any more | The file was moved, or its disk is away. The song comes back with the file |
-| This computer cannot open songs safely | Audio Player needs Linux 6.2 or later. It reads no song on an older one |
-| This computer has nothing that plays sound | No sound server is running |
+| This computer cannot open songs safely | Audio Player needs Linux 6.2 or later. It reads no song on an older one. On a Mac, the app is damaged: get it again |
+| This computer has nothing that plays sound | No sound server is running, or a Mac has no output for sound |
 
 Audio Player sends nothing to the internet.
 

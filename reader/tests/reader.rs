@@ -5,18 +5,23 @@
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
-#![cfg_attr(not(target_os = "linux"), allow(missing_docs))]
+#![cfg_attr(
+    not(any(target_os = "linux", target_os = "macos")),
+    allow(missing_docs)
+)]
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn main() {}
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn main() {
-    linux::main();
+    process::main();
 }
 
-#[cfg(target_os = "linux")]
-mod linux {
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod process {
+    #[path = "../../../tests/common/closed.rs"]
+    mod closed;
     mod covers;
     mod locked;
     mod refuses;

@@ -7,7 +7,7 @@
 <h1 align="center">beonux-music</h1>
 
 <p align="center">
-  Listen to your music, in Beonux and on other Linux desktops. In preparation.
+  Listen to your music, in Beonux, on other Linux desktops and on a Mac. In preparation.
 </p>
 
 <p align="center">
@@ -73,6 +73,14 @@ cargo build --release --workspace --bins
 ## Requirements
 
 Rust 1.85 or later, the version of Debian Stable, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux, Rust 1.92, and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
+
+On a Mac with an Apple processor the build needs GStreamer and GTK from Homebrew. The app then has all of it inside, and needs nothing else:
+
+```sh
+brew install gstreamer gtk4
+RUSTFLAGS="-Clink-arg=-Wl,-headerpad_max_install_names" cargo build --release --workspace --bins
+mac/bundle.py app target/mac
+```
 
 ---
 

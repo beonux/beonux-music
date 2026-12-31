@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Audio Player runs on a Mac with an Apple processor, as an app with everything inside. Its two locked programs run in the App Sandbox.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - The title of the window is a heading for a screen reader.
 - A song whose file gets another cover shows it at once, in the bar, on the page and in the list. Before, the old one stayed until the next start.
@@ -19,7 +20,7 @@ All notable changes to this project will be documented in this file.
 - The tests also pass when root runs them, as in the containers that build a package.
 - Songs also play on Fedora, which keeps the parts of GStreamer in `/usr/lib64`: the locked process may read that folder.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another player, with their playlists.
-- CI checks the form of every page.
+- CI checks the form of every page, and each command that a page shows.
 - `make install` takes a `PREFIX`, and `make uninstall` takes everything away again.
 - A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
   used and taken away on Ubuntu, Fedora and Arch Linux before a release.

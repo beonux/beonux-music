@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use beonux_common::handover::hand;
 use beonux_music::reader::Trouble;
 
-use super::songs::{nameless, path, read, read_file, PROGRAM};
+use super::songs::{nameless, path, program, read, read_file};
 
 pub fn no_song() {
     assert_eq!(read("make.sh", 0).unwrap_err(), Trouble::Unreadable);
@@ -49,7 +49,7 @@ pub fn damaged() {
 /// The word is right, and one of the four open files is missing.
 pub fn too_few() {
     let one = || OwnedFd::from(File::open("/dev/null").unwrap());
-    let mut command = Command::new(PROGRAM);
+    let mut command = Command::new(program());
     command.arg("0").stderr(Stdio::piped());
     hand(&mut command, vec![one(), one(), one()]);
     let out = command.output().unwrap();
@@ -59,7 +59,7 @@ pub fn too_few() {
 
 pub fn alone() {
     for words in [&[][..], &["x"], &["1025"], &["0"]] {
-        let mut command = Command::new(PROGRAM);
+        let mut command = Command::new(program());
         let out = command.args(words).stdin(Stdio::null()).output().unwrap();
         assert_eq!(out.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&out.stderr).starts_with("beonux-music-reader: "));

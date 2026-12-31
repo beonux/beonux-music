@@ -3,8 +3,9 @@
 
 use std::fs::File;
 use std::os::fd::OwnedFd;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use beonux_common::handover::words::{Bytes, Piece, Sound};
@@ -12,12 +13,23 @@ use beonux_common::handover::{hand, Event, Handover, Held, Window};
 use beonux_video::ask::{read_film, Trouble, Wish, FILM, TROUBLE};
 use beonux_video::Film;
 
+use crate::closed::closed;
+
 const PLACES: u8 = 6;
 const PLACE: usize = 64 * 1024;
 /// No song of these tests takes so long. A decoder that does is ended.
 const LONGEST: Duration = Duration::from_secs(20);
 
-pub const PROGRAM: &str = env!("CARGO_BIN_EXE_beonux-music-decoder");
+/// The decoder, as this system can lock it in.
+pub fn program() -> &'static Path {
+    static PLACE: OnceLock<PathBuf> = OnceLock::new();
+    PLACE.get_or_init(|| {
+        closed(
+            env!("CARGO_BIN_EXE_beonux-music-decoder").as_ref(),
+            "decoder",
+        )
+    })
+}
 
 /// What was heard until the end.
 #[derive(Debug, Default)]
@@ -62,7 +74,7 @@ pub fn open_file(song: File) -> Song {
         .chain(files)
         .chain([cards])
         .collect();
-    let mut command = Command::new(PROGRAM);
+    let mut command = Command::new(program());
     command
         .args([PLACES.to_string(), PLACE.to_string()])
         .stderr(match std::env::var_os("SHOW") {
