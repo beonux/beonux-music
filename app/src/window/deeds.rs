@@ -25,26 +25,43 @@ impl Window {
             Deed::Toggle => self.change(Session::toggle),
             Deed::Next => self.change(Session::next),
             Deed::Previous => self.change(Session::previous),
-            Deed::Mute => self.change(|session| {
-                let (_, is_muted) = session.player().volume();
-                session.set_muted(!is_muted);
-            }),
+            Deed::Mute => self.change(mute),
             Deed::Small => self.set_small(!self.is_small()),
-            Deed::Search => {
-                self.set_small(false);
-                if self.place() == Place::Now {
-                    self.go_back();
-                }
-                self.show_the_side(true);
-                self.side().search.grab_focus();
-            }
-            Deed::Full if self.is_small() => self.grow_to_full(),
-            Deed::Full => self.toggle_full(),
-            Deed::Back if self.is_small() => self.set_small(false),
-            Deed::Back if self.is_full() => self.set_fullscreened(false),
-            Deed::Back if self.is_changing() => self.end_changing(),
-            Deed::Back => self.go_back(),
+            Deed::Search => self.look_for_a_song(),
+            Deed::Full => self.fill_the_screen(),
+            Deed::Back => self.leave_the_last(),
             Deed::Close => self.close(),
+        }
+    }
+
+    /// Fill the screen, or no longer.
+    fn fill_the_screen(&self) {
+        if self.is_small() {
+            self.grow_to_full();
+        } else {
+            self.toggle_full();
+        }
+    }
+
+    fn look_for_a_song(&self) {
+        self.set_small(false);
+        if self.place() == Place::Now {
+            self.go_back();
+        }
+        self.show_the_side(true);
+        self.side().search.grab_focus();
+    }
+
+    /// Leave what was opened last: the small player, the full screen, a list that is being changed, or the page.
+    fn leave_the_last(&self) {
+        if self.is_small() {
+            self.set_small(false);
+        } else if self.is_full() {
+            self.set_fullscreened(false);
+        } else if self.is_changing() {
+            self.end_changing();
+        } else {
+            self.go_back();
         }
     }
 
@@ -211,4 +228,10 @@ fn read(path: &Path, reader: &Reader) -> Option<(Seen, Tags)> {
         changed: about.mtime(),
     };
     Some((seen, tags.map(|(tags, _)| tags).unwrap_or_default()))
+}
+
+/// Take the sound away, or give it back.
+fn mute(session: &mut Session) {
+    let (_, is_muted) = session.player().volume();
+    session.set_muted(!is_muted);
 }

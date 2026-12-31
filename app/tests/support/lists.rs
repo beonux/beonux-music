@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The playlists of a person.
 
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use beonux_music::playlist::Playlist;
+use beonux_music::Library;
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Chosen, Entry, Maker, Place};
 use beonux_music_app::session::Session;
@@ -241,17 +243,24 @@ pub fn asks_for_files() {
         assert_eq!(shown.title().as_deref(), Some(title));
         let folder = || shown.current_folder().and_then(|folder| folder.path());
         until("the folder", || folder().as_ref() == Some(&home.music));
-        let chosen = || shown.file().and_then(|file| file.path());
-        if file.exists() {
-            shown.set_file(&gio::File::for_path(&file)).unwrap();
-        }
-        until("the file", || chosen().as_ref() == Some(&file));
-        shown.response(gtk::ResponseType::Accept);
+        take(&shown, &file);
         until("it is written", || file.exists());
         until("it is closed", || dialog(&window).is_none());
     }
     until("it is opened", || lists(&window).len() == 2);
     assert_eq!(lists(&window)[1], ("Sea-Land".to_owned(), 3));
+}
+
+/// Choose this file, as a person does. A new one has its name from us.
+#[allow(deprecated)]
+fn take(shown: &gtk::FileChooserDialog, file: &Path) {
+    if file.exists() {
+        shown.set_file(&gio::File::for_path(file)).unwrap();
+    }
+    until("the file", || {
+        shown.file().and_then(|chosen| chosen.path()).as_deref() == Some(file)
+    });
+    shown.response(gtk::ResponseType::Accept);
 }
 
 /// A playlist that is deleted by mistake comes back.
@@ -395,6 +404,18 @@ pub fn names_the_unknown() {
             lists: &[list],
             language: &language,
         };
+        // Nothing is on the page of what is not there any more.
+        let empty = Library::new();
+        let maker_of_nothing = Maker {
+            library: &empty,
+            lists: &[],
+            ..maker
+        };
+        let song = session.library().songs()[0];
+        for place in [Place::Album(song), Place::Artist(song), Place::Playlist(0)] {
+            assert!(!maker.page(&place).is_empty());
+            assert_eq!(maker_of_nothing.page(&place).len(), 0);
+        }
         maker.page(&Place::Playlist(0))
     });
     let page = page.unwrap();

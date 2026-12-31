@@ -207,13 +207,15 @@ pub fn finger() {
 }
 
 /// The buttons of a playlist, while it is played and while it is changed.
+/// Whether a finger meets this. The test ends with its name when not.
+fn is_enough(widget: &gtk::Widget) -> bool {
+    let place = widget.compute_bounds(widget).unwrap();
+    let is_enough = place.width() >= 44.0 && place.height() >= 44.0;
+    assert!(is_enough, "{}: {place:?}", widget.css_classes().join(" "));
+    is_enough
+}
+
 fn assert_that_a_list_is_for_a_finger(window: &Window) {
-    let is_enough = |widget: &gtk::Widget| {
-        let place = widget.compute_bounds(widget).unwrap();
-        let is_enough = place.width() >= 44.0 && place.height() >= 44.0;
-        assert!(is_enough, "{}: {place:?}", widget.css_classes().join(" "));
-        is_enough
-    };
     let page = window.page();
     window.adder().emit_clicked();
     until("the list is open", || {

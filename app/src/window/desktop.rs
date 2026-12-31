@@ -156,12 +156,14 @@ fn told(session: &Session) -> Now {
 /// Do to the music what the desktop asks for.
 fn obey(session: &mut Session, order: &Order) {
     let is_playing = session.player().is_playing();
+    let is_so = matches!(
+        (order, is_playing),
+        (Order::Play, true) | (Order::Pause, false)
+    );
     match *order {
         Order::Next => session.next(),
         Order::Previous => session.previous(),
-        Order::Play if is_playing => (),
-        Order::Pause if !is_playing => (),
-        Order::Play | Order::Pause | Order::Toggle => session.toggle(),
+        Order::Play | Order::Pause | Order::Toggle if !is_so => session.toggle(),
         Order::Stop => session.stop(),
         Order::Jump(place) => session.jump(place),
         _ => set(session, order),

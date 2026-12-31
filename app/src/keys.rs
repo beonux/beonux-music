@@ -49,15 +49,19 @@ pub fn deed(key: Key, held: ModifierType, focus: Focus) -> Option<Deed> {
     if held.intersects(command) {
         return with_command(key);
     }
-    plain(key).or_else(|| match key.to_lower() {
-        Key::Escape => Some(Deed::Back),
-        Key::space if focus == Focus::Page => Some(Deed::Toggle),
-        Key::m if focus != Focus::Letters => Some(Deed::Mute),
-        Key::f if focus != Focus::Letters => Some(Deed::Full),
-        Key::F11 => Some(Deed::Full),
-        Key::i if focus != Focus::Letters => Some(Deed::Small),
+    let letter = || letter(key).filter(|_| focus != Focus::Letters);
+    let space = || (key == Key::space && focus == Focus::Page).then_some(Deed::Toggle);
+    plain(key).or_else(letter).or_else(space)
+}
+
+/// A letter alone, which is only a letter where a person types.
+fn letter(key: Key) -> Option<Deed> {
+    match key.to_lower() {
+        Key::m => Some(Deed::Mute),
+        Key::f => Some(Deed::Full),
+        Key::i => Some(Deed::Small),
         _ => None,
-    })
+    }
 }
 
 fn with_command(key: Key) -> Option<Deed> {
@@ -77,6 +81,8 @@ fn plain(key: Key) -> Option<Deed> {
         Key::AudioPlay | Key::AudioPause => Some(Deed::Toggle),
         Key::AudioNext => Some(Deed::Next),
         Key::AudioPrev => Some(Deed::Previous),
+        Key::Escape => Some(Deed::Back),
+        Key::F11 => Some(Deed::Full),
         _ => None,
     }
 }
