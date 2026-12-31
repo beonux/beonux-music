@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use beonux_video::ask::Trouble;
 
-use super::window::{open, open_file, path, PROGRAM};
+use super::window::{open, open_file, path, program};
 
 /// An open file with these bytes and without a name.
 fn nameless(bytes: &[u8]) -> File {
@@ -49,7 +49,7 @@ pub fn damaged() {
 }
 
 pub fn alone() {
-    let mut command = Command::new(PROGRAM);
+    let mut command = Command::new(program());
     let out = command.stdin(Stdio::null()).output().unwrap();
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).starts_with("beonux-music-decoder: "));

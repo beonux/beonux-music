@@ -288,8 +288,10 @@ pub fn titles() {
 fn assert_that_the_title_has_room(window: &Window) {
     let title = window.heading();
     assert_eq!(title.accessible_role(), gtk::AccessibleRole::Heading);
-    until("a title", || title.is_mapped() && title.width() > 0);
-    for_a_while(Duration::from_millis(50));
+    // The words are cut for a moment, until the title has its new place.
+    until("a whole title", || {
+        title.is_mapped() && title.width() > 0 && !title.layout().is_ellipsized()
+    });
     let place = title.compute_bounds(window).unwrap();
     let is_beside = place.x() + place.width() <= window.width() as f32 / 2.0 - 18.0;
     assert!(
@@ -297,7 +299,6 @@ fn assert_that_the_title_has_room(window: &Window) {
         "{}: {place:?}",
         title.label()
     );
-    assert!(!title.layout().is_ellipsized(), "{}", title.label());
     if std::env::var_os("SAY").is_some() {
         eprintln!("{} {} {place:?}", window.width(), title.label());
     }

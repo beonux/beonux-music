@@ -7,7 +7,7 @@
 <h1 align="center">beonux-music</h1>
 
 <p align="center">
-  Listen to your music, in Beonux and on other Linux desktops. In preparation.
+  Listen to your music, in Beonux, on other Linux desktops and on a Mac. In preparation.
 </p>
 
 <p align="center">
@@ -72,7 +72,13 @@ cargo build --release --workspace --bins
 
 ## Requirements
 
-Rust 1.85 or later, the version of Debian Stable, Git and Make. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux, Rust 1.92, and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
+Rust 1.92 or later builds everything, with Git and Make. The library alone builds with 1.85, the version of Debian Stable. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
+
+On a Mac with an Apple processor and macOS 26 the build needs Xcode, CMake, Ninja, Meson, pkgconf and Python 3.12 or later. It builds GTK and GStreamer first. The app then has all of it inside, and needs nothing else:
+
+```sh
+mac/build.sh
+```
 
 ---
 
@@ -150,6 +156,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Window | Albums, artists, songs and search, with the bar that plays them, by mouse, touch and keyboard | Tested with real songs |
 | Window | Light and dark, English and French, wide and narrow | Tested with real songs |
 | Window | The media keys and the lock screen reach the music (MPRIS), with the cover | Seen in a test machine |
+| Window | On a Mac, the media keys and the control centre reach the music | Tested on GitHub's Mac without a real key |
 | Window | Make, change and delete playlists, open and save `.m3u8` files, by mouse, touch and keyboard | Tested with real songs |
 | Listen | The cover from edge to edge, the controls, and up to 21 songs that follow | Tested with real songs |
 | Window | A small player with only the cover or a look, 300 by 300 pixels, and three controls that come when you want them | Tested with real songs |
@@ -292,7 +299,7 @@ The library refuses `unsafe` and uses no network. It reads no file but its own i
 
 ## Documentation
 
-- [User manual](docs/USER-MANUAL.md). Also [in the Beonux handbook](https://docs.beonux.com/manuals/music/) from release 0.0.1 on
+- [User manual](docs/USER-MANUAL.md). Also in [the Beonux handbook](https://docs.beonux.com/manuals/music/)
 - [Architecture](docs/ARCHITECTURE.md), and why there is [one file and no database](docs/adr/0001-one-file.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why

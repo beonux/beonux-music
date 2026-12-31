@@ -58,7 +58,8 @@ impl Stage {
             let events = self.events.borrow().clone();
             assert!(
                 start.elapsed() < LONGEST,
-                "never: {wanted:?}, but {events:?}"
+                "never: {wanted:?}, but {events:?}: {:?}",
+                self.player
             );
             if self.player.wants_next() {
                 self.player.follow(next()).unwrap();
@@ -279,6 +280,24 @@ pub fn dead() {
     stage.player.jump(SECOND / 4);
     stage.for_a_while(Duration::from_millis(50));
     stage.player.play(song("2.flac")).unwrap();
+    stage.until(Event::Over, || None);
+}
+
+/// A decoder that dies after its song is not a fault. Whoever goes back in the song then does
+/// not wait for ever.
+pub fn dead_after_the_end() {
+    let mut stage = Stage::new("fakesink sync=true");
+    stage.player.play(song("1.flac")).unwrap();
+    stage.until(Event::Over, || None);
+    for decoder in stage.player.decoders() {
+        let kill = std::process::Command::new("kill")
+            .args(["-9", &decoder.to_string()])
+            .status();
+        assert!(kill.unwrap().success());
+    }
+    stage.for_a_while(Duration::from_millis(200));
+    stage.player.jump(0);
+    stage.player.resume();
     stage.until(Event::Over, || None);
 }
 

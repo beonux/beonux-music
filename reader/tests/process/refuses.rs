@@ -6,10 +6,10 @@ use std::os::fd::OwnedFd;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use beonux_common::handover::hand;
-use beonux_music::reader::Trouble;
+use beonux_common::handover::{hand, Event, Handover};
+use beonux_music::reader::{room, Trouble, PLACES};
 
-use super::songs::{nameless, path, read, read_file, PROGRAM};
+use super::songs::{nameless, path, program, read, read_file};
 
 pub fn no_song() {
     assert_eq!(read("make.sh", 0).unwrap_err(), Trouble::Unreadable);
@@ -49,7 +49,7 @@ pub fn damaged() {
 /// The word is right, and one of the four open files is missing.
 pub fn too_few() {
     let one = || OwnedFd::from(File::open("/dev/null").unwrap());
-    let mut command = Command::new(PROGRAM);
+    let mut command = Command::new(program());
     command.arg("0").stderr(Stdio::piped());
     hand(&mut command, vec![one(), one(), one()]);
     let out = command.output().unwrap();
@@ -57,9 +57,26 @@ pub fn too_few() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("four open files"));
 }
 
+/// The app usually ends a reader. One whose window goes away first ends by itself.
+pub fn left_behind() {
+    let both = Handover::new(PLACES, room(0)).unwrap();
+    let song = File::open(path("song.flac")).unwrap();
+    let mut command = Command::new(program());
+    command.arg("0").stdin(Stdio::null());
+    let files = [song.into()].into_iter().chain(both.files);
+    hand(&mut command, files.collect());
+    let mut child = command.spawn().unwrap();
+    // The other ends go with the command.
+    drop(command);
+    let mut window = both.window;
+    while !matches!(window.hear().unwrap(), Event::End) {}
+    drop(window);
+    assert!(child.wait().unwrap().success());
+}
+
 pub fn alone() {
     for words in [&[][..], &["x"], &["1025"], &["0"]] {
-        let mut command = Command::new(PROGRAM);
+        let mut command = Command::new(program());
         let out = command.args(words).stdin(Stdio::null()).output().unwrap();
         assert_eq!(out.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&out.stderr).starts_with("beonux-music-reader: "));
