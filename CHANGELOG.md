@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The check for functions that are hard to read measures every Rust and Python file that git knows. Its list of folders left
+  out the window, where 14 functions were over a limit. They are split now, and do the same as before.
 - Add the design.
 - Add the songs in memory: albums, artists and the search.
 - Add the index: songs, playlists and the queue in one file that is whole after a power cut. The one before is kept.

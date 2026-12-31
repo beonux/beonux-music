@@ -315,6 +315,11 @@ pub fn scrolls() {
     page.list.scroll_to(0, gtk::ListScrollFlags::NONE, None);
     until("the top again", || head.play.is_mapped());
     until("the row of the song", || page.marked() == 1);
+    lets_its_rows_go(&window);
+}
+
+fn lets_its_rows_go(window: &Window) {
+    let (page, head) = (window.page(), &window.page().head);
     window.go(Place::Songs);
     until("the cover is taken away", || head.all.parent().is_none());
     until("the row of the song", || page.marked() == 1);

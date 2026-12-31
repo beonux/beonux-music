@@ -196,12 +196,7 @@ impl Page {
         let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
         factory.connect_setup(move |_, item| {
             let both = page.upgrade().zip(item.downcast_ref::<gtk::ListItem>());
-            both.inspect(|(page, item)| {
-                let row = Row::new(&page.language, item);
-                item.set_child(Some(&row.all));
-                page.listen_to_row(&row, &choose);
-                page.rows.borrow_mut().push(row);
-            });
+            both.inspect(|(page, item)| page.add_row(item, &choose));
         });
         let page = Rc::downgrade(self);
         factory.connect_bind(move |_, item| {
@@ -209,31 +204,47 @@ impl Page {
             page.zip(item.downcast_ref())
                 .inspect(|(page, item)| page.bind(item));
         });
+        self.let_rows_go(&factory);
+        factory
+    }
+
+    fn let_rows_go(self: &Rc<Self>, factory: &gtk::SignalListItemFactory) {
         let page = Rc::downgrade(self);
         factory.connect_unbind(move |_, item| {
             let child = item.downcast_ref().and_then(gtk::ListItem::child);
-            let page = page
-                .upgrade()
-                .filter(|page| page.head.all.parent() == child);
-            page.inspect(|page| page.head.leave());
+            page.upgrade()
+                .inspect(|page| page.leave_row(child.as_ref()));
         });
         let page = Rc::downgrade(self);
         factory.connect_teardown(move |_, _| {
-            // GTK has taken it out by now.
-            let is_there = |row: &Row| row.all.parent().is_some();
-            let page = page.upgrade();
-            page.inspect(|page| page.rows.borrow_mut().retain(is_there));
+            page.upgrade().inspect(|page| page.forget_rows());
         });
-        factory
+    }
+
+    fn add_row(self: &Rc<Self>, item: &gtk::ListItem, choose: &Chooser) {
+        let row = Row::new(&self.language, item);
+        item.set_child(Some(&row.all));
+        self.listen_to_row(&row, choose);
+        self.rows.borrow_mut().push(row);
+    }
+
+    /// The row with this child shows nothing now. The top of the page is in one of them.
+    fn leave_row(&self, child: Option<&gtk::Widget>) {
+        if self.head.all.parent().as_ref() == child {
+            self.head.leave();
+        }
+    }
+
+    /// GTK has taken a row out by the time that it says so.
+    fn forget_rows(&self) {
+        let is_there = |row: &Row| row.all.parent().is_some();
+        self.rows.borrow_mut().retain(is_there);
     }
 
     /// The buttons of a row. A grip is pressed here only by a key, see [`carry`].
     fn listen_to_row(self: &Rc<Self>, row: &Row, choose: &Chooser) {
         let deeds: [(&gtk::Button, Deed); 3] = [
-            (&row.add, |entry, _, button| match entry {
-                Entry::Song { id, .. } => Some(Chosen::Add(*id, button.clone())),
-                _ => None,
-            }),
+            (&row.add, |entry, _, button| add(entry, button)),
             (&row.grip, |_, line, button| {
                 Some(Chosen::Move(line, button.clone()))
             }),
@@ -243,14 +254,18 @@ impl Page {
             let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
             let item = row.item.clone();
             button.connect_clicked(move |button| {
-                let at = item.upgrade().map(|item| item.position());
-                let entry = page.upgrade().zip(at);
-                let entry = entry.and_then(|(page, at)| page.entry(at).zip(Some(at as usize)));
-                // The first entry of a playlist is the top of its page.
-                let chosen = entry.and_then(|(entry, at)| deed(&entry, at.max(1) - 1, button));
+                let both = page.upgrade().zip(item.upgrade());
+                let entry = both.and_then(|(page, item)| page.entry_in(&item));
+                let chosen = entry.and_then(|(entry, line)| deed(&entry, line, button));
                 chosen.into_iter().for_each(|chosen| choose(chosen));
             });
         }
+    }
+
+    /// What this row shows, and its line in a playlist, whose first entry is the top of the page.
+    fn entry_in(&self, item: &gtk::ListItem) -> Option<(Entry, usize)> {
+        let at = item.position();
+        self.entry(at).zip(Some(at.max(1) as usize - 1))
     }
 
     fn tile_factory(self: &Rc<Self>) -> gtk::SignalListItemFactory {
@@ -466,4 +481,12 @@ fn look_for_covers(page: &Weak<Page>) {
             page.show_covers();
         });
     });
+}
+
+/// Ask for the lists that this song can go to.
+fn add(entry: &Entry, button: &gtk::Button) -> Option<Chosen> {
+    match entry {
+        Entry::Song { id, .. } => Some(Chosen::Add(*id, button.clone())),
+        _ => None,
+    }
 }

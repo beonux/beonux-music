@@ -94,12 +94,16 @@ pub fn fits() {
         let scales = sliders.scales.iter().map(|one| place(one.upcast_ref()));
         let presets = sliders.presets.iter().map(|one| place(one.upcast_ref()));
         let places: Vec<_> = scales.chain(presets).collect();
-        for (at, one) in places.iter().enumerate() {
-            assert!(one.width() >= 44.0 && one.height() >= 44.0, "{at}: {one:?}");
-            assert!(one.x() >= 0.0, "{at}: {one:?}");
-            let is_alone = places[..at].iter().all(|other| are_apart(one, other));
-            assert!(is_alone, "{at} lies on another one at {width}");
-        }
         assert_eq!(places.len(), SLIDERS + 4);
+        assert_that_a_finger_meets_each(&places, width);
+    }
+}
+
+fn assert_that_a_finger_meets_each(places: &[gtk::graphene::Rect], width: i32) {
+    for (at, one) in places.iter().enumerate() {
+        assert!(one.width() >= 44.0 && one.height() >= 44.0, "{at}: {one:?}");
+        assert!(one.x() >= 0.0, "{at}: {one:?}");
+        let is_alone = places[..at].iter().all(|other| are_apart(one, other));
+        assert!(is_alone, "{at} lies on another one at {width}");
     }
 }
