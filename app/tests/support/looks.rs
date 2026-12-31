@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! What a person sees.
 
-use std::path::PathBuf;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use beonux_music::looks::{Kind, Palette};
@@ -371,4 +372,38 @@ pub fn narrow() {
     window.set_default_size(1165, 720);
     until("the sidebar comes back", || window.side().all.is_visible());
     assert!(!sidebar.is_visible() && window.bar().volume.is_visible());
+}
+
+/// The names of the symbols on a widget and on all that lies in it, seen or not.
+fn symbols_in(widget: &gtk::Widget, names: &mut BTreeSet<String>) {
+    let image = widget.downcast_ref::<gtk::Image>();
+    names.extend(image.and_then(gtk::Image::icon_name).map(String::from));
+    let mut child = widget.first_child();
+    while let Some(inner) = child {
+        symbols_in(&inner, names);
+        child = inner.next_sibling();
+    }
+}
+
+/// The app for macOS brings its symbols along, as nobody else has them there. A button that comes
+/// from Video Player had none.
+pub fn brings_its_symbols() {
+    let home = Home::filled("symbols", 9_000);
+    let window = listens(&home, "en_GB.UTF-8", 1165);
+    let mut names = BTreeSet::new();
+    symbols_in(window.upcast_ref(), &mut names);
+    window.show_now();
+    symbols_in(window.upcast_ref(), &mut names);
+    // GTK keeps a hidden picture without a symbol for its tooltips.
+    names.remove("image-missing");
+    assert!(
+        names.contains("pip-in-symbolic") && names.len() > 15,
+        "{names:?}"
+    );
+    let folder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../mac/symbols/beonux/symbolic"
+    );
+    names.retain(|name| !Path::new(folder).join(format!("{name}.svg")).is_file());
+    assert_eq!(names, BTreeSet::new());
 }

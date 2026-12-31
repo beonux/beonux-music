@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 77] = [
+const TRIES: [(&str, fn()); 78] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -93,6 +93,10 @@ const TRIES: [(&str, fn()); 77] = [
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
     ("the window shrinks to its song", small::shrinks),
+    (
+        "the app for macOS has every symbol",
+        looks::brings_its_symbols,
+    ),
     ("the small player goes back to its page", small::goes_back),
     ("other pages end the small player", small::ends),
     ("the full screen gives the size back", small::comes_back),
