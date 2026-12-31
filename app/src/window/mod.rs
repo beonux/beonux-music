@@ -126,6 +126,8 @@ mod imp {
         pub(super) room: Cell<Room>,
         /// The top edge is too short for a title, which would reach the handle in its middle.
         pub(super) is_title_below: Cell<bool>,
+        /// A quarter of a small screen, 304 wide.
+        pub(super) is_slim: Cell<bool>,
         /// The window is higher than wide.
         pub(super) is_high: Cell<bool>,
         /// The end that the media keys and the lock screen reach.
@@ -179,9 +181,11 @@ mod imp {
         fn measures(&self, width: i32, height: i32) -> bool {
             let (room, is_high) = (Room::in_width(width), height > width);
             let is_title_below = width < show::LONG;
+            let is_slim = width < show::SLIM;
             // Each of them is noted, so none may end the question early.
             (self.is_high.replace(is_high) != is_high)
                 | (self.is_title_below.replace(is_title_below) != is_title_below)
+                | (self.is_slim.replace(is_slim) != is_slim)
                 | (self.room.replace(room) != room)
         }
     }
@@ -266,7 +270,7 @@ impl Window {
         // Until the window is narrow.
         parts.sidebar.set_visible(false);
         arrange(&parts);
-        self.set_child(Some(&parts.all));
+        self.set_child(Some(&frame(&parts.all)));
         self.imp().parts.set(parts).expect("it is filled once");
         // The space bar is for the song, and not for the button that happens to be first.
         self.connect_map(|window| {
@@ -416,6 +420,15 @@ impl Window {
     pub fn undoer(&self) -> &gtk::Button {
         &self.parts().notice.undo
     }
+}
+
+/// It lets the window become narrower than its parts, which then make room.
+fn frame(parts: &gtk::Overlay) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .child(parts)
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .build()
 }
 
 /// Put everything into its place: the sidebar on the left, the page and its bar on the right, and

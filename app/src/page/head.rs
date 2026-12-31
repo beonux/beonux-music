@@ -120,6 +120,8 @@ impl Head {
         self.all.set_spacing(gap);
         self.art.resize(side);
         self.buttons.set_halign(align);
+        // Two as wide as the longer one may be wider than the window.
+        self.buttons.set_homogeneous(!is_narrow);
         for line in &self.lines {
             line.set_xalign(if is_narrow { 0.5 } else { 0.0 });
             line.set_justify(if is_narrow {

@@ -110,3 +110,9 @@ wave { color: var(--bx-accent); }
 /* One of a few words, side by side. */
 .ready button:checked { background-color: var(--bx-accent); box-shadow: none; color: var(--bx-ink); font-weight: 600; }
 .ready button:checked:hover, .ready button:checked:active { box-shadow: inset 0 0 0 2px var(--bx-ink); }
+
+/* A quarter of a small screen is 304 wide. */
+.slim .head { padding: 13px 5px 21px; }
+.slim .upper, .slim listview, .slim gridview { padding-left: 5px; padding-right: 5px; }
+.slim .floating.bar { margin: 8px; padding: 5px 8px; }
+.slim .hands .inner { padding-left: 13px; padding-right: 13px; }

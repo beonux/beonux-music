@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Every page fits a quarter of a small screen, 304 wide: an album, all songs, the song that plays, the equalizer. The bar touched the edge
+  there. On an album page the way back stands in the place of the button for the sidebar.
 - Audio Player runs on a Mac with an Apple processor, as an app with everything inside. We build GTK, GStreamer and two decoders of FFmpeg for it from their own sources. The media keys reach it, the control centre shows the song with its cover, and the window follows light and dark. Its two locked programs run in the App Sandbox.
 - After a jump into the last second, a song no longer stays silent when you jump back. A decoder that is gone never keeps the player waiting.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.

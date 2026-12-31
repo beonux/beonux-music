@@ -257,7 +257,7 @@ pub fn titles() {
     let home = Home::filled("titles", 9_000);
     for (locale, width) in ["en_GB.UTF-8", "fr_FR.UTF-8"]
         .into_iter()
-        .flat_map(|locale| [400, 770, 1164, 1165].map(|width| (locale, width)))
+        .flat_map(|locale| [302, 400, 770, 1164, 1165].map(|width| (locale, width)))
     {
         let window = listens(&home, locale, width);
         until(&format!("{width} and not {}", window.width()), || {
@@ -360,10 +360,35 @@ pub fn narrow() {
     let window = listens(&home, "fr_FR.UTF-8", 400);
     until("a narrow window", || window.width() == 400);
     until("no sidebar", || !window.side().all.is_visible());
-    // Without the volume and the sidebar.
-    assert_that_all_fits(&window, 8);
-    shoot(&window, "narrow");
+    // Without the volume and the sidebar. A quarter of a screen of 1280 points is 304 wide.
+    for width in [400, 302] {
+        window.set_default_size(width, 680);
+        for_a_while(Duration::from_millis(400));
+        until("this width", || window.width() == width);
+        for_a_while(Duration::from_millis(100));
+        assert_that_all_fits(&window, 8);
+        shoot(&window, &format!("narrow-{width}"));
+    }
+    // On this page the way back has the place of the sidebar's button.
     let sidebar = window.sidebar();
+    assert!(!sidebar.is_visible());
+    window.go(Place::Songs);
+    for_a_while(Duration::from_millis(100));
+    assert_that_all_fits(&window, 6);
+    shoot(&window, "narrow-302-songs");
+    assert_that_the_picture_is_on_top(&window);
+    window.show_now();
+    for_a_while(Duration::from_millis(300));
+    shoot(&window, "narrow-302-now");
+    window.go_back();
+    window.show_the_equalizer();
+    for_a_while(Duration::from_millis(300));
+    shoot(&window, "narrow-302-sliders");
+    window.go_back();
+    window.set_default_size(400, 841);
+    until("the button", || {
+        window.width() == 400 && sidebar.is_visible()
+    });
     sidebar.emit_clicked();
     assert!(window.side().all.is_visible());
     window.side().ways[3].emit_clicked();

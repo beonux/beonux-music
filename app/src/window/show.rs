@@ -19,6 +19,9 @@ use crate::texts;
 /// before the handle in the middle. In a window with less, titles stand below the edge.
 pub(super) const LONG: i32 = 1165;
 
+/// Below this width the parts take the space at the edges.
+pub(super) const SLIM: i32 = 377;
+
 impl Window {
     /// The page that is open.
     pub fn place(&self) -> Place {
@@ -94,6 +97,7 @@ impl Window {
             Place::Album(_) | Place::Artist(_) | Place::Playlist(_)
         );
         parts.add.set_visible(has_songs && !self.is_changing());
+        self.show_the_ends();
         parts.lines.show_own(matches!(place, Place::Playlist(_)));
     }
 
@@ -178,20 +182,38 @@ impl Window {
         self.settle();
     }
 
+    /// A narrow window has a button that brings the sidebar. In a slim one two buttons have room on
+    /// each side of the handle. There the way back stands in the place of that button, and "Add to
+    /// a playlist" in the place of full screen, which every other page has.
+    pub(super) fn show_the_ends(&self) {
+        let (parts, imp) = (self.parts(), self.imp());
+        let has_room = |other: &gtk::Button| !imp.is_slim.get() || !other.get_visible();
+        let is_narrow = imp.room.get() == Room::Narrow;
+        parts
+            .sidebar
+            .set_visible(is_narrow && has_room(&parts.back));
+        parts
+            .full
+            .set_visible(!self.is_small() && has_room(&parts.add));
+    }
+
     /// The bar and the sidebar make room when the window has less.
     pub(super) fn make_room(&self) {
         let (parts, room) = (self.parts(), self.imp().room.get());
-        if room == Room::Wide {
-            self.remove_css_class("low");
-        } else {
-            self.add_css_class("low");
+        let is_slim = self.imp().is_slim.get();
+        for (class, is_on) in [("low", room != Room::Wide), ("slim", is_slim)] {
+            if is_on {
+                self.add_css_class(class);
+            } else {
+                self.remove_css_class(class);
+            }
         }
         let [above, under] = &parts.titles;
         let is_title_below = self.imp().is_title_below.get();
         put(&parts.title, if is_title_below { under } else { above });
         let is_narrow = room == Room::Narrow;
         parts.side.all.set_visible(!is_narrow);
-        parts.sidebar.set_visible(is_narrow);
+        self.show_the_ends();
         self.settle();
         parts.bar.make_room(room);
         parts.page.make_room(room);

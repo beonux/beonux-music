@@ -58,7 +58,6 @@ impl Window {
         }
         let parts = self.parts();
         parts.small.all.set_visible(is_small);
-        parts.full.set_visible(!is_small);
         turn(&parts.shrink, is_small, &parts.language);
         self.show_top_now();
         self.settle();
