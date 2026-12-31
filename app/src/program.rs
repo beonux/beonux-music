@@ -88,7 +88,7 @@ pub fn run(setup: Setup) -> glib::ExitCode {
         );
         window.present();
     });
-    app.run()
+    beonux_look::portal::run(&app)
 }
 
 /// Take our symbols, and be light or dark as macOS is. Both lie in the app: see `mac/bundle.py`.

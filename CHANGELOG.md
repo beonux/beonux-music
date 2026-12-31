@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The window comes after a second where the portal of the desktop does not answer. It did not come at all there.
 - The end of a song is told even when the part that says so was missed once, so the next song begins.
 - Every page fits a quarter of a small screen, 304 wide: an album, all songs, the song that plays, the equalizer. The bar touched the edge
   there. On an album page the way back stands in the place of the button for the sidebar.
