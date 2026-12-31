@@ -13,7 +13,7 @@ A release has these files, and `SHA256SUMS` over all of them:
 | `beonux-music-VERSION.tar.gz` | The source, as Git has it at the tag |
 | `beonux-music-VERSION-crates.tar.gz` | Every crate it needs. Unpack it after the source, over it. Then nothing is fetched |
 | `beonux-music-VERSION-x86_64-linux.tar.gz`, `-aarch64-linux.tar.gz` | The built files, laid out as below |
-| `beonux-music-VERSION.spdx.json` | The list of parts, with licences and checksums |
+| `beonux-music-VERSION.spdx.json`, `beonux-music-VERSION.cdx.json` | The list of parts, with licences and checksums, as SPDX and as CycloneDX |
 | `PKGBUILD` | The recipe for Arch, with the checksums of this release |
 
 ## Check where it comes from
