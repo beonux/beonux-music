@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! What a person does with the window, and what comes of it.
 
+use std::time::Duration;
+
 use beonux_music::Repeat;
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Entry, Place};
@@ -12,7 +14,7 @@ use gtk::glib;
 use gtk::glib::translate::IntoGlib;
 use gtk::prelude::*;
 
-use super::stage::{until, Home};
+use super::stage::{for_a_while, until, Home};
 
 pub const ENGLISH: &str = "en_GB.UTF-8";
 
@@ -269,6 +271,26 @@ pub fn order() {
     assert!(!is_shuffled());
     window.page().head.shuffle.emit_clicked();
     assert!(is_shuffled() && is_playing(&window));
+}
+
+/// The next song is heard already, but the window does not know it yet. Then the person wants the
+/// old one again.
+pub fn late() {
+    let home = Home::filled("late", 1_200);
+    let window = home.open(ENGLISH);
+    window.go(Place::Songs);
+    choose(&window, "Anchor");
+    for_a_while(Duration::from_millis(600));
+    // The window stands still, and the sound goes on into the next song.
+    std::thread::sleep(Duration::from_millis(900));
+    assert_eq!(now(&window), "Anchor");
+    let repeat = &window.lines().repeat;
+    repeat.emit_clicked();
+    repeat.emit_clicked();
+    for_a_while(Duration::from_millis(200));
+    assert!(now(&window) == "Anchor" && is_playing(&window));
+    let place = window.ask(|session| session.place()).unwrap();
+    assert!(place < SECOND * 6 / 10, "{place}: from its start");
 }
 
 /// What played last time stands in the bar, and goes on where it was.

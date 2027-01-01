@@ -65,6 +65,10 @@ pub fn about(locale: &str) -> About {
 
 /// Start the program. The words of the command line are songs.
 pub fn run(setup: Setup) -> glib::ExitCode {
+    beonux_look::portal::run(|| app(setup.clone()))
+}
+
+fn app(setup: Setup) -> gtk::Application {
     let app = gtk::Application::builder()
         .application_id("org.beonux.Music")
         .flags(gio::ApplicationFlags::HANDLES_OPEN)
@@ -88,7 +92,7 @@ pub fn run(setup: Setup) -> glib::ExitCode {
         );
         window.present();
     });
-    beonux_look::portal::run(&app)
+    app
 }
 
 /// Take our symbols, and be light or dark as macOS is. Both lie in the app: see `mac/bundle.py`.

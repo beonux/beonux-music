@@ -12,6 +12,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- Repeat and chance, pressed in the moment in which the next song begins, no longer leave the name of the old one in the window.
+- The window comes also when you open the app at the moment in which it ends. Nothing came then.
+- A release needs the day of its version in this file, and its tag a commit of the main branch.
+- Letters follow the text size that a person chose for the desktop. Nothing is cut with the largest ones in a window of 302 points, in
+  English and French: long titles and the names of sounds take two lines.
+- Symbols that the icons of another desktop do not have are shown by a similar one.
+- Without a graphics card no grey haze lies around the bar.
 - The window comes after a second where the portal of the desktop does not answer. It did not come at all there.
 - The end of a song is told even when the part that says so was missed once, so the next song begins.
 - Every page fits a quarter of a small screen, 304 wide: an album, all songs, the song that plays, the equalizer. The bar touched the edge

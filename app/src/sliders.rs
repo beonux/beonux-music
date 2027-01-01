@@ -67,6 +67,7 @@ fn scale(slider: usize) -> gtk::Scale {
 fn toggle(name: &str) -> gtk::ToggleButton {
     let toggle = gtk::ToggleButton::with_label(name);
     toggle.add_css_class("plain");
+    beonux_look::button::wrap(&toggle);
     toggle
 }
 

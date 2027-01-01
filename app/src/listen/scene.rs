@@ -7,6 +7,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use beonux_look::symbol::known;
 use beonux_music::looks::{Kind, Palette};
 use beonux_music::Reader;
 use gtk::prelude::*;
@@ -44,7 +45,7 @@ impl Scene {
     /// With what a person chose last time. `memory` is the folder of the app.
     #[must_use]
     pub fn new(memory: PathBuf) -> Self {
-        let note = gtk::Image::from_icon_name("emblem-music-symbolic");
+        let note = gtk::Image::from_icon_name(known("emblem-music-symbolic"));
         note.set_pixel_size(144);
         note.add_css_class("note");
         let picture = gtk::Picture::builder()

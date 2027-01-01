@@ -179,7 +179,10 @@ mod imp {
     impl Window {
         /// Note the room in a window of this size. True when the parts have to follow.
         fn measures(&self, width: i32, height: i32) -> bool {
-            let (room, is_high) = (Room::in_width(width), height > width);
+            let is_high = height > width;
+            // Large letters need a wider window for the same parts.
+            let width = beonux_look::style::room(width);
+            let room = Room::in_width(width);
             let is_title_below = width < show::LONG;
             let is_slim = width < show::SLIM;
             // Each of them is noted, so none may end the question early.
@@ -267,6 +270,9 @@ impl Window {
         parts
             .title
             .set_accessible_role(gtk::AccessibleRole::Heading);
+        // With large letters in a narrow window.
+        parts.title.set_wrap(true);
+        parts.title.set_lines(2);
         // Until the window is narrow.
         parts.sidebar.set_visible(false);
         arrange(&parts);

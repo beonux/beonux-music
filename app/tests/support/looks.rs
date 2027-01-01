@@ -2,9 +2,10 @@
 //! What a person sees.
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Duration;
 
+use beonux_look::symbol::known;
 use beonux_music::looks::{Kind, Palette};
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Place, Row};
@@ -285,6 +286,22 @@ pub fn titles() {
     }
 }
 
+/// Run this with the largest letters that System Settings offers.
+fn with_large_letters(attempt: impl FnOnce()) {
+    let settings = gtk::Settings::default().unwrap();
+    let usual = settings.gtk_xft_dpi();
+    settings.set_gtk_xft_dpi(usual * 3 / 2);
+    attempt();
+    settings.set_gtk_xft_dpi(usual);
+}
+
+pub fn large() {
+    with_large_letters(|| {
+        narrow();
+        titles();
+    });
+}
+
 /// It ends before the handle, or stands below the reach of a finger that wants the handle.
 fn assert_that_the_title_has_room(window: &Window) {
     let title = window.heading();
@@ -355,6 +372,21 @@ fn assert_that_the_picture_is_on_top(window: &Window) {
 
 /// Every control lies in a window that is as narrow as a phone. The sidebar comes when it is
 /// asked for, and goes with the choice.
+/// Its knobs and its ready sounds lie inside the window.
+fn assert_that_the_equalizer_fits(window: &Window) {
+    let sliders = window.sliders();
+    let scales = sliders.scales.iter().map(|one| one.clone().upcast());
+    let presets = sliders.presets.iter().map(|one| one.clone().upcast());
+    for part in scales.chain(presets) {
+        let part: gtk::Widget = part;
+        let place = part.compute_bounds(window).unwrap();
+        assert!(
+            place.x() >= 0.0 && place.x() + place.width() <= window.width() as f32,
+            "{place:?} of the equalizer is cut off"
+        );
+    }
+}
+
 pub fn narrow() {
     let home = Home::filled("narrow", 9_000);
     let window = listens(&home, "fr_FR.UTF-8", 400);
@@ -384,10 +416,13 @@ pub fn narrow() {
     window.show_the_equalizer();
     for_a_while(Duration::from_millis(300));
     shoot(&window, "narrow-302-sliders");
+    assert_that_the_equalizer_fits(&window);
     window.go_back();
-    window.set_default_size(400, 841);
+    // As wide as 400 is for the usual letters.
+    let width = 400 * 400 / beonux_look::style::room(400);
+    window.set_default_size(width, 841);
     until("the button", || {
-        window.width() == 400 && sidebar.is_visible()
+        window.width() == width && sidebar.is_visible()
     });
     sidebar.emit_clicked();
     assert!(window.side().all.is_visible());
@@ -422,13 +457,18 @@ pub fn brings_its_symbols() {
     // GTK keeps a hidden picture without a symbol for its tooltips.
     names.remove("image-missing");
     assert!(
-        names.contains("pip-in-symbolic") && names.len() > 15,
+        names.contains(known("pip-in-symbolic")) && names.len() > 15,
         "{names:?}"
     );
     let folder = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../mac/symbols/beonux/symbolic"
     );
-    names.retain(|name| !Path::new(folder).join(format!("{name}.svg")).is_file());
+    let files = std::fs::read_dir(folder).unwrap();
+    for file in files {
+        let file = file.unwrap().path();
+        // Where these symbols are not installed, the window shows one that the desktop has.
+        names.remove(known(file.file_stem().unwrap().to_str().unwrap()));
+    }
     assert_eq!(names, BTreeSet::new());
 }

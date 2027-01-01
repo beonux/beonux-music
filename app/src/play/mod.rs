@@ -161,7 +161,7 @@ impl Player {
     ///
     /// When the decoder cannot be started.
     pub fn follow(&mut self, song: Option<File>) -> std::io::Result<bool> {
-        if !self.line.drop_next() {
+        if self.is_next_heard() || !self.line.drop_next() {
             return Ok(false);
         }
         self.songs.truncate(1);
@@ -289,12 +289,17 @@ impl Player {
 
     /// See whether the next song is heard by now. Ask a few times a second.
     pub fn tick(&mut self) -> Option<Event> {
-        let (number, _) = self.line.place(self.sound.heard())?;
-        let is_next = self.songs.front().is_some_and(|song| song.number != number);
-        is_next.then(|| {
+        self.is_next_heard().then(|| {
             self.songs.pop_front();
             Event::Next
         })
+    }
+
+    /// The sound has gone on into the next song, and [`Player::tick`] has not said so yet.
+    fn is_next_heard(&self) -> bool {
+        let heard = self.line.place(self.sound.heard());
+        let now = self.songs.front().map(|song| song.number);
+        heard.is_some_and(|(number, _)| now.is_some_and(|now| now != number))
     }
 
     /// Hear what a thread says.

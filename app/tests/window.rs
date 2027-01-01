@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 78] = [
+const TRIES: [(&str, fn()); 80] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -92,6 +92,10 @@ const TRIES: [(&str, fn()); 78] = [
     ("other players share their playlists", lists::hands_on),
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
+    (
+        "a song is wanted again when the next one is heard",
+        person::late,
+    ),
     ("the window shrinks to its song", small::shrinks),
     (
         "the app for macOS has every symbol",
@@ -158,6 +162,7 @@ const TRIES: [(&str, fn()); 78] = [
     ("a narrow window has room for everything", looks::narrow),
     ("a common window has room for everything", looks::middle),
     ("no title stands under the handle", looks::titles),
+    ("the largest letters have room too", looks::large),
     ("every control has room for a finger", looks::finger),
     ("nothing lies over the first song", looks::free),
 ];

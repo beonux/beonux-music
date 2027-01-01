@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use beonux_look::field;
+use beonux_look::symbol::known;
 use beonux_look::way::{self, Way};
 use beonux_texts::Language;
 use gtk::prelude::*;
@@ -159,7 +160,7 @@ fn way(front: &gtk::Image, name: &str) -> Way {
 }
 
 fn symbol_way(symbol: &str, name: &str) -> Way {
-    way(&gtk::Image::from_icon_name(symbol), name)
+    way(&gtk::Image::from_icon_name(known(symbol)), name)
 }
 
 /// The symbol and the name alone, for a button that does something and leads nowhere.

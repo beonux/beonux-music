@@ -4,6 +4,7 @@
 
 use std::cell::RefCell;
 
+use beonux_look::symbol::known;
 use gtk::prelude::*;
 use gtk::{gdk, Orientation};
 
@@ -92,7 +93,7 @@ impl Popup {
         let row = gtk::Box::new(Orientation::Horizontal, 8);
         match line.front {
             Front::Symbol(symbol) => {
-                let symbol = gtk::Image::from_icon_name(symbol);
+                let symbol = gtk::Image::from_icon_name(known(symbol));
                 // As wide as a cover, so that all names begin at one line.
                 symbol.set_size_request(21, -1);
                 row.append(&symbol);
