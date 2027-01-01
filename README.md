@@ -65,8 +65,11 @@ Nothing is released yet. Until then, build it yourself. [The plan](docs/IMPLEMEN
 ```sh
 git clone https://github.com/beonux/beonux-music.git
 cd beonux-music
-cargo build --release --workspace --bins
+make app
+sudo make install
 ```
+
+`sudo make install` puts the app, its two readers, its manual page and its entry for the launcher under `/usr`. `sudo make uninstall` takes them away again.
 
 ---
 
