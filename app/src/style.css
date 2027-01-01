@@ -46,7 +46,9 @@ gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offs
 .floating.bar { margin: 13px 21px; padding: 5px 13px; border-radius: 34px; }
 /* Rows that lie below the bar fade into the page, so that no half line looks out under it. */
 .ground { background: linear-gradient(to bottom, alpha(var(--bx-page), 0), var(--bx-page) 55%); }
-.floating.notice { margin: 58px 21px 13px; padding: 5px 8px 5px 21px; }
+/* Its room is outside of the frame: inside, it would take the presses of the head of the window. */
+revealer.told { margin: 58px 21px 13px; }
+.floating.notice { padding: 5px 8px 5px 21px; }
 
 .caption { padding: 13px 13px 3px; font-size: 11px; font-weight: 600; color: var(--bx-quiet); }
 popover.lines .caption { padding: 8px 13px 5px; }

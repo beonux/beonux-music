@@ -61,7 +61,7 @@ All notable changes to this project will be documented in this file.
 - Add an equalizer: ten sliders, four ready settings, and the line that the sound follows. Loud tones lower the whole song, so nothing is torn.
 - Add the small player: one press, or I, shrinks the window to the picture of the song, and one press brings back its size and its page.
 - Come back from the full screen in the old size, also when the small player led there. The space bar plays the song at once in a new window.
-- Let a press reach the first song of a list. The hidden notice lay over it.
+- Let a press reach the first song of a list, and the head of the window. A notice took the presses around it. A test now presses every control of every view.
 - Let Rust 1.85 build the library, the version of Debian Stable.
 - Add a manual, a manual page, a threat model, recipes for Arch and Debian, and a release on trial with a list of its parts.
 - Take buttons, fields, the ways of the sidebar and lists from the sheet that all Beonux apps share: words stand in corners of 8, one symbol in a circle, the main button is the last in its row, and what is off or pressed looks so.

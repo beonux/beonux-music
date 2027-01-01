@@ -46,6 +46,7 @@ impl Notice {
         row.append(&close);
         let all = gtk::Revealer::builder()
             .child(&row)
+            .css_classes(["told"])
             .valign(Align::Start)
             .transition_type(gtk::RevealerTransitionType::Crossfade)
             .can_target(false)
