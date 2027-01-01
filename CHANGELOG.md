@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The words of a button stay in one line where there is room. "Lecture aléatoire" took two in French.
 - The covers of the albums begin where the title of the page begins.
 - A long sentence on an empty page takes two lines in the middle, and no longer one from edge to edge.
 - The small player has the name of its song as its title, so that a desktop with a row of windows can let it float.

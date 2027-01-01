@@ -17,12 +17,12 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 [[package]]
 name = "beonux-common"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-common?rev=f89e863#f89e863d9376e6fe2bc0bfd79f76785749fe564c"
+source = "git+https://github.com/beonux/beonux-common?rev=70116ba#70116ba5c3351c96294fd0130daffb9c77a91ebb"
 
 [[package]]
 name = "beonux-look"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-common?rev=f89e863#f89e863d9376e6fe2bc0bfd79f76785749fe564c"
+source = "git+https://github.com/beonux/beonux-common?rev=70116ba#70116ba5c3351c96294fd0130daffb9c77a91ebb"
 dependencies = [
  "field-offset",
  "gtk4",
@@ -73,12 +73,12 @@ dependencies = [
 [[package]]
 name = "beonux-texts"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-common?rev=f89e863#f89e863d9376e6fe2bc0bfd79f76785749fe564c"
+source = "git+https://github.com/beonux/beonux-common?rev=70116ba#70116ba5c3351c96294fd0130daffb9c77a91ebb"
 
 [[package]]
 name = "beonux-video"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=704f243#704f243230eea2f4865d744a530f77a15aad4eea"
+source = "git+https://github.com/beonux/beonux-video?rev=af43cee#af43ceed2661837a64bf6fcb8c3181ebe60a4361"
 dependencies = [
  "beonux-common",
 ]
@@ -86,7 +86,7 @@ dependencies = [
 [[package]]
 name = "beonux-video-app"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=704f243#704f243230eea2f4865d744a530f77a15aad4eea"
+source = "git+https://github.com/beonux/beonux-video?rev=af43cee#af43ceed2661837a64bf6fcb8c3181ebe60a4361"
 dependencies = [
  "beonux-common",
  "beonux-look",
@@ -106,7 +106,7 @@ dependencies = [
 [[package]]
 name = "beonux-video-decoder"
 version = "0.0.1"
-source = "git+https://github.com/beonux/beonux-video?rev=704f243#704f243230eea2f4865d744a530f77a15aad4eea"
+source = "git+https://github.com/beonux/beonux-video?rev=af43cee#af43ceed2661837a64bf6fcb8c3181ebe60a4361"
 dependencies = [
  "beonux-common",
  "beonux-video",
