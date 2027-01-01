@@ -196,6 +196,9 @@ impl Window {
         parts
             .full
             .set_visible(!self.is_small() && has_room(&parts.add));
+        // Without a button there is no gap before the title either.
+        let has_button = parts.back.get_visible() || parts.sidebar.get_visible();
+        parts.start.set_visible(has_button);
     }
 
     /// The bar and the sidebar make room when the window has less.

@@ -13,7 +13,7 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::person::{choose, is_playing, listeners, named, now, titles, ENGLISH};
-use super::stage::{for_a_while, made, setup, until, Home};
+use super::stage::{for_a_while, made, setup, shoot, until, Home};
 
 /// What the app remembers was damaged, or cannot be written any more.
 pub fn forgets() {
@@ -220,6 +220,24 @@ pub fn without_a_decoder() {
     assert!(window.notice().is_some());
 }
 
+/// It takes two lines, and does not go from edge to edge.
+fn assert_that_the_sentence_stands_in_the_middle(window: &Window) {
+    // As wide as the desktop opens it on a screen of 1280.
+    window.set_default_size(770, 680);
+    until("a window of the desktop", || window.width() == 770);
+    let sentence = window.message().all.first_child().unwrap().next_sibling();
+    let sentence = sentence.and_downcast::<gtk::Label>().unwrap();
+    until("two lines", || sentence.layout().line_count() == 2);
+    let page = sentence.ancestor(gtk::Overlay::static_type()).unwrap();
+    let place = sentence.compute_bounds(&page).unwrap();
+    let after = page.width() as f32 - place.x() - place.width();
+    assert!(
+        place.x() >= 34.0 && after >= 34.0,
+        "{place:?}, {after} after it"
+    );
+    shoot(window, "no-albums");
+}
+
 /// The words of a person without any music, and a song without tags.
 pub fn empty() {
     let home = Home::new("empty");
@@ -237,6 +255,7 @@ pub fn empty() {
     window.look();
     let says = |words| until(words, || window.message().title().as_deref() == Some(words));
     says("Pas encore d’albums");
+    assert_that_the_sentence_stands_in_the_middle(&window);
     assert!(!window.message().open.is_visible(), "the folder has music");
     window.go(Place::Artists);
     says("Pas encore d’artistes");

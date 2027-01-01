@@ -13,7 +13,8 @@
 listview, gridview { background: none; color: var(--bx-text); }
 /* The last rows can be scrolled out from under the bar. */
 listview { padding: 13px 21px 89px; }
-gridview { padding: 21px 21px 89px; }
+/* A cover begins where the title of the page begins: 13 here and 8 in the tile. */
+gridview { padding: 13px 13px 89px; }
 /* There the bar has two rows. */
 .low listview, .low gridview { padding-bottom: 144px; }
 listview > row { padding: 0; border-radius: 13px; background: none; outline: none; }
@@ -28,10 +29,11 @@ row:focus-visible > box > .plate { outline: 2px solid var(--bx-text); outline-of
 /* The word of a heading begins where the rows below begin. */
 .plate.section > box { min-width: 0; }
 
-gridview > child { padding: 8px; border-radius: 13px; background: none; outline: none; }
-gridview > child:hover { background: var(--bx-raised); }
-gridview > child:active { box-shadow: inset 0 0 0 1px var(--bx-edge); }
-gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+gridview > child { padding: 0; background: none; outline: none; }
+.tile { padding: 8px; border-radius: 13px; }
+gridview > child:hover > .tile { background: var(--bx-raised); }
+gridview > child:active > .tile { box-shadow: inset 0 0 0 1px var(--bx-edge); }
+gridview > child:focus-visible > .tile { outline: 2px solid var(--bx-text); outline-offset: -2px; }
 
 .art { border-radius: 8px; background: var(--bx-card); color: var(--bx-quiet); }
 .bar .art, .plate .art { border-radius: 5px; }
@@ -39,6 +41,8 @@ gridview > child:focus-visible { outline: 2px solid var(--bx-text); outline-offs
 .head { padding: 13px 13px 34px; }
 .display { font-family: "Beonux Display", "Beonux Sans"; font-size: 34px; font-weight: 700; }
 .owner { font-size: 21px; }
+/* The sentence of an empty page keeps away from the edges. */
+.message { padding: 34px; }
 /* Words that change have a ground of their own. Without it a row of the old letters can stay. */
 .message .title, .message .line, .upper .heading, .under .heading { background: var(--bx-page); }
 .clock { font-feature-settings: "tnum"; }
@@ -115,6 +119,7 @@ wave { color: var(--bx-accent); }
 
 /* A quarter of a small screen is 304 wide. */
 .slim .head { padding: 13px 5px 21px; }
+.slim .message { padding: 21px; }
 .slim .upper, .slim listview, .slim gridview { padding-left: 5px; padding-right: 5px; }
 .slim .floating.bar { margin: 8px; padding: 5px 8px; }
 .slim .hands .inner { padding-left: 13px; padding-right: 13px; }

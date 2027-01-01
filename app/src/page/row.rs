@@ -248,7 +248,7 @@ impl Default for Tile {
         tile.all.append(&tile.art.all);
         tile.all.append(&tile.title);
         tile.all.append(&tile.artist);
-        tile.all.set_halign(gtk::Align::Center);
+        tile.all.set_halign(gtk::Align::Start);
         tile.all.add_css_class("tile");
         tile
     }

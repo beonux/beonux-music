@@ -349,6 +349,31 @@ pub fn middle() {
     assert_that_all_fits(&window, 14);
     assert!(window.bar().deck.place.width() >= 144);
     shoot(&window, "middle");
+    assert_that_covers_begin_with_the_title(&window);
+    // With the title in the row of the buttons too.
+    window.set_default_size(1165, 720);
+    until("a wide window", || window.width() == 1165);
+    assert_that_covers_begin_with_the_title(&window);
+}
+
+/// The first cover stands below the first letter of the title.
+fn assert_that_covers_begin_with_the_title(window: &Window) {
+    window.side().ways[1].emit_clicked();
+    let tiles = &window.page().tiles;
+    let cover = || tiles.first_child()?.first_child()?.first_child();
+    until("a cover", || cover().is_some_and(|cover| cover.width() > 0));
+    // The places of a new width come with the next picture.
+    for_a_while(Duration::from_millis(300));
+    let title = window.heading();
+    let (left, top) = title.layout_offsets();
+    let word = gtk::graphene::Point::new(left as f32, top as f32);
+    let word = title.compute_point(window, &word).unwrap().x();
+    let cover = cover().unwrap().compute_bounds(window).unwrap().x();
+    assert!(
+        (word - cover).abs() <= 1.0,
+        "the title at {word}, the cover at {cover}"
+    );
+    shoot(window, "covers");
 }
 
 /// In a window that is higher than wide the hands lie below the picture, and nothing is cut off.
