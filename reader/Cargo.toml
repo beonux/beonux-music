@@ -13,9 +13,9 @@ categories = ["multimedia::audio"]
 publish = false
 
 [dependencies]
-beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "d9638f0" }
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "f89e863" }
 beonux-music = { path = ".." }
-beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "f3ebfcf" }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "b50c573" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 
