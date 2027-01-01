@@ -78,6 +78,19 @@ impl Window {
             self.go(Place::Now);
         }
         self.set_default_size(SIDE, SIDE);
+        self.show_title();
+    }
+
+    /// The small player has the name of its song, and the large one that of the app. A desktop that puts windows in a
+    /// row knows by this that the small one floats.
+    pub(super) fn show_title(&self) {
+        let parts = self.parts();
+        let title = if self.is_small() {
+            parts.small.title()
+        } else {
+            parts.language.say("Audio Player").to_string()
+        };
+        self.set_title(Some(&title));
     }
 
     fn grow(&self) {
@@ -89,6 +102,7 @@ impl Window {
                 self.go_back();
             }
         });
+        self.show_title();
     }
 
     /// From the small player to the full screen. The desktop hears of the large size first, so it

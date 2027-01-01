@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The small player has the name of its song as its title, so that a desktop with a row of windows can let it float.
 - Repeat and chance, pressed in the moment in which the next song begins, no longer leave the name of the old one in the window.
 - The window comes also when you open the app at the moment in which it ends. Nothing came then.
 - A release needs the day of its version in this file, and its tag a commit of the main branch.

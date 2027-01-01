@@ -137,6 +137,7 @@ impl Window {
         let owner = artist.unwrap_or_default();
         parts.small.show_names(&song.name(), owner);
         parts.bar.title.set_label(&song.name());
+        self.show_title();
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
     }

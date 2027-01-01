@@ -59,6 +59,7 @@ pub fn shrinks() {
     small.back.emit_clicked();
     assert_ne!(now(&window), "Harbour lights");
     assert_eq!(small.title(), now(&window));
+    assert_eq!(window.title().unwrap(), now(&window));
     small.on.emit_clicked();
     assert_eq!(small.title(), "Harbour lights");
     small.play.emit_clicked();
@@ -82,6 +83,7 @@ pub fn goes_back() {
     assert!(window.is_small() && window.place() == Place::Now);
     window.press(Key::Escape, ModifierType::empty());
     assert!(!window.is_small() && window.place() == Place::Songs);
+    assert_eq!(window.title().as_deref(), Some("Audio Player"));
     until_as_large(&window, before);
     until("the bar", || window.bar().all.is_mapped());
     assert!(!window.small().all.is_visible());

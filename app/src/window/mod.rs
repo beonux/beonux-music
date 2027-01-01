@@ -222,8 +222,8 @@ impl Window {
             .build();
         window.add_css_class("beonux");
         let language = Rc::new(Language::new(&setup.locale, texts::FRENCH));
-        window.set_title(Some(&language.say("Audio Player")));
         window.fill(setup, language);
+        window.show_title();
         window.imp().places.replace(vec![Place::Albums]);
         window.begin();
         window
