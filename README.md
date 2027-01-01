@@ -75,7 +75,7 @@ sudo make install
 
 ## Requirements
 
-Rust 1.92 or later builds everything, with Git and Make. The library alone builds with 1.85, the version of Debian Stable. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
+Rust 1.92 or later builds everything, with Git and Make. The library alone builds with 1.85, the version of Debian Stable. The library uses no crates but [beonux-common](https://github.com/beonux/beonux-common). The two locked programs in `reader/` and `decoder/` need Linux 6.2 or later and GStreamer 1.24 or later with its base, good and libav parts. The window needs GTK 4.20 as well, and a sound server that understands PulseAudio, such as PipeWire.
 
 On a Mac with an Apple processor and macOS 26 the build needs Xcode, CMake, Ninja, Meson, pkgconf and Python 3.12 or later. It builds GTK and GStreamer first. The app then has all of it inside, and needs nothing else:
 

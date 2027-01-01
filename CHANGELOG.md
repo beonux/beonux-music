@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Highlights
 
-* **Your songs, on your computer**: albums, artists, playlists and a search, and nothing leaves the computer unless you ask for lyrics or moving covers.
+* **Your songs, on your computer**: albums, artists, playlists and a search, and nothing leaves the computer unless you ask for lyrics or moving covers. The desktop fetches those, and the app itself has no network.
 * **No gap between songs**: an album plays as it was made.
 * **Locked readers**: processes of their own read each song, and give up your files and the network first.
 

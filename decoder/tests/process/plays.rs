@@ -10,8 +10,10 @@ const TONE: f64 = 441.0;
 const LOUD: f64 = 0.125;
 
 /// Each kind, and how far a value may be off, also at the seams. FLAC and ALAC give back
-/// what went in; the others lose a little.
-const KINDS: [(&str, f64); 7] = [
+/// what went in, and so do WAV and AIFF; the others lose a little.
+const KINDS: [(&str, f64); 9] = [
+    ("wav", 0.001),
+    ("aiff", 0.001),
     ("flac", 0.001),
     ("alac.m4a", 0.001),
     ("m4a", 0.01),
