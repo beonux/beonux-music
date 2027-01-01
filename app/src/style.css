@@ -30,6 +30,8 @@ row:focus-visible > box > .plate { outline: 2px solid var(--bx-text); outline-of
 .plate.section > box { min-width: 0; }
 
 gridview > child { padding: 0; background: none; outline: none; }
+/* The theme of GTK 4.22 gives each box in a grid a margin of 12. */
+gridview > child box { margin: 0; border-spacing: 0; }
 .tile { padding: 8px; border-radius: 13px; }
 gridview > child:hover > .tile { background: var(--bx-raised); }
 gridview > child:active > .tile { box-shadow: inset 0 0 0 1px var(--bx-edge); }

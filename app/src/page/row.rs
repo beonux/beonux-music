@@ -245,8 +245,6 @@ impl Default for Tile {
             label.set_max_width_chars(1);
         }
         tile.art.all.set_margin_bottom(5);
-        // Also where GTK gives the tile more room than the cover needs.
-        tile.art.all.set_halign(gtk::Align::Start);
         tile.all.append(&tile.art.all);
         tile.all.append(&tile.title);
         tile.all.append(&tile.artist);
