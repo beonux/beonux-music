@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! A word in the font of the titles.
 
 use beonux_music::looks::{Colour, Point};

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The page of the equalizer.
 
 use beonux_music::equalizer::SLIDERS;
@@ -7,7 +7,7 @@ use beonux_music_app::page::Place;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
 
-use super::stage::{made, setup, until, Home};
+use super::stage::{are_apart, made, setup, until, Home};
 
 const ENGLISH: &str = "en_GB.UTF-8";
 
@@ -63,6 +63,11 @@ pub fn keeps() {
     std::fs::write(home.memory.join("equalizer"), [0xFF; 200]).unwrap();
     let window = home.open(ENGLISH);
     assert!(heard(&window).is_flat(), "a damaged file is no sound");
+    // A disk that takes nothing changes nothing for the ear.
+    std::fs::remove_file(home.memory.join("equalizer")).unwrap();
+    std::fs::create_dir(home.memory.join("equalizer")).unwrap();
+    window.sliders().scales[0].set_value(5.0);
+    assert_eq!(heard(&window), Levels::default().moved(0, 5));
 }
 
 /// Each slider is for a finger, and none lies on another one or outside the page.
@@ -77,6 +82,11 @@ pub fn fits() {
         until("the window has this width", || {
             window.width() == width && place(sliders.scales[9].upcast_ref()).width() > 0.0
         });
+        // The window has its width a moment before its parts make room for each other.
+        let is_upright = || sliders.scales[0].orientation() == gtk::Orientation::Vertical;
+        until("the sliders lie in a narrow window", || {
+            is_upright() == (width > 720)
+        });
         until("the sliders have room", || {
             let last = place(sliders.presets[3].upcast_ref());
             last.x() + last.width() <= sliders.all.width() as f32
@@ -84,15 +94,16 @@ pub fn fits() {
         let scales = sliders.scales.iter().map(|one| place(one.upcast_ref()));
         let presets = sliders.presets.iter().map(|one| place(one.upcast_ref()));
         let places: Vec<_> = scales.chain(presets).collect();
-        for (at, one) in places.iter().enumerate() {
-            assert!(one.width() >= 44.0 && one.height() >= 44.0, "{at}: {one:?}");
-            assert!(one.x() >= 0.0, "{at}: {one:?}");
-            let is_alone = places[..at]
-                .iter()
-                .all(|other| one.intersection(other).is_none());
-            assert!(is_alone, "{at} lies on another one at {width}");
-        }
-        let is_upright = sliders.scales[0].orientation() == gtk::Orientation::Vertical;
-        assert_eq!((is_upright, places.len()), (width > 720, SLIDERS + 4));
+        assert_eq!(places.len(), SLIDERS + 4);
+        assert_that_a_finger_meets_each(&places, width);
+    }
+}
+
+fn assert_that_a_finger_meets_each(places: &[gtk::graphene::Rect], width: i32) {
+    for (at, one) in places.iter().enumerate() {
+        assert!(one.width() >= 44.0 && one.height() >= 44.0, "{at}: {one:?}");
+        assert!(one.x() >= 0.0, "{at}: {one:?}");
+        let is_alone = places[..at].iter().all(|other| are_apart(one, other));
+        assert!(is_alone, "{at} lies on another one at {width}");
     }
 }

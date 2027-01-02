@@ -1,9 +1,11 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Audio Player as a whole, on a screen that nobody sees.
 //!
 //! With `SHOTS=FOLDER` and `LIBRARY=FOLDER` one step also saves what every page looks like with
 //! that music.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support/desk.rs"]
 mod desk;
@@ -31,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 70] = [
+const TRIES: [(&str, fn()); 82] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -41,7 +43,15 @@ const TRIES: [(&str, fn()); 70] = [
         "a jump leaves the song after it alone",
         plays::jump_before_another,
     ),
+    (
+        "a jump from the end of a song leaves the next one whole",
+        plays::jump_from_the_end,
+    ),
     ("a decoder that has died is told", plays::dead),
+    (
+        "a decoder that dies after its song holds nobody up",
+        plays::dead_after_the_end,
+    ),
     ("a file that is no song is told", plays::broken),
     ("a computer without sound is told", plays::deaf),
     ("the volume is as loud as an ear hears it", plays::volume),
@@ -68,6 +78,8 @@ const TRIES: [(&str, fn()); 70] = [
         lists::changes,
     ),
     ("a finger carries a line of a playlist", lists::carries),
+    ("the menu tells about the app", lists::tells_about_the_app),
+    ("the guide opens once, and Quit ends all", lists::guides),
     (
         "the menu asks for the file of a playlist",
         lists::asks_for_files,
@@ -77,10 +89,20 @@ const TRIES: [(&str, fn()); 70] = [
         lists::names_the_unknown,
     ),
     ("a deleted playlist comes back", lists::deletes),
+    ("a page without a playlist changes none", lists::has_none),
+    ("what was done is told for a while", lists::told_for_a_while),
     ("other players share their playlists", lists::hands_on),
     ("a playlist waits for a song that is gone", lists::waits),
     ("the menu changes the order of the songs", person::order),
+    (
+        "a song is wanted again when the next one is heard",
+        person::late,
+    ),
     ("the window shrinks to its song", small::shrinks),
+    (
+        "the app for macOS has every symbol",
+        looks::brings_its_symbols,
+    ),
     ("the small player goes back to its page", small::goes_back),
     ("other pages end the small player", small::ends),
     ("the full screen gives the size back", small::comes_back),
@@ -102,11 +124,16 @@ const TRIES: [(&str, fn()); 70] = [
         "a cover is read again when it is there",
         found::unready_cover,
     ),
+    (
+        "a new cover takes the place of the old one",
+        found::new_cover,
+    ),
     ("a carried line can be read", found::carried_line),
     (
         "the song from last time goes on where it was",
         person::again,
     ),
+    ("an album can belong to several artists", trouble::mixed),
     (
         "albums that are found leave the page at its top",
         trouble::found,
@@ -136,16 +163,22 @@ const TRIES: [(&str, fn()); 70] = [
     ("every page has its look", looks::tour),
     ("a narrow window has room for everything", looks::narrow),
     ("a common window has room for everything", looks::middle),
+    ("no title stands under the handle", looks::titles),
+    ("the largest letters have room too", looks::large),
     ("every control has room for a finger", looks::finger),
     ("nothing lies over the first song", looks::free),
 ];
 
 fn main() {
+    stage::forget_recent_files();
     gtk::init().expect("a screen, such as that of xvfb-run");
     beonux_music_app::program::install_the_style();
     let wanted = std::env::args().nth(1).unwrap_or_default();
     for (name, attempt) in TRIES.into_iter().filter(|(name, _)| name.contains(&wanted)) {
         attempt();
         println!("ok    {name}");
+    }
+    if wanted.is_empty() {
+        stage::reach::assert_that_so_many_were_tried(100);
     }
 }

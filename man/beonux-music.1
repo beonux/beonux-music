@@ -1,0 +1,74 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH BEONUX-MUSIC 1 2026-12-30 "beonux-music 0.0.1" "User Commands"
+.SH NAME
+beonux-music \- play the music on this computer
+.SH SYNOPSIS
+.B beonux-music
+.RI [ OPTION ]
+.RI [ FILE ...]
+.SH DESCRIPTION
+Audio Player shows the songs in the folder Music by album, artist, song and playlist, and plays them.
+It never changes, moves or deletes a music file.
+.PP
+A
+.I FILE
+is a song to play now, or a playlist that ends in
+.I .m3u
+or
+.IR .m3u8 .
+When Audio Player is already running, the running one opens it.
+.PP
+Programs of their own read the songs.
+They give up the files of the person, the network and other programs before they read the first byte.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.TP
+.B \-\-help\-all
+Show all options.
+.TP
+.B \-\-help\-gapplication
+Show the options that GTK adds.
+.TP
+.B \-\-gapplication\-service
+Wait for songs without a window.
+This is for the session bus.
+.SH KEYS
+Space plays and pauses, Control with Right and Left goes to the next and the previous song, M takes the sound away.
+Control and F goes to the search.
+F is for the full screen, I for the small player, Escape goes to the page before, and F10 opens the menu.
+F1 opens the user guide.
+Control and W, or Control and Q, closes the window and stops the music.
+.SH FILES
+.TP
+.I ~/.local/share/beonux-music/index
+The songs, the playlists and the queue.
+.TP
+.I ~/.local/share/beonux-music/index.old
+The one before.
+It is used when the first one is damaged.
+.TP
+.IR ~/.local/share/beonux-music/colours ", " look ", " equalizer
+What was chosen in the menu.
+.TP
+.I /usr/lib/beonux-music
+The programs that read songs.
+.PP
+.B XDG_DATA_HOME
+names another folder in the place of
+.IR ~/.local/share .
+.SH ENVIRONMENT
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+The first one that is set chooses English or French.
+.SH EXIT STATUS
+0 after the window was closed, 1 when an option is not known.
+.SH NOTES
+It needs Linux 6.2 or later.
+Windows Media files, songs with copy protection and music services are not played.
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-music/issues
+.SH SEE ALSO
+.BR beonux-video (1)

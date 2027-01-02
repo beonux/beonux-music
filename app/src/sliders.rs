@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The page of the equalizer: ten sliders, and the line that the sound follows through them.
 
 use std::cell::Cell;
@@ -63,6 +63,14 @@ fn scale(slider: usize) -> gtk::Scale {
     scale
 }
 
+/// One of the sounds that are ready.
+fn toggle(name: &str) -> gtk::ToggleButton {
+    let toggle = gtk::ToggleButton::with_label(name);
+    toggle.add_css_class("plain");
+    beonux_look::button::wrap(&toggle);
+    toggle
+}
+
 impl Sliders {
     /// The sliders stand where a person left them. `memory` is the folder of the app.
     #[must_use]
@@ -70,8 +78,7 @@ impl Sliders {
         let sliders = Self {
             all: gtk::ScrolledWindow::new(),
             scales: std::array::from_fn(scale),
-            presets: Preset::ALL
-                .map(|preset| gtk::ToggleButton::with_label(&language.say(preset.name()))),
+            presets: Preset::ALL.map(|preset| toggle(&language.say(preset.name()))),
             names: std::array::from_fn(|slider| gtk::Label::new(Some(&names(slider).0))),
             grid: gtk::Grid::new(),
             ready: gtk::Grid::new(),
@@ -96,7 +103,6 @@ impl Sliders {
         }
         self.ready.set_column_homogeneous(true);
         self.ready.set_column_spacing(8);
-        self.ready.set_row_spacing(8);
         self.ready.add_css_class("ready");
         let page = gtk::Box::new(Orientation::Vertical, 0);
         page.append(&over);

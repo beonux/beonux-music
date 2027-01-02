@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The songs of a person and the one that plays, without a widget.
 
 mod gather;
@@ -72,6 +72,8 @@ pub struct Session {
     reader: Reader,
     /// Something was read that is not written down yet.
     is_new: bool,
+    /// The files that were read since somebody asked.
+    read: Vec<PathBuf>,
     /// The playlists as they were before each of the last changes.
     steps: Vec<Vec<Playlist>>,
     /// The threads that look for songs and read them, while they work.
@@ -89,6 +91,7 @@ impl Session {
             said: (!keeper.has_place()).then_some(Said::Unsaved),
             keeper,
             is_new: false,
+            read: Vec::new(),
             steps: Vec::new(),
             player,
             chance: Chance::new(seed.map_or(0, |since| since.as_nanos() as u64)),
@@ -119,6 +122,11 @@ impl Session {
         self.work.is_some()
     }
 
+    /// The files that are new or have changed. Each is named once.
+    pub fn take_read(&mut self) -> Vec<PathBuf> {
+        std::mem::take(&mut self.read)
+    }
+
     /// Take in what the threads have said. True when songs have come or gone.
     fn take_in(&mut self) -> bool {
         let mut is_new = false;
@@ -129,6 +137,7 @@ impl Session {
                     self.work = Some(gather(unread, &self.reader));
                 }
                 Ok(Gathered::Read(file, tags)) => {
+                    self.read.push(file.path.clone());
                     self.index.take_in(file, tags, today());
                     self.is_new = true;
                 }
@@ -221,9 +230,10 @@ impl Session {
     }
 
     fn open(&self, id: Id) -> io::Result<File> {
-        let song = File::open(&self.index.library.song(id).path)?;
+        let song = File::open(&self.index.library.song(id).path);
+        let song = song.and_then(|song| song.metadata().map(|about| (song, about.is_file())));
         // Reading a folder or a pipe has no end.
-        let is_file = song.metadata()?.is_file();
+        let (song, is_file) = song?;
         is_file
             .then_some(song)
             .ok_or(io::ErrorKind::InvalidInput.into())

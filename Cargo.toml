@@ -8,7 +8,7 @@ name = "beonux-music"
 version = "0.0.1"
 edition = "2021"
 rust-version = "1.85"
-description = "Listen to your music, in Beonux and on other Linux desktops"
+description = "Listen to your music, in Beonux, on other Linux desktops and on a Mac"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/beonux/beonux-music"
 readme = "README.md"
@@ -20,7 +20,7 @@ publish = false
 name = "beonux_music"
 
 [dependencies]
-beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "278b563" }
 
 [lints.rust]
 unsafe_code = "forbid"

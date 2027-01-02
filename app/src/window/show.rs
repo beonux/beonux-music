@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What the window shows of the songs.
 
 use beonux_music::{Repeat, Song};
@@ -7,12 +7,20 @@ use beonux_video_app::texts::Said as Message;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
+use super::now::put;
 use super::Window;
 use crate::bar::Room;
 use crate::deck::State;
 use crate::page::{Entry, Maker, Place};
 use crate::session::{Said, Session};
 use crate::texts;
+
+/// A new window is this wide. In its top edge the longest title, beside the way back, ends
+/// before the handle in the middle. In a window with less, titles stand below the edge.
+pub(super) const LONG: i32 = 1165;
+
+/// Below this width the parts take the space at the edges.
+pub(super) const SLIM: i32 = 377;
 
 impl Window {
     /// The page that is open.
@@ -41,7 +49,7 @@ impl Window {
         let can_help = [Some(texts::LOOKING), Some(texts::EMPTY)].contains(&said);
         parts.message.open.set_visible(can_help);
         parts.page.all.set_visible(!entries.is_empty());
-        self.show_top(&place, &entries);
+        self.show_top(&place);
         let is_tiled = matches!(place, Place::Recent | Place::Albums);
         parts.page.show(entries, is_tiled);
         self.show_lists();
@@ -52,7 +60,7 @@ impl Window {
 
     /// Show the name of the page once more.
     pub(super) fn show_top_now(&self) {
-        self.show_top(&self.place(), &self.page().shown());
+        self.show_top(&self.place());
     }
 
     /// What stands in the place of an empty page.
@@ -60,33 +68,28 @@ impl Window {
         if !entries.is_empty() || matches!(place, Place::Now | Place::Equalizer) {
             return None;
         }
-        let is_looking = self.ask(Session::is_looking).unwrap_or(false);
-        let has_songs = self.ask(|session| !session.library().songs().is_empty());
+        if self.ask(Session::is_looking).unwrap_or(false) {
+            return Some(texts::LOOKING);
+        }
+        let songs = self.ask(|session| session.library().songs().len());
         Some(match place {
-            _ if is_looking => texts::LOOKING,
             Place::Search(_) => texts::NOTHING,
-            _ if has_songs != Some(true) => texts::EMPTY,
+            _ if songs.unwrap_or(0) == 0 => texts::EMPTY,
             // Songs that nobody has given a name or an album.
             Place::Artists => texts::NOBODY,
             _ => texts::NO_ALBUM,
         })
     }
 
-    fn show_top(&self, place: &Place, entries: &[Entry]) {
+    fn show_top(&self, place: &Place) {
         let parts = self.parts();
-        let name = match (place, entries.first()) {
-            (Place::Recent, _) => "Recently added",
-            (Place::Albums, _) => "Albums",
-            (Place::Artists, _) => "Artists",
-            (Place::Songs, _) => "Songs",
-            (Place::Search(_), _) => "Search",
-            (Place::Equalizer, _) => "Equalizer",
-            (Place::Playlist(_), _) if self.is_changing() => "Change this playlist",
-            (Place::Playlist(_), _) => "Playlist",
-            // The large title says it below.
-            (Place::Album(_) | Place::Artist(_) | Place::Now, _) => "",
+        let name = if self.is_changing() {
+            "Change this playlist"
+        } else {
+            name_of(place)
         };
         parts.title.set_label(&parts.language.say(name));
+        parts.title.set_visible(!name.is_empty());
         let has_way_back = self.imp().places.borrow().len() > 1;
         parts.back.set_visible(has_way_back && !self.is_small());
         let has_songs = matches!(
@@ -94,6 +97,7 @@ impl Window {
             Place::Album(_) | Place::Artist(_) | Place::Playlist(_)
         );
         parts.add.set_visible(has_songs && !self.is_changing());
+        self.show_the_ends();
         parts.lines.show_own(matches!(place, Place::Playlist(_)));
     }
 
@@ -133,6 +137,7 @@ impl Window {
         let owner = artist.unwrap_or_default();
         parts.small.show_names(&song.name(), owner);
         parts.bar.title.set_label(&song.name());
+        self.show_title();
         parts.bar.artist.set_label(artist.unwrap_or_default());
         parts.bar.artist.set_visible(artist.is_some());
     }
@@ -178,17 +183,41 @@ impl Window {
         self.settle();
     }
 
+    /// A narrow window has a button that brings the sidebar. In a slim one two buttons have room on
+    /// each side of the handle. There the way back stands in the place of that button, and "Add to
+    /// a playlist" in the place of full screen, which every other page has.
+    pub(super) fn show_the_ends(&self) {
+        let (parts, imp) = (self.parts(), self.imp());
+        let has_room = |other: &gtk::Button| !imp.is_slim.get() || !other.get_visible();
+        let is_narrow = imp.room.get() == Room::Narrow;
+        parts
+            .sidebar
+            .set_visible(is_narrow && has_room(&parts.back));
+        parts
+            .full
+            .set_visible(!self.is_small() && has_room(&parts.add));
+        // Without a button there is no gap before the title either.
+        let has_button = parts.back.get_visible() || parts.sidebar.get_visible();
+        parts.start.set_visible(has_button);
+    }
+
     /// The bar and the sidebar make room when the window has less.
     pub(super) fn make_room(&self) {
         let (parts, room) = (self.parts(), self.imp().room.get());
-        if room == Room::Wide {
-            self.remove_css_class("low");
-        } else {
-            self.add_css_class("low");
+        let is_slim = self.imp().is_slim.get();
+        for (class, is_on) in [("low", room != Room::Wide), ("slim", is_slim)] {
+            if is_on {
+                self.add_css_class(class);
+            } else {
+                self.remove_css_class(class);
+            }
         }
+        let [above, under] = &parts.titles;
+        let is_title_below = self.imp().is_title_below.get();
+        put(&parts.title, if is_title_below { under } else { above });
         let is_narrow = room == Room::Narrow;
         parts.side.all.set_visible(!is_narrow);
-        parts.sidebar.set_visible(is_narrow);
+        self.show_the_ends();
         self.settle();
         parts.bar.make_room(room);
         parts.page.make_room(room);
@@ -216,5 +245,19 @@ fn words(said: Said) -> &'static str {
         Said::Closed(_) => "This song is not there any more.",
         Said::Deaf => "This computer has nothing that plays sound.",
         Said::Unsaved => "Your list of songs could not be saved.",
+    }
+}
+
+/// The words in the top bar. The page of an album, an artist or a song says it itself, with a large title.
+const fn name_of(place: &Place) -> &'static str {
+    match place {
+        Place::Recent => "Recently added",
+        Place::Albums => "Albums",
+        Place::Artists => "Artists",
+        Place::Songs => "Songs",
+        Place::Search(_) => "Search",
+        Place::Equalizer => "Equalizer",
+        Place::Playlist(_) => "Playlist",
+        Place::Album(_) | Place::Artist(_) | Place::Now => "",
     }
 }

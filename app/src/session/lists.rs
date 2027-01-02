@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The playlists of the person. Each change is written down at once, and can be taken back.
 
 use std::path::Path;
@@ -122,7 +122,7 @@ impl Session {
     /// The playlist as a file for other players, in this folder.
     #[must_use]
     pub fn written_playlist(&self, at: usize, folder: &Path) -> Option<String> {
-        let list = self.index.playlists.get(at)?;
-        Some(playlist::write(list, folder, &self.index.library))
+        let list = self.index.playlists.get(at);
+        list.map(|list| playlist::write(list, folder, &self.index.library))
     }
 }

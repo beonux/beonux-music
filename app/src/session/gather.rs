@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Looks for the music files and reads what they say, on threads of its own.
 
 use std::fs::File;

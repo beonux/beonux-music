@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Ten ways to show a sound. They are those of the player Reamp, of the same author.
+//! Ten ways to show a sound.
 //!
 //! A [`Look`] follows what an ear [`Heard`], and says what there is to draw as a list of
 //! [`Shape`]s. It knows no window and no theme, so any program can paint it.

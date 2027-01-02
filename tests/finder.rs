@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Files come, change, go and come back, in real folders.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::fs::{self, File, Permissions};
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -187,9 +190,12 @@ fn a_folder_that_cannot_be_opened_loses_no_song() {
     music.write("2.mp3", "two", 1);
     music.follow(&mut index);
     fs::set_permissions(music.at("closed"), Permissions::from_mode(0o000)).unwrap();
+    if fs::read_dir(music.at("closed")).is_ok() {
+        return; // Root opens every folder, as in the containers that build a package.
+    }
     fs::remove_file(music.at("2.mp3")).unwrap();
     let found = music.found();
-    assert_eq!(found.closed, [music.at("closed")], "not for root");
+    assert_eq!(found.closed, [music.at("closed")]);
     assert_eq!(index.follow(&found), []);
     assert_eq!(titles(&index), ["one"]);
     assert_eq!(index.passed.len(), 1, "nobody knows whether it went");

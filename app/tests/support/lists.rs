@@ -1,7 +1,11 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The playlists of a person.
 
+use std::path::Path;
+use std::time::{Duration, Instant};
+
 use beonux_music::playlist::Playlist;
+use beonux_music::Library;
 use beonux_music_app::keys::Deed;
 use beonux_music_app::page::{Chosen, Entry, Maker, Place};
 use beonux_music_app::session::Session;
@@ -12,7 +16,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib, graphene};
 
 use super::person::{choose, is_playing, listeners, now, titles, ENGLISH};
-use super::stage::{until, Home};
+use super::stage::{for_a_while, until, Home};
 
 /// The name of a playlist and its songs, as they are written down.
 fn lists(window: &Window) -> Vec<(String, usize)> {
@@ -96,8 +100,20 @@ pub fn makes() {
     let window = home.open(ENGLISH);
     let kept = [("Sea".to_owned(), 3), ("New playlist".to_owned(), 0)];
     assert_eq!(lists(&window), kept);
-    window.side().lists()[0].emit_clicked();
+    let list = window.side().lists()[0].clone();
+    let art = list.child().and_then(|parts| parts.first_child()).unwrap();
+    let place = || {
+        art.compute_bounds(&art)
+            .map(|place| (place.width(), place.height()))
+    };
+    until("the picture of the playlist", || {
+        place() == Some((21.0, 21.0))
+    });
+    list.emit_clicked();
     assert_eq!(titles(&window), ["Sea", "Anchor", "Beacon", "Current"]);
+    until("its picture as large while it is chosen", || {
+        list.is_active() && place() == Some((21.0, 21.0))
+    });
 }
 
 /// Songs are carried, moved with the list, taken out and brought back.
@@ -221,6 +237,43 @@ fn dialog(window: &Window) -> Option<gtk::FileChooserDialog> {
     all.find(|one| one.transient_for().as_ref() == Some(window.upcast_ref()))
 }
 
+/// The window beside the one of the app, by its French title.
+fn beside(window: &Window, title: &str) -> Option<gtk::Window> {
+    let all = gtk::Window::list_toplevels().into_iter();
+    let mut all = all.filter_map(|one| one.downcast::<gtk::Window>().ok());
+    all.find(|one| {
+        one.transient_for().as_ref() == Some(window.upcast_ref())
+            && one.title().as_deref() == Some(title)
+    })
+}
+
+/// The last line of the menu opens a window on the app, in the language of the person.
+pub fn tells_about_the_app() {
+    let home = Home::new("about");
+    let window = home.open("fr_FR.UTF-8");
+    let about = |window| beside(window, "À propos du Lecteur audio");
+    window.lines().about.emit_clicked();
+    until("the window on the app", || about(&window).is_some());
+    about(&window).unwrap().close();
+    until("it is closed", || about(&window).is_none());
+}
+
+/// The guide is the manual itself. F1 and the menu open the same one.
+pub fn guides() {
+    let home = Home::new("guide");
+    let window = home.open("fr_FR.UTF-8");
+    let guide = |window| beside(window, "Guide du Lecteur audio");
+    window.lines().guide.emit_clicked();
+    until("the guide", || guide(&window).is_some());
+    let open = guide(&window).unwrap();
+    window.act(Deed::Guide);
+    assert_eq!(guide(&window).as_ref(), Some(&open), "there is only one");
+    open.close();
+    until("it is closed", || guide(&window).is_none());
+    window.lines().quit.emit_clicked();
+    until("the window is closed", || !window.is_visible());
+}
+
 /// Through the menu into a file, and from a file.
 #[allow(deprecated)]
 pub fn asks_for_files() {
@@ -239,17 +292,24 @@ pub fn asks_for_files() {
         assert_eq!(shown.title().as_deref(), Some(title));
         let folder = || shown.current_folder().and_then(|folder| folder.path());
         until("the folder", || folder().as_ref() == Some(&home.music));
-        let chosen = || shown.file().and_then(|file| file.path());
-        if file.exists() {
-            shown.set_file(&gio::File::for_path(&file)).unwrap();
-        }
-        until("the file", || chosen().as_ref() == Some(&file));
-        shown.response(gtk::ResponseType::Accept);
+        take(&shown, &file);
         until("it is written", || file.exists());
         until("it is closed", || dialog(&window).is_none());
     }
     until("it is opened", || lists(&window).len() == 2);
     assert_eq!(lists(&window)[1], ("Sea-Land".to_owned(), 3));
+}
+
+/// Choose this file, as a person does. A new one has its name from us.
+#[allow(deprecated)]
+fn take(shown: &gtk::FileChooserDialog, file: &Path) {
+    if file.exists() {
+        shown.set_file(&gio::File::for_path(file)).unwrap();
+    }
+    until("the file", || {
+        shown.file().and_then(|chosen| chosen.path()).as_deref() == Some(file)
+    });
+    shown.response(gtk::ResponseType::Accept);
 }
 
 /// A playlist that is deleted by mistake comes back.
@@ -271,6 +331,37 @@ pub fn deletes() {
     assert_eq!(window.place(), Place::Albums);
 }
 
+/// Where no playlist is on the page, there is nothing to change, to delete or to save.
+pub fn has_none() {
+    let home = Home::filled("has-none", 9_000);
+    let window = home.open(ENGLISH);
+    window.make_list(&[]);
+    window.go(Place::Albums);
+    let before = lists(&window);
+    window.begin_changing();
+    assert!(!window.is_changing());
+    window.delete_list();
+    assert_eq!((lists(&window), window.notice()), (before, None));
+    let file = home.music.join("none.m3u8");
+    window.write_list(&file);
+    assert!(!file.exists());
+}
+
+/// What was done is told for a while. Each word has its own while, also after another one.
+pub fn told_for_a_while() {
+    let home = Home::filled("told", 9_000);
+    let window = home.open(ENGLISH);
+    window.make_list(&[]);
+    window.make_list(&[]);
+    window.delete_list();
+    for_a_while(Duration::from_secs(1));
+    window.go(Place::Playlist(0));
+    window.delete_list();
+    let start = Instant::now();
+    until("it goes by itself", || window.notice().is_none());
+    assert!(start.elapsed() > Duration::from_millis(12_500));
+}
+
 /// Playlists from other players, and for them.
 pub fn hands_on() {
     let home = Home::filled("hands-on", 9_000);
@@ -283,6 +374,14 @@ pub fn hands_on() {
         text.contains("\n0.wav\n#EXTINF:9,Ana - Beacon\n1.wav\n"),
         "{text}"
     );
+    // A file that is there gets a new one in its place, so a full disk cannot cut it short.
+    let mut old = std::fs::File::open(&file).unwrap();
+    std::fs::write(&file, "the old list").unwrap();
+    window.write_list(&file);
+    let mut kept = String::new();
+    std::io::Read::read_to_string(&mut old, &mut kept).unwrap();
+    assert_eq!(kept, "the old list");
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
     window.write_list(&home.music.join("no/folder.m3u8"));
     let said = "The playlist could not be saved.";
     assert_eq!(window.notice().as_deref(), Some(said));
@@ -354,6 +453,18 @@ pub fn names_the_unknown() {
             lists: &[list],
             language: &language,
         };
+        // Nothing is on the page of what is not there any more.
+        let empty = Library::new();
+        let maker_of_nothing = Maker {
+            library: &empty,
+            lists: &[],
+            ..maker
+        };
+        let song = session.library().songs()[0];
+        for place in [Place::Album(song), Place::Artist(song), Place::Playlist(0)] {
+            assert!(!maker.page(&place).is_empty());
+            assert_eq!(maker_of_nothing.page(&place).len(), 0);
+        }
         maker.page(&Place::Playlist(0))
     });
     let page = page.unwrap();

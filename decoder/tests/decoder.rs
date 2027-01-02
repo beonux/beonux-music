@@ -1,21 +1,30 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The decoder as the window uses it: a process of its own, with the songs of `songs/`.
-#![cfg_attr(not(target_os = "linux"), allow(missing_docs))]
 
-#[cfg(not(target_os = "linux"))]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+#![cfg_attr(
+    not(any(target_os = "linux", target_os = "macos")),
+    allow(missing_docs)
+)]
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn main() {}
 
-#[cfg(target_os = "linux")]
-#[path = "linux/plays.rs"]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "../../tests/common/closed.rs"]
+mod closed;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "process/plays.rs"]
 mod plays;
-#[cfg(target_os = "linux")]
-#[path = "linux/refuses.rs"]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "process/refuses.rs"]
 mod refuses;
-#[cfg(target_os = "linux")]
-#[path = "linux/window.rs"]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "process/window.rs"]
 mod window;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn main() {
     let tries: [(&str, fn()); 6] = [
         ("an album plays without a gap", plays::album),

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Songs that play one after the other, up to the sound server, which is a file here.
 
 use std::cell::RefCell;
@@ -58,7 +58,8 @@ impl Stage {
             let events = self.events.borrow().clone();
             assert!(
                 start.elapsed() < LONGEST,
-                "never: {wanted:?}, but {events:?}"
+                "never: {wanted:?}, but {events:?}: {:?}",
+                self.player
             );
             if self.player.wants_next() {
                 self.player.follow(next()).unwrap();
@@ -232,23 +233,71 @@ pub fn jump_before_another() {
     assert!(shown.contains("clock"), "a report of a fault says the time");
 }
 
-/// A decoder that ends too early takes nothing with it.
-pub fn dead() {
+/// The next song is on its way already when a person jumps back just before its start. It plays
+/// whole all the same, after what was asked for.
+pub fn jump_from_the_end() {
     let mut stage = Stage::new("fakesink sync=true");
+    stage.player.play(song("1.flac")).unwrap();
+    stage.player.follow(Some(song("2.flac"))).unwrap();
+    let start = Instant::now();
+    // Each song lasts half a second, and the next one is on its way a fifth before that.
+    while stage.player.place() < SECOND * 7 / 20 {
+        assert!(start.elapsed() < LONGEST, "it does not play");
+        stage.for_a_while(Duration::from_millis(5));
+    }
+    let jump = Instant::now();
+    stage.player.jump(SECOND / 4);
+    assert!(stage.player.place() < SECOND * 7 / 20);
+    stage.until(Event::Next, || None);
+    stage.until(Event::Over, || None);
+    // A quarter of a second is left of the first song, and half a second is the next one. A slow
+    // computer hears of both later, never earlier.
+    let time = jump.elapsed();
+    assert!(
+        time > Duration::from_millis(700),
+        "it is not whole: {time:?}"
+    );
+}
+
+/// Start a song and end its decoder at once. True when it had more to tell.
+fn dies(stage: &mut Stage) -> bool {
     stage.player.play(song("1.flac")).unwrap();
     for decoder in stage.player.decoders() {
         let mut kill = std::process::Command::new("kill");
-        assert!(kill
-            .arg("-9")
-            .arg(decoder.to_string())
-            .status()
-            .unwrap()
-            .success());
+        // One that is not there any more has told everything.
+        let _ = kill.arg("-9").arg(decoder.to_string()).status().unwrap();
     }
-    stage.until(Event::Broken(Trouble::Broken), || None);
+    let broken = Event::Broken(Trouble::Broken);
+    stage.until_one_of(&[broken, Event::Over], || None);
+    stage.events.borrow().last() == Some(&broken)
+}
+
+/// A decoder that ends too early takes nothing with it.
+pub fn dead() {
+    let mut stage = Stage::new("fakesink sync=true");
+    // The song lasts a second, so its decoder may be through before it is ended.
+    assert!((0..20).any(|_| dies(&mut stage)), "nobody told of it");
     stage.player.jump(SECOND / 4);
     stage.for_a_while(Duration::from_millis(50));
     stage.player.play(song("2.flac")).unwrap();
+    stage.until(Event::Over, || None);
+}
+
+/// A decoder that dies after its song is not a fault. Whoever goes back in the song then does
+/// not wait for ever.
+pub fn dead_after_the_end() {
+    let mut stage = Stage::new("fakesink sync=true");
+    stage.player.play(song("1.flac")).unwrap();
+    stage.until(Event::Over, || None);
+    for decoder in stage.player.decoders() {
+        let kill = std::process::Command::new("kill")
+            .args(["-9", &decoder.to_string()])
+            .status();
+        assert!(kill.unwrap().success());
+    }
+    stage.for_a_while(Duration::from_millis(200));
+    stage.player.jump(0);
+    stage.player.resume();
     stage.until(Event::Over, || None);
 }
 

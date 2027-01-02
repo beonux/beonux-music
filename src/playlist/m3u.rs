@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! `.m3u` and `.m3u8`: a file with the place of one song in each line. A line that begins with
 //! `#EXTINF` tells the length and the name of the song below it.
-//!
-//! The rules come from Reamp, the player of the owner of Beonux.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;

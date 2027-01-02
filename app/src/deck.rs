@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The controls that the bar and the Listen page share: play, the songs beside it, and the place.
 
 use std::cell::RefCell;
@@ -51,7 +51,7 @@ impl Deck {
         let round = |symbol, name| button::round(symbol, &language.say(name));
         let clocks = || gtk::Label::builder().css_classes(["clock"]).build();
         let play = round("media-playback-start-symbolic", "Play");
-        play.add_css_class("accent");
+        button::ground(&play, true);
         let place = scale(&language.say("Place in the song"), 1.0, [10.0, 60.0]);
         // As high as it asks for: what is more would make its line thick.
         place.set_valign(gtk::Align::Center);

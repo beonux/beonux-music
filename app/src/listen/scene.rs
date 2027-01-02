@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The picture of the Listen page: the cover of the album, or one of the looks.
 
 use std::cell::{Cell, RefCell};
@@ -7,6 +7,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use beonux_look::symbol::known;
 use beonux_music::looks::{Kind, Palette};
 use beonux_music::Reader;
 use gtk::prelude::*;
@@ -44,7 +45,7 @@ impl Scene {
     /// With what a person chose last time. `memory` is the folder of the app.
     #[must_use]
     pub fn new(memory: PathBuf) -> Self {
-        let note = gtk::Image::from_icon_name("emblem-music-symbolic");
+        let note = gtk::Image::from_icon_name(known("emblem-music-symbolic"));
         note.set_pixel_size(144);
         note.add_css_class("note");
         let picture = gtk::Picture::builder()
@@ -137,6 +138,12 @@ impl Scene {
             .unwrap_or_default();
     }
 
+    /// These files have changed. If the song is one of them, its cover is drawn again.
+    pub fn forget(&self, songs: &[PathBuf]) {
+        let is_old = songs.contains(&self.song.borrow());
+        is_old.then(|| self.song.take());
+    }
+
     /// The cover is that of this song. The small one is shown until the large one is drawn.
     pub fn show(&self, song: &Path, small: Option<gdk::Paintable>, reader: &Reader) {
         if self.song.replace(song.to_owned()) == song {
@@ -147,7 +154,11 @@ impl Scene {
         let (song, reader) = (song.to_owned(), reader.clone());
         glib::spawn_future_local(async move {
             let path = song.clone();
-            let read = move || reader.read(File::open(path).ok()?, SIDE).ok()?.1;
+            let read = move || {
+                let song = File::open(path).ok();
+                let read = song.and_then(|song| reader.read(song, SIDE).ok());
+                read.and_then(|(_, cover)| cover)
+            };
             let cover = gio::spawn_blocking(read).await.ok().flatten();
             let picture = picture.upgrade().filter(|_| *own.borrow() == song);
             picture.inspect(|picture| picture.set_paintable(cover.map(texture).as_ref()));

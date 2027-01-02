@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The page of the song that plays, and its looks.
 
 use std::path::Path;
@@ -97,7 +97,8 @@ pub fn hands() {
     }
     let play = &hands.deck.play;
     let place = play.compute_bounds(&window.0).unwrap();
-    assert_eq!([place.width(), place.height()], [68.0, 68.0]);
+    // It is what the page is there for, so it is larger than those beside it.
+    assert_eq!([place.width(), place.height()], [55.0, 55.0]);
     rows[1].emit_clicked();
     assert_eq!(
         (now(&window).as_str(), title().as_str()),
@@ -227,6 +228,8 @@ pub fn wait_for_full(window: &Window, is_full: bool) {
 pub fn full() {
     let home = Home::filled("full", 60_000);
     let window = listens(&home);
+    window.notify("fullscreened");
+    assert!(!window.is_full(), "the desktop has not given it yet");
     let [_, button] = window.edge_buttons();
     button.emit_clicked();
     wait_for_full(&window, true);

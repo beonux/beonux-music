@@ -1,24 +1,29 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! How long a person waits for a song.
-#![allow(missing_docs)]
 
-#[cfg(target_os = "linux")]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "../../tests/common/closed.rs"]
+mod closed;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[allow(dead_code)]
-#[path = "../tests/linux/window.rs"]
+#[path = "../tests/process/window.rs"]
 mod window;
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn main() {}
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn main() {
     for name in ["1.flac", "1.mp3", "1.m4a", "1.ogg", "1.opus"] {
-        linux::measure(name);
+        waits::measure(name);
     }
 }
 
-#[cfg(target_os = "linux")]
-mod linux {
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod waits {
     use std::time::{Duration, Instant};
 
     use crate::window;

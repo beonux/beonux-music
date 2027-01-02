@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What the menu of Audio Player holds: the playlist on the page, the order of the songs, and how
 //! they sound and look.
 
@@ -39,6 +39,12 @@ pub struct Lines {
     pub sets: Vec<gtk::ToggleButton>,
     /// Opens the playlist of another player.
     pub open: gtk::Button,
+    /// Opens the user guide.
+    pub guide: gtk::Button,
+    /// Opens the window on the app itself.
+    pub about: gtk::Button,
+    /// Ends the app.
+    pub quit: gtk::Button,
 }
 
 /// The way of repeating in a word, and the one that comes after it.
@@ -63,6 +69,17 @@ fn page(lines: &[gtk::ToggleButton]) -> gtk::Box {
     let page = gtk::Box::new(Orientation::Vertical, 0);
     lines.iter().for_each(|line| page.append(line));
     page
+}
+
+/// The guide, the window on the app, and the way out.
+fn end(menu: &Menu, language: &Language) -> [gtk::Button; 3] {
+    let [guide, about, quit] = [
+        "Audio Player User Guide",
+        "About Audio Player",
+        "Quit Audio Player",
+    ]
+    .map(|name| language.say(name));
+    menu.add_end(&guide, &about, &quit)
 }
 
 /// Fill the menu.
@@ -95,6 +112,8 @@ pub(super) fn fill(menu: &Menu, language: &Language) -> Lines {
     let name = language.say("Colours");
     let colours = menu.add_page("preferences-color-symbolic", &name, &page(&sets));
     menu.add_rule();
+    let open = line("document-open-symbolic", "Open a playlist file");
+    let [guide, about, quit] = end(menu, language);
     let lines = Lines {
         change,
         save,
@@ -109,7 +128,10 @@ pub(super) fn fill(menu: &Menu, language: &Language) -> Lines {
         palettes: palettes.into(),
         colours,
         sets: sets.into(),
-        open: line("document-open-symbolic", "Open a playlist file"),
+        open,
+        guide,
+        about,
+        quit,
     };
     lines.show_own(false);
     lines

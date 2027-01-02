@@ -1,0 +1,387 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# What the app for macOS brings along, in the order in which mac/parts.py builds it. Each source is fixed by its
+# SHA-256. A Mac has none of these; zlib, libffi, OpenGL and the drawing of fonts come with macOS.
+
+[[part]]
+name = "pcre2"
+version = "10.50"
+why = "GLib searches text with it"
+licence = "BSD-3-Clause"
+url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2"
+sha256 = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
+build = "cmake"
+options = ["-DPCRE2_BUILD_PCRE2GREP=OFF", "-DPCRE2_BUILD_TESTS=OFF", "-DBUILD_STATIC_LIBS=OFF"]
+
+[[part]]
+name = "proxy-libintl"
+version = "0.5"
+why = "GLib and GTK ask it for translated texts, and it answers without a library of its own"
+licence = "LGPL-2.0-or-later"
+url = "https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz"
+sha256 = "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303"
+build = "meson"
+options = []
+
+[[part]]
+name = "glib"
+version = "2.90.3"
+why = "The ground that GTK and GStreamer stand on"
+licence = "LGPL-2.1-or-later"
+url = "https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz"
+sha256 = "03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574"
+build = "meson"
+options = ["-Dtests=false", "-Dglib_debug=disabled"]
+
+[[part]]
+name = "libpng"
+version = "1.6.59"
+why = "Reads and writes PNG pictures"
+licence = "libpng-2.0"
+url = "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz"
+sha256 = "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
+build = "cmake"
+options = ["-DPNG_TESTS=OFF", "-DPNG_TOOLS=OFF", "-DPNG_STATIC=OFF", "-DPNG_FRAMEWORK=OFF"]
+
+[[part]]
+name = "jpeg-turbo"
+version = "3.2.2"
+why = "Reads JPEG pictures, such as covers"
+licence = "IJG AND BSD-3-Clause AND Zlib"
+url = "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.2/libjpeg-turbo-3.2.2.tar.gz"
+sha256 = "6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a"
+build = "cmake"
+options = ["-DENABLE_STATIC=OFF", "-DWITH_TURBOJPEG=OFF", "-DWITH_TOOLS=OFF", "-DWITH_TESTS=OFF"]
+
+[[part]]
+name = "libtiff"
+version = "4.7.2"
+why = "GTK cannot be built without it"
+licence = "libtiff"
+url = "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz"
+sha256 = "672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a"
+build = "cmake"
+options = [
+  "-Dtiff-tools=OFF",
+  "-Dtiff-tests=OFF",
+  "-Dtiff-contrib=OFF",
+  "-Dtiff-docs=OFF",
+  "-Dtiff-cxx=OFF",
+  "-Dzstd=OFF",
+  "-Dlzma=OFF",
+  "-Dwebp=OFF",
+  "-Djbig=OFF",
+  "-Dlibdeflate=OFF",
+  "-Dlerc=OFF",
+]
+
+[[part]]
+name = "pixman"
+version = "0.46.4"
+why = "Cairo puts pixels together with it"
+licence = "MIT"
+url = "https://cairographics.org/releases/pixman-0.46.4.tar.gz"
+sha256 = "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c"
+build = "meson"
+options = []
+
+[[part]]
+name = "cairo"
+version = "1.18.6"
+why = "Draws the shapes and the looks"
+licence = "LGPL-2.1-only OR MPL-1.1"
+url = "https://cairographics.org/releases/cairo-1.18.6.tar.xz"
+sha256 = "1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4"
+build = "meson"
+options = ["-Dquartz=enabled", "-Dpng=enabled", "-Dzlib=enabled", "-Dglib=enabled"]
+
+[[part]]
+name = "fribidi"
+version = "1.0.18"
+why = "Puts texts from right to left in order"
+licence = "LGPL-2.1-or-later"
+url = "https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz"
+sha256 = "1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f"
+build = "meson"
+options = ["-Ddocs=false", "-Dbin=false", "-Dtests=false"]
+
+[[part]]
+name = "harfbuzz"
+version = "15.2.0"
+why = "Puts the letters of a text side by side"
+licence = "MIT"
+url = "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz"
+sha256 = "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb"
+build = "meson"
+options = [
+  "-Dglib=enabled",
+  "-Dcoretext=enabled",
+  "-Dtests=disabled",
+  "-Dutilities=disabled",
+  "-Draster=disabled",
+  "-Dvector=disabled",
+  "-Dgpu=disabled",
+]
+
+[[part]]
+name = "pango"
+version = "1.59.0"
+why = "Lays out texts, with the fonts of macOS"
+licence = "LGPL-2.0-or-later"
+url = "https://download.gnome.org/sources/pango/1.59/pango-1.59.0.tar.xz"
+sha256 = "83e24a8cb7fa42c7a679789bd9793179c9f1777524f25e301b77efd7d1f2bbc0"
+build = "meson"
+options = ["-Dcairo=enabled", "-Dfontconfig=disabled", "-Dbuild-testsuite=false", "-Dbuild-examples=false"]
+
+[[part]]
+name = "gdk-pixbuf"
+version = "2.44.8"
+why = "GTK reads pictures with it"
+licence = "LGPL-2.1-or-later"
+url = "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz"
+sha256 = "919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c"
+build = "meson"
+options = [
+  "-Dpng=enabled",
+  "-Djpeg=enabled",
+  "-Dbuiltin_loaders=all",
+  "-Dman=false",
+  "-Dtests=false",
+  "-Dinstalled_tests=false",
+]
+
+[[part]]
+name = "graphene"
+version = "1.10.8"
+why = "GTK counts points and rectangles with it"
+licence = "MIT"
+url = "https://github.com/ebassi/graphene/archive/refs/tags/1.10.8.tar.gz"
+sha256 = "922dc109d2dc5dc56617a29bd716c79dd84db31721a8493a13a5f79109a4a4ed"
+build = "meson"
+options = ["-Dtests=false", "-Dinstalled_tests=false"]
+
+[[part]]
+name = "libepoxy"
+version = "1.5.10"
+why = "GTK finds OpenGL with it"
+licence = "MIT"
+url = "https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz"
+sha256 = "072cda4b59dd098bba8c2363a6247299db1fa89411dc221c8b81b8ee8192e623"
+build = "meson"
+options = ["-Dtests=false", "-Dglx=no", "-Degl=no", "-Dx11=false"]
+
+[[part]]
+name = "gtk4"
+version = "4.24.2"
+why = "Draws the window"
+licence = "LGPL-2.1-or-later"
+url = "https://download.gnome.org/sources/gtk/4.24/gtk-4.24.2.tar.xz"
+sha256 = "05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb"
+build = "meson"
+options = [
+  "-Dx11-backend=false",
+  "-Dwayland-backend=false",
+  "-Dmedia-gstreamer=disabled",
+  "-Dvulkan=disabled",
+  "-Df16c=disabled",
+  "-Dbuild-demos=false",
+  "-Dbuild-testsuite=false",
+  "-Dbuild-examples=false",
+  "-Dbuild-tests=false",
+]
+
+[[part]]
+name = "orc"
+version = "0.4.44"
+why = "GStreamer counts with it in many numbers at once"
+licence = "BSD-3-Clause AND BSD-2-Clause"
+url = "https://gstreamer.freedesktop.org/src/orc/orc-0.4.44.tar.xz"
+sha256 = "4aeb97aea2b58224029dc2b23d7d064cfa990cb4fb8c4da440bcbe9c95bc5d2d"
+build = "meson"
+options = ["-Dorc-test=disabled", "-Dtools=enabled"]
+
+[[part]]
+name = "libogg"
+version = "1.3.6"
+why = "The file around Vorbis, Opus and some FLAC songs"
+licence = "BSD-3-Clause"
+url = "https://ftp.osuosl.org/pub/xiph/releases/ogg/libogg-1.3.6.tar.gz"
+sha256 = "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638"
+build = "cmake"
+options = ["-DINSTALL_DOCS=OFF", "-DBUILD_TESTING=OFF"]
+
+[[part]]
+name = "libvorbis"
+version = "1.3.7"
+why = "Reads Vorbis songs"
+licence = "BSD-3-Clause"
+url = "https://ftp.osuosl.org/pub/xiph/releases/vorbis/libvorbis-1.3.7.tar.xz"
+sha256 = "b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b"
+build = "cmake"
+options = ["-DCMAKE_POLICY_VERSION_MINIMUM=3.5"]
+
+[[part]]
+name = "flac"
+version = "1.5.0"
+why = "Reads FLAC songs"
+licence = "BSD-3-Clause"
+url = "https://ftp.osuosl.org/pub/xiph/releases/flac/flac-1.5.0.tar.xz"
+sha256 = "f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920"
+build = "cmake"
+options = [
+  "-DBUILD_PROGRAMS=OFF",
+  "-DBUILD_EXAMPLES=OFF",
+  "-DBUILD_TESTING=OFF",
+  "-DBUILD_DOCS=OFF",
+  "-DINSTALL_MANPAGES=OFF",
+  "-DBUILD_CXXLIBS=OFF",
+]
+
+[[part]]
+name = "opus"
+version = "1.6.1"
+why = "Reads Opus songs"
+licence = "BSD-3-Clause"
+url = "https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz"
+sha256 = "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
+build = "meson"
+options = []
+
+[[part]]
+name = "mpg123"
+version = "1.34.1"
+why = "Reads MP3 songs"
+licence = "LGPL-2.1-only"
+url = "https://www.mpg123.de/download/mpg123-1.34.1.tar.bz2"
+sha256 = "e96ff1978a60511fa2e23c06bcd056d81f57e2a11de7d3dcbbaca71975fcb0ad"
+build = "configure"
+options = ["--disable-components", "--enable-libmpg123", "--disable-static", "--with-cpu=aarch64"]
+
+[[part]]
+name = "gstreamer"
+version = "1.28.10"
+why = "Moves the sound from a file to the loudspeaker"
+licence = "LGPL-2.1-or-later"
+url = "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.10.tar.xz"
+sha256 = "041320e1889a998af84084546dbc4028d977727c4b9e247e67b6716dc0e597f8"
+build = "meson"
+options = ["-Dtests=disabled", "-Dexamples=disabled", "-Dtools=disabled", "-Dgst_parse=false"]
+
+[[part]]
+name = "gst-plugins-base"
+version = "1.28.10"
+why = "Its parts for Ogg, Opus and Vorbis, and for turning one sound into another"
+licence = "LGPL-2.1-or-later"
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.10.tar.xz"
+sha256 = "b8794b37bf24ab961444a32e4584d80718ef46f6172b5894a1cff472703520ab"
+build = "meson"
+options = [
+  "-Dtests=disabled",
+  "-Dexamples=disabled",
+  "-Dtools=disabled",
+  "-Dapp=enabled",
+  "-Daudioconvert=enabled",
+  "-Daudioresample=enabled",
+  "-Dogg=enabled",
+  "-Dopus=enabled",
+  "-Dorc=enabled",
+  "-Dplayback=enabled",
+  "-Dtypefind=enabled",
+  "-Dvideoconvertscale=enabled",
+  "-Dvolume=enabled",
+  "-Dvorbis=enabled",
+]
+
+[[part]]
+name = "gst-plugins-good"
+version = "1.28.10"
+why = "Its parts for the other kinds of songs, for covers, and for the loudspeaker"
+licence = "LGPL-2.1-or-later"
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.10.tar.xz"
+sha256 = "1d5b4eadb355abebc73007431040802697331f50800b301369dcdbe1435ecd80"
+build = "meson"
+options = [
+  "-Dtests=disabled",
+  "-Dexamples=disabled",
+  "-Dapetag=enabled",
+  "-Daudiofx=enabled",
+  "-Daudioparsers=enabled",
+  "-Dflac=enabled",
+  "-Did3demux=enabled",
+  "-Disomp4=enabled",
+  "-Djpeg=enabled",
+  "-Dmatroska=enabled",
+  "-Dmpg123=enabled",
+  "-Dorc=enabled",
+  "-Dosxaudio=enabled",
+  "-Dpng=enabled",
+  "-Dwavparse=enabled",
+]
+
+[[part]]
+name = "gst-plugins-bad"
+version = "1.28.10"
+why = "Its part for AIFF songs"
+licence = "LGPL-2.1-or-later"
+url = "https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.10.tar.xz"
+sha256 = "d1f977b31a955f2e4056bf76e4140aedb6514dd4ac6cf827677053b6778b37ae"
+build = "meson"
+options = [
+  "-Dtests=disabled",
+  "-Dexamples=disabled",
+  "-Dtools=disabled",
+  "-Daiff=enabled",
+  "-Dorc=enabled",
+]
+
+[[part]]
+name = "ffmpeg"
+version = "9.1"
+why = "It decodes AAC and Apple Lossless songs, and nothing else of it is built"
+licence = "LGPL-2.1-or-later"
+url = "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"
+sha256 = "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
+build = "configure"
+options = [
+  "--enable-shared",
+  "--disable-static",
+  "--disable-programs",
+  "--disable-doc",
+  "--disable-autodetect",
+  "--disable-network",
+  "--disable-everything",
+  "--disable-avdevice",
+  "--disable-swscale",
+  "--disable-swresample",
+  "--enable-decoder=aac,aac_latm,alac",
+  "--extra-ldflags=-Wl,-headerpad_max_install_names",
+]
+
+[[part]]
+name = "gst-libav"
+version = "1.28.10"
+why = "GStreamer reaches the decoders of FFmpeg through it"
+licence = "LGPL-2.1-or-later"
+url = "https://gstreamer.freedesktop.org/src/gst-libav/gst-libav-1.28.10.tar.xz"
+sha256 = "0a1988dff6fee52a238544187c58a843091d054b2c93bcb559cb505153930153"
+build = "meson"
+options = ["-Dtests=disabled"]
+
+# The fonts of the window, from our own repository at one commit, and their licence.
+
+[[font]]
+url = "https://raw.githubusercontent.com/beonux/beonux-fonts/ecdccc48abbe6fa42e6fc9a280d793743164851b/fonts/beonux-sans/beonux-sans.ttf"
+sha256 = "3fae5da2407eab04aefaf26f37a804ec1c65f446599e41400b135ff714f19f90"
+
+[[font]]
+url = "https://raw.githubusercontent.com/beonux/beonux-fonts/ecdccc48abbe6fa42e6fc9a280d793743164851b/fonts/beonux-sans/beonux-sans-caption.ttf"
+sha256 = "2de4c90877ba821bf7436aaad1360776c6056dc31e3bebd6a084ef55b605142a"
+
+[[font]]
+url = "https://raw.githubusercontent.com/beonux/beonux-fonts/ecdccc48abbe6fa42e6fc9a280d793743164851b/fonts/beonux-display/beonux-display.ttf"
+sha256 = "9133ede4442859519b0b6c4a80d2d7f0c919c2f45f10ed91aea3c358550e6339"
+
+[[font]]
+url = "https://raw.githubusercontent.com/beonux/beonux-fonts/ecdccc48abbe6fa42e6fc9a280d793743164851b/LICENSES/OFL-1.1.txt"
+sha256 = "a6b368aa58c2af69e614abda13212f6856436fda725e10f66f413a6cbab2984d"

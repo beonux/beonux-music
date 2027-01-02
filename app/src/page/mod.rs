@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The large part of the window: albums as tiles, and everything else as one list.
 
 mod carry;
@@ -196,44 +196,55 @@ impl Page {
         let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
         factory.connect_setup(move |_, item| {
             let both = page.upgrade().zip(item.downcast_ref::<gtk::ListItem>());
-            both.inspect(|(page, item)| {
-                let row = Row::new(&page.language, item);
-                item.set_child(Some(&row.all));
-                page.listen_to_row(&row, &choose);
-                page.rows.borrow_mut().push(row);
-            });
+            both.inspect(|(page, item)| page.add_row(item, &choose));
         });
         let page = Rc::downgrade(self);
         factory.connect_bind(move |_, item| {
             let page = page.upgrade();
             page.zip(item.downcast_ref())
-                .and_then(|(page, item)| page.bind(item));
+                .inspect(|(page, item)| page.bind(item));
         });
+        self.let_rows_go(&factory);
+        factory
+    }
+
+    fn let_rows_go(self: &Rc<Self>, factory: &gtk::SignalListItemFactory) {
         let page = Rc::downgrade(self);
         factory.connect_unbind(move |_, item| {
             let child = item.downcast_ref().and_then(gtk::ListItem::child);
-            let page = page
-                .upgrade()
-                .filter(|page| page.head.all.parent() == child);
-            page.inspect(|page| page.head.leave());
+            page.upgrade()
+                .inspect(|page| page.leave_row(child.as_ref()));
         });
         let page = Rc::downgrade(self);
         factory.connect_teardown(move |_, _| {
-            // GTK has taken it out by now.
-            let is_there = |row: &Row| row.all.parent().is_some();
-            let page = page.upgrade();
-            page.inspect(|page| page.rows.borrow_mut().retain(is_there));
+            page.upgrade().inspect(|page| page.forget_rows());
         });
-        factory
+    }
+
+    fn add_row(self: &Rc<Self>, item: &gtk::ListItem, choose: &Chooser) {
+        let row = Row::new(&self.language, item);
+        item.set_child(Some(&row.all));
+        self.listen_to_row(&row, choose);
+        self.rows.borrow_mut().push(row);
+    }
+
+    /// The row with this child shows nothing now. The top of the page is in one of them.
+    fn leave_row(&self, child: Option<&gtk::Widget>) {
+        if self.head.all.parent().as_ref() == child {
+            self.head.leave();
+        }
+    }
+
+    /// GTK has taken a row out by the time that it says so.
+    fn forget_rows(&self) {
+        let is_there = |row: &Row| row.all.parent().is_some();
+        self.rows.borrow_mut().retain(is_there);
     }
 
     /// The buttons of a row. A grip is pressed here only by a key, see [`carry`].
     fn listen_to_row(self: &Rc<Self>, row: &Row, choose: &Chooser) {
         let deeds: [(&gtk::Button, Deed); 3] = [
-            (&row.add, |entry, _, button| match entry {
-                Entry::Song { id, .. } => Some(Chosen::Add(*id, button.clone())),
-                _ => None,
-            }),
+            (&row.add, |entry, _, button| add(entry, button)),
             (&row.grip, |_, line, button| {
                 Some(Chosen::Move(line, button.clone()))
             }),
@@ -243,14 +254,18 @@ impl Page {
             let (page, choose) = (Rc::downgrade(self), Rc::clone(choose));
             let item = row.item.clone();
             button.connect_clicked(move |button| {
-                let at = item.upgrade().map(|item| item.position());
-                let entry = page.upgrade().zip(at);
-                let entry = entry.and_then(|(page, at)| Some((page.entry(at)?, at as usize)));
-                // The first entry of a playlist is the top of its page.
-                let chosen = entry.and_then(|(entry, at)| deed(&entry, at.max(1) - 1, button));
+                let both = page.upgrade().zip(item.upgrade());
+                let entry = both.and_then(|(page, item)| page.entry_in(&item));
+                let chosen = entry.and_then(|(entry, line)| deed(&entry, line, button));
                 chosen.into_iter().for_each(|chosen| choose(chosen));
             });
         }
+    }
+
+    /// What this row shows, and its line in a playlist, whose first entry is the top of the page.
+    fn entry_in(&self, item: &gtk::ListItem) -> Option<(Entry, usize)> {
+        let at = item.position();
+        self.entry(at).zip(Some(at.max(1) as usize - 1))
     }
 
     fn tile_factory(self: &Rc<Self>) -> gtk::SignalListItemFactory {
@@ -280,30 +295,37 @@ impl Page {
     }
 
     fn entry(&self, at: u32) -> Option<Entry> {
-        let object = self.entries.item(at).and_downcast::<BoxedAnyObject>()?;
-        let entry = Ref::clone(&object.borrow::<Entry>()).to_owned();
-        Some(entry)
+        let object = self.entries.item(at).and_downcast::<BoxedAnyObject>();
+        object.map(|object| Ref::clone(&object.borrow::<Entry>()).to_owned())
     }
 
     /// What a press on the entry at this place asks for.
     fn chosen(&self, at: u32) -> Option<Chosen> {
-        match self.entry(at)? {
-            Entry::Album { id, .. } => Some(Chosen::Place(Place::Album(id))),
-            Entry::Artist { id, .. } => Some(Chosen::Place(Place::Artist(id))),
-            Entry::Song { .. } => {
+        match self.entry(at) {
+            Some(Entry::Album { id, .. }) => Some(Chosen::Place(Place::Album(id))),
+            Some(Entry::Artist { id, .. }) => Some(Chosen::Place(Place::Artist(id))),
+            Some(Entry::Song { .. }) => {
                 let before = (0..at).filter_map(|at| self.entry(at));
                 let before = before.filter(|entry| matches!(entry, Entry::Song { .. }));
                 Some(Chosen::Song(before.count()))
             }
-            Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. } => None,
+            Some(Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. }) | None => None,
         }
     }
 
     /// Put an entry into a row.
-    fn bind(&self, item: &gtk::ListItem) -> Option<()> {
-        let (entry, child) = (self.entry(item.position())?, item.child()?);
+    fn bind(&self, item: &gtk::ListItem) {
+        let (entry, child) = (self.entry(item.position()), item.child());
         let rows = self.rows.borrow();
-        let row = rows.iter().find(|row| row.all == child)?;
+        let row = rows
+            .iter()
+            .find(|row| Some(row.all.upcast_ref()) == child.as_ref());
+        entry
+            .zip(row)
+            .inspect(|(entry, row)| self.fill(item, entry, row));
+    }
+
+    fn fill(&self, item: &gtk::ListItem, entry: &Entry, row: &Row) {
         let can_choose = !matches!(
             entry,
             Entry::Head { .. } | Entry::Section(_) | Entry::Gone { .. }
@@ -315,7 +337,7 @@ impl Page {
             owner,
             facts,
             cover,
-        } = &entry
+        } = entry
         {
             self.head.leave();
             row.all.append(&self.head.all);
@@ -324,11 +346,10 @@ impl Page {
             self.head.play.set_sensitive(has_songs);
             self.head.shuffle.set_sensitive(has_songs);
         }
-        row.show(&entry);
+        row.show(entry);
         row.change(self.is_changing.get(), self.room.get());
         let (now, is_playing) = self.now.get();
         row.mark(now, is_playing);
-        Some(())
     }
 
     fn bind_tile(&self, item: &gtk::ListItem) {
@@ -460,4 +481,12 @@ fn look_for_covers(page: &Weak<Page>) {
             page.show_covers();
         });
     });
+}
+
+/// Ask for the lists that this song can go to.
+fn add(entry: &Entry, button: &gtk::Button) -> Option<Chosen> {
+    match entry {
+        Entry::Song { id, .. } => Some(Chosen::Add(*id, button.clone())),
+        _ => None,
+    }
 }

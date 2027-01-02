@@ -3,10 +3,10 @@ name = "beonux-music-app"
 version = "0.0.1"
 edition = "2021"
 # As gtk4 and the crates of GStreamer ask for it. Debian Stable has 1.85. See Dependencies in
-# docs/DESIGN.md before you go back to older ones.
+# docs/ARCHITECTURE.md before you go back to older ones.
 rust-version = "1.92"
 description = "The window of Audio Player"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/beonux/beonux-music"
 readme = "../README.md"
 keywords = ["beonux", "gtk4", "music", "player"]
@@ -18,12 +18,12 @@ name = "beonux-music"
 path = "src/main.rs"
 
 [dependencies]
-beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
-beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "278b563" }
+beonux-look = { git = "https://github.com/beonux/beonux-common", rev = "278b563" }
 beonux-music = { path = ".." }
-beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "fe6f933" }
-beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
-beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "bcfbebb" }
+beonux-texts = { git = "https://github.com/beonux/beonux-common", rev = "278b563" }
+beonux-video = { git = "https://github.com/beonux/beonux-video", rev = "03d5413" }
+beonux-video-app = { git = "https://github.com/beonux/beonux-video", rev = "03d5413" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_20"] }

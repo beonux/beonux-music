@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What the media keys and the lock screen reach of the music.
 
 use std::cell::RefCell;
@@ -115,8 +115,9 @@ impl Window {
 
 /// Write the cover of this song into a file. Nothing when it has none.
 fn draw(reader: PathBuf, song: &Path, file: &Path) -> Option<()> {
-    let read = Reader::new(reader).read(File::open(song).ok()?, SIDE);
-    let cover = read.ok().and_then(|(_, cover)| cover)?;
+    let song = File::open(song).ok();
+    let read = song.and_then(|song| Reader::new(reader).read(song, SIDE).ok());
+    let cover = read.and_then(|(_, cover)| cover)?;
     texture(cover).save_to_png(file).ok()
 }
 
@@ -155,12 +156,14 @@ fn told(session: &Session) -> Now {
 /// Do to the music what the desktop asks for.
 fn obey(session: &mut Session, order: &Order) {
     let is_playing = session.player().is_playing();
+    let is_so = matches!(
+        (order, is_playing),
+        (Order::Play, true) | (Order::Pause, false)
+    );
     match *order {
         Order::Next => session.next(),
         Order::Previous => session.previous(),
-        Order::Play if is_playing => (),
-        Order::Pause if !is_playing => (),
-        Order::Play | Order::Pause | Order::Toggle => session.toggle(),
+        Order::Play | Order::Pause | Order::Toggle if !is_so => session.toggle(),
         Order::Stop => session.stop(),
         Order::Jump(place) => session.jump(place),
         _ => set(session, order),

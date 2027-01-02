@@ -1,9 +1,10 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! A list that opens at a button of the page, such as the playlists for a song. There is one
 //! for the whole window, because the rows of a page are used again for other songs.
 
 use std::cell::RefCell;
 
+use beonux_look::symbol::known;
 use gtk::prelude::*;
 use gtk::{gdk, Orientation};
 
@@ -57,7 +58,7 @@ impl Popup {
         let popover = gtk::Popover::builder()
             .child(&all)
             .has_arrow(false)
-            .css_classes(["choices"])
+            .css_classes(["lines"])
             .build();
         popover.set_parent(over);
         Self {
@@ -92,7 +93,7 @@ impl Popup {
         let row = gtk::Box::new(Orientation::Horizontal, 8);
         match line.front {
             Front::Symbol(symbol) => {
-                let symbol = gtk::Image::from_icon_name(symbol);
+                let symbol = gtk::Image::from_icon_name(known(symbol));
                 // As wide as a cover, so that all names begin at one line.
                 symbol.set_size_request(21, -1);
                 row.append(&symbol);

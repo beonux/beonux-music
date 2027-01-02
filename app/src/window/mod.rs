@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The window: the sidebar, the page beside it, and the song that plays below.
 
 use std::cell::{Cell, OnceCell, RefCell};
@@ -12,6 +12,7 @@ use beonux_texts::Language;
 use beonux_video_app::dress::Offer;
 use beonux_video_app::menu::Menu;
 use beonux_video_app::message::Message;
+use beonux_video_app::news::passed_on;
 use beonux_video_app::remote::Hold;
 use beonux_video_app::small::{opener, Small};
 use gtk::prelude::*;
@@ -82,6 +83,8 @@ struct Parts {
     sidebar: gtk::Button,
     back: gtk::Button,
     title: gtk::Label,
+    /// Where the title stands: in the top edge, or below it.
+    titles: [gtk::Box; 2],
     /// Puts the songs of the page into a playlist.
     add: gtk::Button,
     /// The Beonux symbol opens it.
@@ -121,6 +124,10 @@ mod imp {
         /// The window looks at the songs a few times a second.
         pub(super) is_awake: Cell<bool>,
         pub(super) room: Cell<Room>,
+        /// The top edge is too short for a title, which would reach the handle in its middle.
+        pub(super) is_title_below: Cell<bool>,
+        /// A quarter of a small screen, 304 wide.
+        pub(super) is_slim: Cell<bool>,
         /// The window is higher than wide.
         pub(super) is_high: Cell<bool>,
         /// The end that the media keys and the lock screen reach.
@@ -147,17 +154,42 @@ mod imp {
             self.parent_snapshot(snapshot);
         }
 
+        /// A narrow window has its parts for that before anybody sees it. GTK would make it as wide
+        /// as the wide ones need, and leave it so.
+        fn realize(&self) {
+            let window = self.obj();
+            let (width, height) = window.default_size();
+            if self.measures(width, height) {
+                window.make_room();
+            }
+            self.parent_realize();
+        }
+
         fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
             self.parent_size_allocate(width, height, baseline);
-            let (room, is_high) = (Room::in_width(width), height > width);
-            let is_turned = self.is_high.replace(is_high) != is_high;
-            if self.room.replace(room) != room || is_turned {
+            if self.measures(width, height) {
                 // Not while GTK gives everything its size.
                 let window = self.obj().downgrade();
                 glib::idle_add_local_once(move || {
                     window.upgrade().inspect(super::Window::make_room);
                 });
             }
+        }
+    }
+    impl Window {
+        /// Note the room in a window of this size. True when the parts have to follow.
+        fn measures(&self, width: i32, height: i32) -> bool {
+            let is_high = height > width;
+            // Large letters need a wider window for the same parts.
+            let width = beonux_look::style::room(width);
+            let room = Room::in_width(width);
+            let is_title_below = width < show::LONG;
+            let is_slim = width < show::SLIM;
+            // Each of them is noted, so none may end the question early.
+            (self.is_high.replace(is_high) != is_high)
+                | (self.is_title_below.replace(is_title_below) != is_title_below)
+                | (self.is_slim.replace(is_slim) != is_slim)
+                | (self.room.replace(room) != room)
         }
     }
     impl WindowImpl for Window {
@@ -190,8 +222,8 @@ impl Window {
             .build();
         window.add_css_class("beonux");
         let language = Rc::new(Language::new(&setup.locale, texts::FRENCH));
-        window.set_title(Some(&language.say("Audio Player")));
         window.fill(setup, language);
+        window.show_title();
         window.imp().places.replace(vec![Place::Albums]);
         window.begin();
         window
@@ -227,6 +259,7 @@ impl Window {
             sidebar: button::round("sidebar-show-symbolic", &language.say("Show the sidebar")),
             back: button::round("go-previous-symbolic", &language.say("Back")),
             title: line("heading"),
+            titles: [row(), row()],
             add: button::round("list-add-symbolic", &language.say("Add to a playlist")),
             lines: fill(&menu, &language),
             menu,
@@ -234,10 +267,16 @@ impl Window {
             setup,
             language,
         };
+        parts
+            .title
+            .set_accessible_role(gtk::AccessibleRole::Heading);
+        // With large letters in a narrow window.
+        parts.title.set_wrap(true);
+        parts.title.set_lines(2);
         // Until the window is narrow.
         parts.sidebar.set_visible(false);
         arrange(&parts);
-        self.set_child(Some(&parts.all));
+        self.set_child(Some(&frame(&parts.all)));
         self.imp().parts.set(parts).expect("it is filled once");
         // The space bar is for the song, and not for the button that happens to be first.
         self.connect_map(|window| {
@@ -255,13 +294,9 @@ impl Window {
     fn begin(&self) {
         let setup = &self.parts().setup;
         let window = glib::SendWeakRef::from(self.downgrade());
-        let tell = move |news| {
-            let window = window.clone();
-            // On the thread of the window.
-            glib::idle_add_once(move || {
-                window.upgrade().inspect(|window| window.hear(news));
-            });
-        };
+        let tell = passed_on(move |news| {
+            window.upgrade().inspect(|window| window.hear(news));
+        });
         let places = Places {
             memory: setup.memory.clone(),
             music: setup.music.clone(),
@@ -318,6 +353,11 @@ impl Window {
     #[must_use]
     pub fn sidebar(&self) -> &gtk::Button {
         &self.parts().sidebar
+    }
+
+    /// The title of the page.
+    pub fn heading(&self) -> &gtk::Label {
+        &self.parts().title
     }
 
     /// What is said in the place of a page.
@@ -388,17 +428,30 @@ impl Window {
     }
 }
 
+/// It lets the window become narrower than its parts, which then make room.
+fn frame(parts: &gtk::Overlay) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .child(parts)
+        .hscrollbar_policy(gtk::PolicyType::External)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .build()
+}
+
 /// Put everything into its place: the sidebar on the left, the page and its bar on the right, and
 /// the Listen page over both.
 fn arrange(parts: &Parts) {
     parts.start.append(&parts.sidebar);
-    parts.title.set_hexpand(true);
     parts.end.append(&parts.add);
+    parts.end.set_hexpand(true);
+    parts.end.set_halign(Align::End);
+    let [above, under] = &parts.titles;
+    above.append(&parts.title);
+    under.add_css_class("under");
     let top = row();
     top.add_css_class("upper");
     let ends: [&gtk::Widget; 3] = [
         parts.start.upcast_ref(),
-        parts.title.upcast_ref(),
+        above.upcast_ref(),
         parts.end.upcast_ref(),
     ];
     ends.into_iter().for_each(|widget| top.append(widget));
@@ -413,6 +466,7 @@ fn arrange(parts: &Parts) {
     below.set_hexpand(true);
     let right = gtk::Box::new(Orientation::Vertical, 0);
     right.append(&top);
+    right.append(under);
     right.append(below);
     parts.base.append(&parts.side.all);
     parts.base.append(&right);
@@ -428,3 +482,14 @@ fn arrange(parts: &Parts) {
 
 /// The rules of this window, after those that every window shares.
 pub const STYLE: &str = include_str!("../style.css");
+
+#[cfg(test)]
+mod tests {
+    /// Its x has four arms, which fall apart in small words.
+    #[test]
+    fn only_large_words_have_the_display_font() {
+        let display = |rule: &&str| rule.contains("Beonux Display");
+        let mut rules = super::STYLE.split('}').filter(display);
+        assert!(rules.all(|rule| rule.contains("font-size: 34px")));
+    }
+}

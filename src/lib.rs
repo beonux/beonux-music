@@ -6,6 +6,9 @@
 //! process does that, and hands over [`Tags`]. [`Found`] is what lies in the folders of the
 //! person. [`Store`] keeps what the app knows on the disk.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 pub mod chance;
 pub mod equalizer;
 pub mod finder;

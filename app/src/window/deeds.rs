@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What the window does when it is asked to.
 
 use std::fs::{self, File};
@@ -22,29 +22,46 @@ impl Window {
     /// Do what a key or a button asks for.
     pub fn act(&self, deed: Deed) {
         match deed {
-            Deed::Toggle => self.change(Session::toggle),
-            Deed::Next => self.change(Session::next),
-            Deed::Previous => self.change(Session::previous),
-            Deed::Mute => self.change(|session| {
-                let (_, is_muted) = session.player().volume();
-                session.set_muted(!is_muted);
-            }),
             Deed::Small => self.set_small(!self.is_small()),
-            Deed::Search => {
-                self.set_small(false);
-                if self.place() == Place::Now {
-                    self.go_back();
-                }
-                self.show_the_side(true);
-                self.side().search.grab_focus();
-            }
-            Deed::Full if self.is_small() => self.grow_to_full(),
-            Deed::Full => self.toggle_full(),
-            Deed::Back if self.is_small() => self.set_small(false),
-            Deed::Back if self.is_full() => self.set_fullscreened(false),
-            Deed::Back if self.is_changing() => self.end_changing(),
-            Deed::Back => self.go_back(),
+            Deed::Search => self.look_for_a_song(),
+            Deed::Full => self.fill_the_screen(),
+            Deed::Back => self.leave_the_last(),
             Deed::Close => self.close(),
+            Deed::Guide => {
+                crate::about::guide(self, &self.parts().language);
+            }
+            _ => self.change(|session| obey(session, deed)),
+        }
+    }
+
+    /// Fill the screen, or no longer.
+    fn fill_the_screen(&self) {
+        if self.is_small() {
+            self.grow_to_full();
+        } else {
+            self.toggle_full();
+        }
+    }
+
+    fn look_for_a_song(&self) {
+        self.set_small(false);
+        if self.place() == Place::Now {
+            self.go_back();
+        }
+        self.show_the_side(true);
+        self.side().search.grab_focus();
+    }
+
+    /// Leave what was opened last: the small player, the full screen, a list that is being changed, or the page.
+    fn leave_the_last(&self) {
+        if self.is_small() {
+            self.set_small(false);
+        } else if self.is_full() {
+            self.set_fullscreened(false);
+        } else if self.is_changing() {
+            self.end_changing();
+        } else {
+            self.go_back();
         }
     }
 
@@ -128,9 +145,12 @@ impl Window {
     fn tick(&self) -> bool {
         let told = self.imp().session.borrow_mut().as_mut().map(|session| {
             let songs = session.tick();
-            (songs, session.is_busy())
+            (songs, session.is_busy(), session.take_read())
         });
-        self.show_what(told.unwrap_or_default())
+        let (songs, is_busy, read) = told.unwrap_or_default();
+        self.parts().covers.forget(&read);
+        self.scene().forget(&read);
+        self.show_what((songs, is_busy))
     }
 
     fn show_what(&self, (songs, is_busy): (bool, bool)) -> bool {
@@ -201,12 +221,30 @@ impl Window {
 
 /// What this file says about itself. A file that nobody can read is told when it should play.
 fn read(path: &Path, reader: &Reader) -> Option<(Seen, Tags)> {
-    let about = fs::metadata(path).ok().filter(fs::Metadata::is_file)?;
-    let tags = reader.read(File::open(path).ok()?, 0);
+    let about = fs::metadata(path).ok().filter(fs::Metadata::is_file);
+    let song = about.and_then(|about| File::open(path).ok().zip(Some(about)));
+    let (song, about) = song?;
+    let tags = reader.read(song, 0);
     let seen = Seen {
         path: path.to_owned(),
         size: about.size(),
         changed: about.mtime(),
     };
     Some((seen, tags.map(|(tags, _)| tags).unwrap_or_default()))
+}
+
+/// Do what is asked of the music itself.
+fn obey(session: &mut Session, deed: Deed) {
+    match deed {
+        Deed::Next => session.next(),
+        Deed::Previous => session.previous(),
+        Deed::Mute => mute(session),
+        _ => session.toggle(),
+    }
+}
+
+/// Take the sound away, or give it back.
+fn mute(session: &mut Session) {
+    let (_, is_muted) = session.player().volume();
+    session.set_muted(!is_muted);
 }

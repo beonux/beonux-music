@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The Listen page: the cover or a look from edge to edge, and the smaller part for the hands.
 
 mod cut;

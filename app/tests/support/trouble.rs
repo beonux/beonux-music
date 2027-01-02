@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Songs, files and computers that are not as they should be.
 
 use std::path::Path;
@@ -6,14 +6,14 @@ use std::time::Duration;
 
 use beonux_music::Song;
 use beonux_music_app::keys::Deed;
-use beonux_music_app::page::Place;
+use beonux_music_app::page::{Entry, Place};
 use beonux_music_app::session::Session;
 use beonux_music_app::window::Window;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::person::{choose, is_playing, listeners, named, now, titles, ENGLISH};
-use super::stage::{for_a_while, made, setup, until, Home};
+use super::stage::{for_a_while, made, setup, shoot, until, Home};
 
 /// What the app remembers was damaged, or cannot be written any more.
 pub fn forgets() {
@@ -37,6 +37,18 @@ pub fn forgets() {
         window.notice().as_deref(),
         Some("Your list of songs could not be saved.")
     );
+}
+
+/// An album with songs of two people belongs to neither.
+pub fn mixed() {
+    let home = Home::new("mixed");
+    home.put("1.wav", 300, ["Anchor", "Ana", "Best of"]);
+    home.put("2.wav", 300, ["Frost", "Ida", "Best of"]);
+    let window = home.open(ENGLISH);
+    let shown = window.page().shown();
+    let is_shared =
+        matches!(&shown[..], [Entry::Album { artist, .. }] if artist == "Several artists");
+    assert!(is_shared, "{shown:?}");
 }
 
 /// Albums that are found before those on the screen, as in the first look at the music.
@@ -125,6 +137,7 @@ pub fn damaged() {
     until("the last one", || now(&window) == "4");
     assert!(window.notice().unwrap().starts_with("3: "));
     until("the end", || !is_playing(&window));
+    close_the_notice(&window);
     window.open(vec![files[2].clone()]);
     until("it is told", || {
         window.notice().as_deref() == Some("3: This song is damaged.")
@@ -207,6 +220,24 @@ pub fn without_a_decoder() {
     assert!(window.notice().is_some());
 }
 
+/// It takes two lines, and does not go from edge to edge.
+fn assert_that_the_sentence_stands_in_the_middle(window: &Window) {
+    // As wide as the desktop opens it on a screen of 1280.
+    window.set_default_size(770, 680);
+    until("a window of the desktop", || window.width() == 770);
+    let sentence = window.message().all.first_child().unwrap().next_sibling();
+    let sentence = sentence.and_downcast::<gtk::Label>().unwrap();
+    until("two lines", || sentence.layout().line_count() == 2);
+    let page = sentence.ancestor(gtk::Overlay::static_type()).unwrap();
+    let place = sentence.compute_bounds(&page).unwrap();
+    let after = page.width() as f32 - place.x() - place.width();
+    assert!(
+        place.x() >= 34.0 && after >= 34.0,
+        "{place:?}, {after} after it"
+    );
+    shoot(window, "no-albums");
+}
+
 /// The words of a person without any music, and a song without tags.
 pub fn empty() {
     let home = Home::new("empty");
@@ -224,6 +255,7 @@ pub fn empty() {
     window.look();
     let says = |words| until(words, || window.message().title().as_deref() == Some(words));
     says("Pas encore d’albums");
+    assert_that_the_sentence_stands_in_the_middle(&window);
     assert!(!window.message().open.is_visible(), "the folder has music");
     window.go(Place::Artists);
     says("Pas encore d’artistes");

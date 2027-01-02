@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Wordmark: the four bars of Reamp over the name of the system. The bars are a spectrum, so the
+//! Wordmark: four bars over the name of the system. The bars are a spectrum, so the
 //! sound only makes them longer. The accent goes from bar to bar with the beat.
 
 use super::pen::{ACCENT, MAIN};

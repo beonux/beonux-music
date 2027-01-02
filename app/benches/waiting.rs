@@ -1,7 +1,9 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! How long a person with 10,000 songs waits, and how much memory the window takes. It needs a
 //! screen, such as that of xvfb-run.
-#![allow(missing_docs)]
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[allow(dead_code)]
 #[path = "../tests/support/stage.rs"]
@@ -47,15 +49,24 @@ fn main() {
         (0..100).for_each(|_| window.change(|_| ()));
     });
     weigh("memory, on every page");
+    see_every_album(&window);
+    weigh("memory, after every album");
+    paint(&window);
+    drop(window);
+    hear_a_song();
+}
+
+fn see_every_album(window: &Window) {
     window.go(Place::Albums);
     for at in (0..1_000).step_by(20) {
         let tiles = &window.page().tiles;
         tiles.scroll_to(at, gtk::ListScrollFlags::NONE, None);
         for_a_while(Duration::from_millis(90));
     }
-    weigh("memory, after every album");
-    paint(&window);
-    drop(window);
+}
+
+/// How long a press takes until sound comes.
+fn hear_a_song() {
     let home = Home::filled("sound", 9_000);
     let window = home.open("en");
     let songs = window.ask(|session| session.library().songs().to_vec());

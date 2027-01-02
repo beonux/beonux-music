@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What stands on each page, without a widget.
 
 use std::path::PathBuf;
@@ -125,22 +125,24 @@ impl Maker<'_> {
             Place::Albums => self.albums(library.albums()),
             Place::Artists => self.artists(library.artists()),
             Place::Songs => self.songs(library.songs(), true),
+            Place::Search(typed) => self.found(typed),
+            _ => self.one(place).unwrap_or_default(),
+        }
+    }
+
+    /// The page of one album, artist or playlist, if it is still there.
+    fn one(&self, place: &Place) -> Option<Vec<Entry>> {
+        match place {
             Place::Album(id) => {
-                let mut albums = library.albums().iter();
-                let album = albums.find(|album| album.songs.contains(id));
-                album.map(|album| self.album(album)).unwrap_or_default()
+                let mut albums = self.library.albums().iter();
+                Some(self.album(albums.find(|album| album.songs.contains(id))?))
             }
             Place::Artist(id) => {
-                let mut artists = library.artists().iter();
-                let artist = artists.find(|artist| artist.songs.contains(id));
-                artist.map(|artist| self.artist(artist)).unwrap_or_default()
+                let mut artists = self.library.artists().iter();
+                Some(self.artist(artists.find(|artist| artist.songs.contains(id))?))
             }
-            Place::Playlist(at) => {
-                let list = self.lists.get(*at);
-                list.map(|list| self.playlist(list)).unwrap_or_default()
-            }
-            Place::Search(typed) => self.found(typed),
-            Place::Now | Place::Equalizer => Vec::new(),
+            Place::Playlist(at) => Some(self.playlist(self.lists.get(*at)?)),
+            _ => None,
         }
     }
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The Listen page in the window, its picture and the full screen.
 
 use std::cell::Cell;
@@ -38,7 +38,7 @@ pub struct Controls {
 }
 
 /// Put this widget at the end of this row, wherever it was.
-fn put(widget: &impl IsA<gtk::Widget>, row: &gtk::Box) {
+pub(super) fn put(widget: &impl IsA<gtk::Widget>, row: &gtk::Box) {
     let widget = widget.as_ref();
     let before = widget.parent().and_downcast::<gtk::Box>();
     if before.as_ref() == Some(row) {

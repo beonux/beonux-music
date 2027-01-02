@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The program: one window, whoever asks for it.
 
 use std::cell::OnceCell;
@@ -25,6 +25,8 @@ struct Program {
 impl Program {
     /// Offer the player to the media keys and the lock screen, where there is a desktop.
     fn begin(&self, app: &gtk::Application) {
+        #[cfg(target_os = "macos")]
+        look_like_macos();
         install_the_style();
         let file = self.setup.memory.join("colours");
         let display = gtk::gdk::Display::default();
@@ -32,8 +34,7 @@ impl Program {
         offer
             .into_iter()
             .for_each(|offer| self.colours.set(offer).unwrap_or_default());
-        let bus = app.dbus_connection();
-        let remote = bus.and_then(|bus| Remote::new(&bus, about(&self.setup.locale)).ok());
+        let remote = Remote::find(app, about(&self.setup.locale));
         remote
             .into_iter()
             .for_each(|remote| self.remote.set(remote).unwrap_or_default());
@@ -64,6 +65,10 @@ pub fn about(locale: &str) -> About {
 
 /// Start the program. The words of the command line are songs.
 pub fn run(setup: Setup) -> glib::ExitCode {
+    beonux_look::portal::run(|| app(setup.clone()))
+}
+
+fn app(setup: Setup) -> gtk::Application {
     let app = gtk::Application::builder()
         .application_id("org.beonux.Music")
         .flags(gio::ApplicationFlags::HANDLES_OPEN)
@@ -87,7 +92,27 @@ pub fn run(setup: Setup) -> glib::ExitCode {
         );
         window.present();
     });
-    app.run()
+    app
+}
+
+/// Take our symbols, and be light or dark as macOS is. Both lie in the app: see `mac/bundle.py`.
+#[cfg(target_os = "macos")]
+fn look_like_macos() {
+    const DESKTOP: &str = "org.gnome.desktop.interface";
+    let all = gio::SettingsSchemaSource::default();
+    if all.is_none_or(|all| all.lookup(DESKTOP, true).is_none()) {
+        return;
+    }
+    let symbols = gtk::Settings::default();
+    symbols
+        .into_iter()
+        .for_each(|symbols| symbols.set_gtk_icon_theme_name(Some("beonux")));
+    let desktop = gio::Settings::new(DESKTOP);
+    beonux_video_app::remote::follow_the_look(move |is_dark| {
+        let look = if is_dark { "prefer-dark" } else { "default" };
+        // Nothing holds this setting back, as it lies in the memory of the app.
+        let _ = desktop.set_string("color-scheme", look);
+    });
 }
 
 /// The rules of the bar that both players share, and those of this window.

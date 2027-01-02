@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The sound of a song and of the one after it, on its way to the sound server.
 //!
 //! The first piece of a song is due when the last piece of the one before was heard, counted
@@ -74,6 +74,8 @@ struct Part {
     begins: Option<Time>,
     /// The decoder has sent everything.
     has_ended: bool,
+    /// The decoder is not there any more.
+    is_gone: bool,
 }
 
 impl Part {
@@ -98,6 +100,7 @@ impl Part {
             // The decoder is gone, so nothing comes any more. Its end is told elsewhere.
             Err(_) => self.has_ended = true,
         }
+        self.has_ended |= self.is_gone;
     }
 }
 
@@ -180,6 +183,7 @@ impl Line {
             from: 0,
             begins: None,
             has_ended: false,
+            is_gone: false,
         });
     }
 
@@ -231,6 +235,16 @@ impl Line {
         let is_ours = part.map(|part| part.has_ended = true).is_some();
         waiting.pump(&self.source);
         is_ours
+    }
+
+    /// The decoder of this song is gone, so nothing comes after a jump either.
+    pub fn lose(&self, number: u32) {
+        let mut waiting = self.waiting();
+        let mut parts = waiting.parts.iter_mut();
+        let part = parts.find(|part| part.number == number);
+        part.into_iter().for_each(|part| part.is_gone = true);
+        drop(waiting);
+        self.give_up(number);
     }
 
     /// Nothing more comes of this song, whatever was asked of it.

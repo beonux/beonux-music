@@ -1,19 +1,27 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The reader as the window uses it: a process of its own, with the songs of `songs/`.
 //!
 //! This program has no test harness: it starts itself again for what a locked process may.
-#![cfg_attr(not(target_os = "linux"), allow(missing_docs))]
 
-#[cfg(not(target_os = "linux"))]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+#![cfg_attr(
+    not(any(target_os = "linux", target_os = "macos")),
+    allow(missing_docs)
+)]
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 fn main() {}
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn main() {
-    linux::main();
+    process::main();
 }
 
-#[cfg(target_os = "linux")]
-mod linux {
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod process {
+    #[path = "../../../tests/common/closed.rs"]
+    mod closed;
     mod covers;
     mod locked;
     mod refuses;
@@ -30,7 +38,7 @@ mod linux {
         }
     }
 
-    fn tries() -> [(&'static str, fn()); 13] {
+    fn tries() -> [(&'static str, fn()); 14] {
         [
             ("every kind of song says what it is", says::every_kind),
             ("a song without tags has a length", says::untagged),
@@ -44,6 +52,7 @@ mod linux {
             ("a cut or changed song never stops us", refuses::damaged),
             ("a reader with too few files says why", refuses::too_few),
             ("a reader without a window says why", refuses::alone),
+            ("a reader whose window goes ends", refuses::left_behind),
             ("a locked reader reaches nothing else", locked::every_row),
         ]
     }

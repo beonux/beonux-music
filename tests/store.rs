@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The index on the disk, also when the writing was cut short.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 mod common;
 
 use std::fs;
@@ -184,6 +187,11 @@ fn a_folder_without_rights_is_left_as_it_is() {
     // It can be read and not changed, and then not even be read.
     for rights in [0o500, 0o300] {
         fs::set_permissions(folder.data_folder(), fs::Permissions::from_mode(rights)).unwrap();
+        let tried = folder.path("tried");
+        if fs::read_dir(folder.data_folder()).is_ok() && fs::File::create(&tried).is_ok() {
+            fs::remove_file(tried).unwrap();
+            continue; // Rights stop nobody here, as when root builds a package.
+        }
         assert!(Store::open(&folder.data_folder()).is_err());
     }
     fs::set_permissions(folder.data_folder(), fs::Permissions::from_mode(0o700)).unwrap();

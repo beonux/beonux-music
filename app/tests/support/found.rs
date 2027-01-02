@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Faults that somebody found by reading the code. Each has a test that failed before its repair.
 
 use std::rc::Rc;
@@ -146,6 +146,15 @@ pub fn unready_cover() {
     art.show(&home.music, &covers);
     art.show(&song, &covers);
     until("the cover", || art.has_cover());
+    // Its file changes while the cover is drawn: what comes then is old, and is not kept.
+    let other = Art::new(21);
+    window.set_child(Some(&other.all));
+    until("the other place", || other.all.is_mapped());
+    other.show(&song, &covers);
+    home.put("7.flac", 9_000, ["Harbour lights", "Zoe", "Zenith"]);
+    covers.forget(std::slice::from_ref(&song));
+    until("nothing to draw", || covers.known(&song, 42).is_some());
+    assert!(!other.has_cover(), "the song has none any more");
     window.close();
 }
 
@@ -177,4 +186,29 @@ pub fn carried_line() {
     let (plate, all): (_, &Window) = (lifted().unwrap(), &window);
     assert!(plate.has_css_class("now"), "it plays");
     assert_eq!(plate.color(), all.color(), "the colour of all text");
+}
+
+/// Somebody gives a song another cover, or takes it away, while the window is open.
+pub fn new_cover() {
+    let home = Home::filled("new-cover", 9_000);
+    home.put_covered("7.flac", ["Harbour lights", "Zoe", "Zenith"]);
+    let window = home.open(ENGLISH);
+    window.go(Place::Songs);
+    choose(&window, "Harbour lights");
+    window.act(Deed::Toggle);
+    window.show_now();
+    let are_there = |wanted: bool| {
+        let covers = [window.scene().is_drawn(), window.bar().art.has_cover()];
+        covers == [wanted; 2]
+    };
+    until("the covers", || are_there(true));
+    // In one step, as the programs that write covers do it. The song that plays stays whole.
+    let bare = home.put("bare", 9_000, ["Harbour lights", "Zoe", "Zenith"]);
+    std::fs::rename(bare, home.music.join("7.flac")).unwrap();
+    window.look();
+    until("no cover", || are_there(false));
+    home.put_covered("covered", ["Harbour lights", "Zoe", "Zenith"]);
+    std::fs::rename(home.music.join("covered"), home.music.join("7.flac")).unwrap();
+    window.look();
+    until("the covers again", || are_there(true));
 }

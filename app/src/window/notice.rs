@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Something that a person should read, above the page.
 
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use beonux_look::button;
+use beonux_look::button::{self, Weight};
 use beonux_texts::Language;
 use gtk::prelude::*;
 use gtk::{glib, Align, Orientation};
@@ -36,11 +36,7 @@ impl Notice {
             .hexpand(true)
             .accessible_role(gtk::AccessibleRole::Alert)
             .build();
-        let undo = gtk::Button::builder()
-            .label(language.say("Undo"))
-            .css_classes(["plain"])
-            .valign(Align::Center)
-            .build();
+        let undo = button::words(&language.say("Undo"), Weight::Plain);
         let close = button::round("window-close-symbolic", &language.say("Close this message"));
         let row = gtk::Box::new(Orientation::Horizontal, 8);
         row.add_css_class("floating");
@@ -50,6 +46,7 @@ impl Notice {
         row.append(&close);
         let all = gtk::Revealer::builder()
             .child(&row)
+            .css_classes(["told"])
             .valign(Align::Start)
             .transition_type(gtk::RevealerTransitionType::Crossfade)
             .can_target(false)

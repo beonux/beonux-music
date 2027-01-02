@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! A row of a list, and an album among others. GTK uses each of them again for other entries.
 
 use std::cell::Cell;
@@ -248,7 +248,7 @@ impl Default for Tile {
         tile.all.append(&tile.art.all);
         tile.all.append(&tile.title);
         tile.all.append(&tile.artist);
-        tile.all.set_halign(gtk::Align::Center);
+        tile.all.set_halign(gtk::Align::Start);
         tile.all.add_css_class("tile");
         tile
     }

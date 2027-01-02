@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Cuts the Listen page by the golden ratio: a picture, and the smaller part for the hands. In a
 //! window that is higher than wide the picture lies on top.
 

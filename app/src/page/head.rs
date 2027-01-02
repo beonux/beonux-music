@@ -1,8 +1,10 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The top of the page of an album or an artist.
 
 use std::path::Path;
 
+use beonux_look::button::{words, Weight};
+use beonux_look::field::field;
 use beonux_texts::Language;
 use gtk::prelude::*;
 use gtk::{Align, Orientation};
@@ -34,64 +36,40 @@ pub struct Head {
     buttons: gtk::Box,
 }
 
-/// A button with a symbol and a word.
-fn spoken(class: &str, symbol: &str, name: &str) -> gtk::Button {
-    let both = gtk::Box::new(Orientation::Horizontal, 8);
-    both.append(&gtk::Image::from_icon_name(symbol));
-    both.append(&gtk::Label::new(Some(name)));
-    gtk::Button::builder()
-        .child(&both)
-        .css_classes([class, "spoken"])
-        .build()
-}
-
 impl Head {
     /// With its words in this language.
     #[must_use]
     pub fn new(language: &Language) -> Self {
+        let name = language.say("Name of the playlist");
         let head = Self {
             all: gtk::Box::new(Orientation::Horizontal, 34),
             art: Art::new(233),
-            play: spoken(
-                "main",
-                "media-playback-start-symbolic",
-                &language.say("Play"),
-            ),
-            shuffle: spoken(
-                "plain",
-                "media-playlist-shuffle-symbolic",
-                &language.say("Shuffle"),
-            ),
+            play: words(&language.say("Play"), Weight::Main),
+            shuffle: words(&language.say("Shuffle"), Weight::Plain),
             lines: ["display", "owner", "quiet"].map(line),
-            name: gtk::Entry::builder()
-                .css_classes(["display", "wording"])
-                .visible(false)
-                .max_length(89)
-                .build(),
-            done: gtk::Button::builder()
-                .label(language.say("Done"))
-                .css_classes(["main"])
-                .build(),
-            undo: spoken("plain", "edit-undo-symbolic", &language.say("Undo")),
+            name: field(&name, &name),
+            done: words(&language.say("Done"), Weight::Main),
+            undo: words(&language.say("Undo"), Weight::Plain),
             buttons: gtk::Box::new(Orientation::Horizontal, 8),
         };
         head.lines[0].set_accessible_role(gtk::AccessibleRole::Heading);
         // A long title takes two lines before it is cut.
         head.lines[0].set_wrap(true);
         head.lines[0].set_lines(2);
+        head.name.set_visible(false);
+        head.name.set_max_length(89);
         let words = gtk::Box::new(Orientation::Vertical, 8);
         words.set_valign(Align::End);
         words.set_hexpand(true);
-        let name = language.say("Name of the playlist");
-        head.name
-            .update_property(&[gtk::accessible::Property::Label(&name)]);
         words.append(&head.name);
         head.lines.iter().for_each(|line| words.append(line));
         head.buttons.set_margin_top(8);
-        head.buttons.append(&head.play);
-        head.buttons.append(&head.shuffle);
-        head.buttons.append(&head.done);
-        head.buttons.append(&head.undo);
+        // The colour says which one matters, and never the size. The main one is the last.
+        head.buttons.set_homogeneous(true);
+        head.buttons.set_halign(Align::Start);
+        for button in [&head.shuffle, &head.play, &head.undo, &head.done] {
+            head.buttons.append(button);
+        }
         head.change(false);
         words.append(&head.buttons);
         head.all.append(&head.art.all);
@@ -142,6 +120,8 @@ impl Head {
         self.all.set_spacing(gap);
         self.art.resize(side);
         self.buttons.set_halign(align);
+        // Two as wide as the longer one may be wider than the window.
+        self.buttons.set_homogeneous(!is_narrow);
         for line in &self.lines {
             line.set_xalign(if is_narrow { 0.5 } else { 0.0 });
             line.set_justify(if is_narrow {
