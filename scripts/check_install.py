@@ -15,6 +15,7 @@ WANTED = {
     "usr/share/applications/org.beonux.Music.desktop",
     "usr/share/bash-completion/completions/beonux-music",
     "usr/share/fish/vendor_completions.d/beonux-music.fish",
+    "usr/share/doc/beonux-music/USER-MANUAL.md",
     "usr/share/licenses/beonux-music/Apache-2.0.txt",
     "usr/share/licenses/beonux-music/GPL-3.0-or-later.txt",
     "usr/share/licenses/beonux-music/MIT.txt",

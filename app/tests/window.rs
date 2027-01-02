@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 81] = [
+const TRIES: [(&str, fn()); 82] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -79,6 +79,7 @@ const TRIES: [(&str, fn()); 81] = [
     ),
     ("a finger carries a line of a playlist", lists::carries),
     ("the menu tells about the app", lists::tells_about_the_app),
+    ("the guide opens once, and Quit ends all", lists::guides),
     (
         "the menu asks for the file of a playlist",
         lists::asks_for_files,

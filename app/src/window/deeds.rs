@@ -22,15 +22,15 @@ impl Window {
     /// Do what a key or a button asks for.
     pub fn act(&self, deed: Deed) {
         match deed {
-            Deed::Toggle => self.change(Session::toggle),
-            Deed::Next => self.change(Session::next),
-            Deed::Previous => self.change(Session::previous),
-            Deed::Mute => self.change(mute),
             Deed::Small => self.set_small(!self.is_small()),
             Deed::Search => self.look_for_a_song(),
             Deed::Full => self.fill_the_screen(),
             Deed::Back => self.leave_the_last(),
             Deed::Close => self.close(),
+            Deed::Guide => {
+                crate::about::guide(self, &self.parts().language);
+            }
+            _ => self.change(|session| obey(session, deed)),
         }
     }
 
@@ -231,6 +231,16 @@ fn read(path: &Path, reader: &Reader) -> Option<(Seen, Tags)> {
         changed: about.mtime(),
     };
     Some((seen, tags.map(|(tags, _)| tags).unwrap_or_default()))
+}
+
+/// Do what is asked of the music itself.
+fn obey(session: &mut Session, deed: Deed) {
+    match deed {
+        Deed::Next => session.next(),
+        Deed::Previous => session.previous(),
+        Deed::Mute => mute(session),
+        _ => session.toggle(),
+    }
 }
 
 /// Take the sound away, or give it back.

@@ -93,6 +93,8 @@ impl Window {
         self.on(&lines.delete, Self::delete_list);
         self.on(&lines.open, Self::ask_for_a_file);
         self.on(&lines.about, Self::show_about);
+        self.on(&lines.guide, |window| window.act(Deed::Guide));
+        self.on(&lines.quit, |window| window.act(Deed::Close));
         self.on(&lines.equalizer, Self::show_the_equalizer);
         let kinds = std::iter::once(None).chain(Kind::ALL.map(Some));
         for (button, kind) in lines.kinds.iter().zip(kinds) {

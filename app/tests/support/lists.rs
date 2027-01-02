@@ -237,13 +237,13 @@ fn dialog(window: &Window) -> Option<gtk::FileChooserDialog> {
     all.find(|one| one.transient_for().as_ref() == Some(window.upcast_ref()))
 }
 
-/// The window on the app itself, by its French title.
-fn about(window: &Window) -> Option<gtk::Window> {
+/// The window beside the one of the app, by its French title.
+fn beside(window: &Window, title: &str) -> Option<gtk::Window> {
     let all = gtk::Window::list_toplevels().into_iter();
     let mut all = all.filter_map(|one| one.downcast::<gtk::Window>().ok());
     all.find(|one| {
         one.transient_for().as_ref() == Some(window.upcast_ref())
-            && one.title().as_deref() == Some("À propos du Lecteur audio")
+            && one.title().as_deref() == Some(title)
     })
 }
 
@@ -251,10 +251,27 @@ fn about(window: &Window) -> Option<gtk::Window> {
 pub fn tells_about_the_app() {
     let home = Home::new("about");
     let window = home.open("fr_FR.UTF-8");
+    let about = |window| beside(window, "À propos du Lecteur audio");
     window.lines().about.emit_clicked();
     until("the window on the app", || about(&window).is_some());
     about(&window).unwrap().close();
     until("it is closed", || about(&window).is_none());
+}
+
+/// The guide is the manual itself. F1 and the menu open the same one.
+pub fn guides() {
+    let home = Home::new("guide");
+    let window = home.open("fr_FR.UTF-8");
+    let guide = |window| beside(window, "Guide du Lecteur audio");
+    window.lines().guide.emit_clicked();
+    until("the guide", || guide(&window).is_some());
+    let open = guide(&window).unwrap();
+    window.act(Deed::Guide);
+    assert_eq!(guide(&window).as_ref(), Some(&open), "there is only one");
+    open.close();
+    until("it is closed", || guide(&window).is_none());
+    window.lines().quit.emit_clicked();
+    until("the window is closed", || !window.is_visible());
 }
 
 /// Through the menu into a file, and from a file.

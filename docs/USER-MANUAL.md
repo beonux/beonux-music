@@ -23,6 +23,7 @@ Press a song to play it. The songs after it on the page follow. A few letters in
 | I | Small player |
 | F10 | Menu |
 | Control + W or Control + Q | Close the window, and stop the music |
+| F1 | This guide |
 
 On Beonux you can use Super in place of Control. The media keys of your keyboard work too, and so do the controls on the lock screen.
 

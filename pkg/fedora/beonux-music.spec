@@ -61,6 +61,8 @@ python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/
 %{_datadir}/applications/org.beonux.Music.desktop
 %{_datadir}/bash-completion/completions/beonux-music
 %{_datadir}/fish/vendor_completions.d/beonux-music.fish
+%dir %{_docdir}/%{name}
+%{_docdir}/%{name}/USER-MANUAL.md
 %{_mandir}/man1/beonux-music.1*
 %{_datadir}/zsh/site-functions/_beonux-music
 

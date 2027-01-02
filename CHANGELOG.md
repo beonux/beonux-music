@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this file.
 ### Changes
 
 - The app is under GPL 3.0 or later, like the other apps of Beonux. Its library stays under MIT or Apache 2.0.
-- The menu behind the b has a last line, "About Audio Player", with the version, the licence and the website.
+- The menu behind the b ends like that of every Beonux app: the user guide, which F1 opens too, "About Audio Player" with the version, the licence and the website, and "Quit Audio Player".
 - The words of a button stay in one line where there is room. "Lecture aléatoire" took two in French.
 - The covers of the albums begin where the title of the page begins.
 - A long sentence on an empty page takes two lines in the middle, and no longer one from edge to edge.

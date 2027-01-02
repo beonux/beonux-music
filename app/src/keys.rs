@@ -24,6 +24,8 @@ pub enum Deed {
     Back,
     /// Close the window.
     Close,
+    /// Open the user guide.
+    Guide,
 }
 
 /// The control that has the keys now.
@@ -83,6 +85,7 @@ fn plain(key: Key) -> Option<Deed> {
         Key::AudioPrev => Some(Deed::Previous),
         Key::Escape => Some(Deed::Back),
         Key::F11 => Some(Deed::Full),
+        Key::F1 => Some(Deed::Guide),
         _ => None,
     }
 }
@@ -104,6 +107,7 @@ mod tests {
             (Key::Escape, Deed::Back),
             (Key::f, Deed::Full),
             (Key::F11, Deed::Full),
+            (Key::F1, Deed::Guide),
             (Key::i, Deed::Small),
         ];
         for (key, wanted) in keys {
