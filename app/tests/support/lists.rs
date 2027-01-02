@@ -251,7 +251,7 @@ fn beside(window: &Window, title: &str) -> Option<gtk::Window> {
 pub fn tells_about_the_app() {
     let home = Home::new("about");
     let window = home.open("fr_FR.UTF-8");
-    let about = |window| beside(window, "À propos du Lecteur audio");
+    let about = |window| beside(window, "À propos de Lecteur audio");
     window.lines().about.emit_clicked();
     until("the window on the app", || about(&window).is_some());
     about(&window).unwrap().close();
@@ -262,7 +262,7 @@ pub fn tells_about_the_app() {
 pub fn guides() {
     let home = Home::new("guide");
     let window = home.open("fr_FR.UTF-8");
-    let guide = |window| beside(window, "Guide du Lecteur audio");
+    let guide = |window| beside(window, "Guide de Lecteur audio");
     window.lines().guide.emit_clicked();
     until("the guide", || guide(&window).is_some());
     let open = guide(&window).unwrap();
