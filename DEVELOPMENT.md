@@ -15,7 +15,7 @@
 | `make anneal` | Checks what is proved about the compiled Rust | cargo-anneal 0.2.0-alpha.19 |
 | `make licences` | Checks that every file names its licence | reuse |
 
-All of them but `make lean`, `make anneal`, `make fuzz` and `make licences` need GStreamer 1.24 or later with its base, good and libav plugins, for the locked programs in `reader/` and `decoder/`. Only `decoder/tests/songs/make.sh` and `reader/tests/songs/make.sh` need ffmpeg, LAME and metaflac, and the songs they make are in the repository. `cargo build` builds the library alone and needs Rust only.
+Most commands need GStreamer 1.24 or later with its base, good and libav plugins for `reader/` and `decoder/`. Only `make lean`, `make anneal`, `make fuzz` and `make licences` do not. Only `decoder/tests/songs/make.sh` and `reader/tests/songs/make.sh` need ffmpeg, LAME and metaflac, and the songs they make are in the repository. `cargo build` builds the library alone and needs Rust only.
 
 `pre-commit install --hook-type pre-commit --hook-type pre-push` runs the quick checks before each commit and `make test` before each push.
 
@@ -23,7 +23,7 @@ An editor that knows containers opens `.devcontainer`, which has all that these 
 
 ## Why 100 percent
 
-The locked programs open files that strangers made, and the index is the memory of a person's songs. So the limit of `make coverage` is every line and every region, and not a number below it. With 95 percent, each change would need somebody to decide which lines may stay out, and those are the ones for a broken file or a full disk.
+The locked programs open files that strangers made, and the index is the memory of a person's songs. So the limit of `make coverage` is every line and every region, and not a number below it. With 95 percent, each change would need somebody to decide which lines may stay out. Those are often the lines for a broken file or a full disk.
 
 A line that no test can reach is written in another way or taken out. The number says only that each line ran. Whether the answer was right is for the tests themselves, the fuzzer and the proofs.
 

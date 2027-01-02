@@ -249,7 +249,7 @@ Songs, playlists and the queue are in one file of the person, and nobody else ca
 
 For the look Wall it shows that four changes never fall into one second.
 
-For the equalizer it shows that no filter can swing by itself, and that a slider arrives after at most 240 steps, a third of a second.
+For the equalizer it shows that no filter can swing by itself. A slider arrives after at most 240 steps, a third of a second.
 
 [Anneal](proofs/anneal/) checks the compiled Rust of one question: bytes are read only when that many are left.
 
