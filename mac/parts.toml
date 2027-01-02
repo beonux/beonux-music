@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # What the app for macOS brings along, in the order in which mac/parts.py builds it. Each source is fixed by its
 # SHA-256. A Mac has none of these; zlib, libffi, OpenGL and the drawing of fonts come with macOS.

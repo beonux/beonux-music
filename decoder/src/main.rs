@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Turns one song into sound for the window of Audio Player, and can reach nothing else.
 //!
 //! It is the decoder of Video Player without pictures, and speaks with the window in the same

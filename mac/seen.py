@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 """See whether a window is drawn on a picture of the screen of a Mac.
 
     mac/seen.py PICTURE     ends with 1 when the middle of the screen is empty

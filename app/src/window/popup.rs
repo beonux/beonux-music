@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! A list that opens at a button of the page, such as the playlists for a song. There is one
 //! for the whole window, because the rows of a page are used again for other songs.
 

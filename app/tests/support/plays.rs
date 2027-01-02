@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Songs that play one after the other, up to the sound server, which is a file here.
 
 use std::cell::RefCell;

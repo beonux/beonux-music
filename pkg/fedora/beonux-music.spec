@@ -7,7 +7,7 @@ Name:           beonux-music
 Version:        0.0.1
 Release:        1%{?dist}
 Summary:        Play the songs on this computer, read by locked processes
-License:        MIT OR Apache-2.0
+License:        GPL-3.0-or-later AND (MIT OR Apache-2.0)
 URL:            https://github.com/beonux/beonux-music
 Source0:        %{url}/releases/download/v%{version}/%{name}-%{version}.tar.gz
 Source1:        %{url}/releases/download/v%{version}/%{name}-%{version}-crates.tar.gz

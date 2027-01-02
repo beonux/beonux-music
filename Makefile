@@ -38,7 +38,7 @@ install: app
 	@install -Dm0755 -t "$(DESTDIR)$(PREFIX)/lib/beonux-music" target/release/beonux-music-reader target/release/beonux-music-decoder
 	@install -Dm0644 app/data/org.beonux.Music.desktop "$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Music.desktop"
 	@install -Dm0644 man/beonux-music.1 "$(DESTDIR)$(PREFIX)/share/man/man1/beonux-music.1"
-	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music" LICENSES/GPL-3.0-or-later.txt LICENSES/MIT.txt LICENSES/Apache-2.0.txt
 	@install -Dm0644 completions/beonux-music.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/beonux-music"
 	@install -Dm0644 completions/beonux-music.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-music.fish"
 	@install -Dm0644 completions/_beonux-music "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-music"
@@ -50,7 +50,8 @@ uninstall:
 		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-music.fish" \
 		"$(DESTDIR)$(PREFIX)/share/man/man1/beonux-music.1" \
 		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-music"
-	@rm -f "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/MIT.txt" \
+	@rm -f "$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/GPL-3.0-or-later.txt" \
+		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/MIT.txt" \
 		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-music/Apache-2.0.txt" \
 		"$(DESTDIR)$(PREFIX)/lib/beonux-music/beonux-music-reader" \
 		"$(DESTDIR)$(PREFIX)/lib/beonux-music/beonux-music-decoder"

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The playlists of a person.
 
 use std::path::Path;
@@ -235,6 +235,26 @@ fn dialog(window: &Window) -> Option<gtk::FileChooserDialog> {
     let all = gtk::Window::list_toplevels().into_iter();
     let mut all = all.filter_map(|one| one.downcast::<gtk::FileChooserDialog>().ok());
     all.find(|one| one.transient_for().as_ref() == Some(window.upcast_ref()))
+}
+
+/// The window on the app itself, by its French title.
+fn about(window: &Window) -> Option<gtk::Window> {
+    let all = gtk::Window::list_toplevels().into_iter();
+    let mut all = all.filter_map(|one| one.downcast::<gtk::Window>().ok());
+    all.find(|one| {
+        one.transient_for().as_ref() == Some(window.upcast_ref())
+            && one.title().as_deref() == Some("À propos du Lecteur audio")
+    })
+}
+
+/// The last line of the menu opens a window on the app, in the language of the person.
+pub fn tells_about_the_app() {
+    let home = Home::new("about");
+    let window = home.open("fr_FR.UTF-8");
+    window.lines().about.emit_clicked();
+    until("the window on the app", || about(&window).is_some());
+    about(&window).unwrap().close();
+    until("it is closed", || about(&window).is_none());
 }
 
 /// Through the menu into a file, and from a file.

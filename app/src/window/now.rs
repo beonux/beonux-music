@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The Listen page in the window, its picture and the full screen.
 
 use std::cell::Cell;

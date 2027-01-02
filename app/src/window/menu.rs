@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! What the menu of Audio Player holds: the playlist on the page, the order of the songs, and how
 //! they sound and look.
 
@@ -39,6 +39,8 @@ pub struct Lines {
     pub sets: Vec<gtk::ToggleButton>,
     /// Opens the playlist of another player.
     pub open: gtk::Button,
+    /// Opens the window on the app itself.
+    pub about: gtk::Button,
 }
 
 /// The way of repeating in a word, and the one that comes after it.
@@ -110,6 +112,7 @@ pub(super) fn fill(menu: &Menu, language: &Language) -> Lines {
         colours,
         sets: sets.into(),
         open: line("document-open-symbolic", "Open a playlist file"),
+        about: line("help-about-symbolic", "About Audio Player"),
     };
     lines.show_own(false);
     lines

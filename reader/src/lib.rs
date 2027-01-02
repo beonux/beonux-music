@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Reads what one song says about itself for the window of Audio Player, and can reach
 //! nothing else.
 //!

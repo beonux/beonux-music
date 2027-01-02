@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Audio Player as a whole, on a screen that nobody sees.
 //!
 //! With `SHOTS=FOLDER` and `LIBRARY=FOLDER` one step also saves what every page looks like with
@@ -33,7 +33,7 @@ mod stage;
 mod trouble;
 
 /// What is tried, and how.
-const TRIES: [(&str, fn()); 80] = [
+const TRIES: [(&str, fn()); 81] = [
     ("three songs of an album are one tone again", plays::album),
     ("the time belongs to the song that is heard", plays::time),
     ("a song goes on from the place of the knob", plays::jump),
@@ -78,6 +78,7 @@ const TRIES: [(&str, fn()); 80] = [
         lists::changes,
     ),
     ("a finger carries a line of a playlist", lists::carries),
+    ("the menu tells about the app", lists::tells_about_the_app),
     (
         "the menu asks for the file of a playlist",
         lists::asks_for_files,

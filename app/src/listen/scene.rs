@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The picture of the Listen page: the cover of the album, or one of the looks.
 
 use std::cell::{Cell, RefCell};

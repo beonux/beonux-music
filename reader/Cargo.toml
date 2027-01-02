@@ -5,7 +5,7 @@ edition = "2021"
 # As the crates of GStreamer ask for it.
 rust-version = "1.92"
 description = "The locked process of Audio Player that reads the tags and the cover of a song"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 repository = "https://github.com/beonux/beonux-music"
 readme = "../README.md"
 keywords = ["beonux", "cover", "sandbox", "tags"]
@@ -13,9 +13,9 @@ categories = ["multimedia::audio"]
 publish = false
 
 [dependencies]
-beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "70116ba" }
+beonux-common = { git = "https://github.com/beonux/beonux-common", rev = "fb6a4b6" }
 beonux-music = { path = ".." }
-beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "af43cee" }
+beonux-video-decoder = { git = "https://github.com/beonux/beonux-video", rev = "72b2e8e" }
 gst = { package = "gstreamer", version = "0.25", features = ["v1_24"] }
 gst-app = { package = "gstreamer-app", version = "0.25", features = ["v1_24"] }
 

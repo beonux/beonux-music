@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Build GTK, GStreamer and all that they need from their own sources, for the app on macOS.
 
     mac/parts.py FOLDER     every part of mac/parts.toml, into FOLDER

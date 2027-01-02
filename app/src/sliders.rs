@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The page of the equalizer: ten sliders, and the line that the sound follows through them.
 
 use std::cell::Cell;

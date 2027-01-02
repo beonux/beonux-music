@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Every way in which a person reaches the songs: buttons, knobs, keys, the search and files
 //! that are dropped.
 
@@ -81,12 +81,18 @@ impl Window {
         });
     }
 
+    /// Show the window on the app itself.
+    fn show_about(&self) {
+        crate::about::open(self, &self.parts().language);
+    }
+
     fn listen_to_the_menu(&self) {
         let lines = self.lines();
         self.on(&lines.change, Self::begin_changing);
         self.on(&lines.save, Self::ask_for_a_place);
         self.on(&lines.delete, Self::delete_list);
         self.on(&lines.open, Self::ask_for_a_file);
+        self.on(&lines.about, Self::show_about);
         self.on(&lines.equalizer, Self::show_the_equalizer);
         let kinds = std::iter::once(None).chain(Kind::ALL.map(Some));
         for (button, kind) in lines.kinds.iter().zip(kinds) {

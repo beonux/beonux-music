@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Faults that somebody found by reading the code. Each has a test that failed before its repair.
 
 use std::rc::Rc;

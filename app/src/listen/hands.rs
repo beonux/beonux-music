@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The part of the Listen page for the hands: the song, its controls, and the songs that follow.
 
 use std::cell::RefCell;

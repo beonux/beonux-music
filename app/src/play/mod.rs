@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Songs that play one after the other: their decoders and the sound, without a widget.
 //!
 //! [`Player`] knows files and numbers, not titles. Whoever has it gives it the next song in

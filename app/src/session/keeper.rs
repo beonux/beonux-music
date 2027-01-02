@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Writes down what the app must know next time, on a thread of its own: a disk that is busy may
 //! take a second.
 

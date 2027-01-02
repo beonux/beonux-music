@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Build Audio Player as an app for macOS, with everything in it that it needs.
 
     mac/bundle.py app PARTS OUT               Audio Player.app in the folder OUT, from target/release and what

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The controls that the bar and the Listen page share: play, the songs beside it, and the place.
 
 use std::cell::RefCell;

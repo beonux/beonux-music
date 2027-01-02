@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
-# SPDX-License-Identifier: MIT OR Apache-2.0
+# SPDX-License-Identifier: GPL-3.0-or-later
 # notarise.sh OUT: let Apple look at OUT/Audio Player.app, and fasten the answer to it.
 #
 # NOTARY_KEY names the file with the key of App Store Connect, NOTARY_KEY_ID and NOTARY_ISSUER say which one it is.

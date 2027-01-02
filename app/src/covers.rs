@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The pictures of albums. The locked reader draws them, and the last ones are kept.
 
 use std::cell::{Cell, OnceCell, RefCell};

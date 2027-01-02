@@ -16,6 +16,7 @@ WANTED = {
     "usr/share/bash-completion/completions/beonux-music",
     "usr/share/fish/vendor_completions.d/beonux-music.fish",
     "usr/share/licenses/beonux-music/Apache-2.0.txt",
+    "usr/share/licenses/beonux-music/GPL-3.0-or-later.txt",
     "usr/share/licenses/beonux-music/MIT.txt",
     "usr/share/man/man1/beonux-music.1",
     "usr/share/zsh/site-functions/_beonux-music",

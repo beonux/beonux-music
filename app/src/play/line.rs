@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The sound of a song and of the one after it, on its way to the sound server.
 //!
 //! The first piece of a song is due when the last piece of the one before was heard, counted

@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc='Play the music of a folder, read by locked programs'
 arch=('x86_64' 'aarch64')
 url='https://github.com/beonux/beonux-music'
-license=('MIT OR Apache-2.0')
+license=('GPL-3.0-or-later' 'MIT OR Apache-2.0')
 depends=('gcc-libs' 'glib2' 'glibc' 'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'gtk4>=1:4.20')
 makedepends=('cargo' 'python')
 optdepends=('pipewire-pulse: sound')
